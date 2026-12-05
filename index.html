@@ -134,9 +134,24 @@ button:focus-visible,.workspace-item:focus-visible{outline:3px solid color-mix(i
 @media(max-width:480px){#new .grid{grid-template-columns:1fr!important}#new .grid>div[style*="grid-column:1/-1"]{grid-column:auto!important}}
 
 th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!important;line-height:1.25}#bookings tbody tr,#trialDone tbody tr{height:28px}.col-filter{display:block;width:100%;min-width:60px;padding:3px 5px;margin-top:3px;font-size:10px;border-radius:5px;background:#fff;color:#222}#bookings td,#trialDone td{white-space:nowrap}#bookings .notes-cell{white-space:pre-wrap}.sm-name{min-width:190px}.sm-group{min-width:160px}.sm-color{width:58px;min-width:58px;padding:3px;height:36px}#statusManager th{background:var(--panel2);color:var(--text)}
-</style></head>
+</style>
+<style id="crm-performance-patch">
+/* Lightweight table rendering: only 100 records are mounted per page */
+.crm-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:12px;color:var(--muted)}
+.crm-pager>div{display:flex;align-items:center;gap:10px}.crm-pager button{padding:6px 10px;font-size:12px}
+.crm-pager button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.tablewrap{contain:layout;overscroll-behavior:contain;scrollbar-gutter:stable;max-height:min(68vh,760px)}
+.tablewrap table{border-collapse:separate;border-spacing:0}
+.tablewrap tbody tr{content-visibility:auto;contain-intrinsic-size:28px}
+.tablewrap thead th{position:static;top:auto;z-index:1}
+.tablewrap td,.tablewrap th{background-clip:padding-box}
+.sheet-toolbar{position:relative;z-index:15}
+.sheet-filter-pop{max-height:330px;overflow:auto}
+@media(prefers-reduced-motion:reduce){.crm-pager *{scroll-behavior:auto!important}}
+</style>
+</head>
 <body><div class="wrap">
-<header class="top"><div class="brand">📺 BOATTV <span>TEAM HUB ✦</span></div><div class="top-tools"><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><div id="userbar" class="right hidden"><span id="who" class="muted small"></span><button class="secondary" onclick="logout()">Logout</button></div></div></header>
+<header class="top"><div class="brand">📺 BOATTV <span>TEAM HUB ✦</span></div><div class="top-tools"><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><div id="userbar" class="right hidden"><span id="who" class="muted small"></span><button class="secondary" id="refreshDataBtn" type="button" onclick="refreshCRMData()" title="Refresh latest CRM data" aria-label="Refresh data">↻ Refresh</button><button class="secondary" onclick="logout()">Logout</button></div></div></header>
 <section id="login" class="card login"><h2>Welcome back</h2><p class="muted">Sign in with your team account.</p><label>Email</label><input id="email" type="email" placeholder="agent@company.com"><label>Password</label><input id="password" type="password" placeholder="Password"><button style="width:100%;margin-top:16px" onclick="login()">Login</button><p id="loginMsg" class="small error"></p></section>
 
 <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Workspace navigation" aria-hidden="true">
@@ -183,17 +198,17 @@ th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!impo
 <div class="stat"><span class="muted small">Today's bookings</span><b id="sToday">0</b></div><div class="stat"><span class="muted small">Upcoming</span><b id="sUpcoming">0</b></div><div class="stat"><span class="muted small">Completed trials</span><b id="sDone">0</b></div><div class="stat"><span class="muted small">My bookings</span><b id="sMine">0</b></div>
 </div>
 <div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="agents" id="agentsTab" onclick="tab('agents',this)">Agents</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button><button data-tab="trialDone" onclick="tab('trialDone',this)">✓ Trial Done</button><button data-tab="followups" onclick="tab('followups',this)">☎ CX Follow-up</button></div>
-<section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="renderBookings()"><option value="">All statuses</option></select></div></div><div class="right data-tools" style="justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:12px 0">
+<section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="crmPage.bookings=1;renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="crmPage.bookings=1;renderBookings()"><option value="">All statuses</option></select></div></div><div class="right data-tools" style="justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:12px 0">
 <button type="button" class="admin-only" onclick="openStatusManager()">⚙ Manage Statuses</button><button type="button" onclick="exportBookings('csv')" style="background:linear-gradient(110deg,#159b70,#22b8a0)">⬇ Export CSV</button>
 <button type="button" onclick="exportBookings('xlsx')" style="background:linear-gradient(110deg,#168eaa,#438bdc)">⬇ Export Excel</button>
 <label for="importFile" style="margin:0;padding:10px 15px;border-radius:10px;color:white;background:linear-gradient(110deg,#7656d8,#df5b9e);cursor:pointer;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none">⬆ Import CSV / Excel</label>
 <input id="importFile" type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importBookingsFile(this)">
 </div>
 <p class="muted small" id="importExportMsg" aria-live="polite">Import CSV/Excel to add bookings. Export downloads the bookings currently visible to your account.</p>
-<div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div id="bulkBar" class="bulkbar hidden"><b>Bulk status update</b><span id="selectedCount" class="muted">0 selected</span><select id="bulkStatus"></select><button onclick="bulkUpdateStatus()">Update selected</button><button class="secondary" onclick="clearSelected()">Clear</button></div><div class="tablewrap"><table><thead><tr><th>Date <input class="col-filter" data-col="bookingDate" placeholder="Filter" oninput="renderBookings()"></th><th>Customer <input class="col-filter" data-col="customer_name" placeholder="Filter" oninput="renderBookings()"></th><th>Phone <input class="col-filter" data-col="phone" placeholder="Filter" oninput="renderBookings()"></th><th>Agent <input class="col-filter" data-col="agent" placeholder="Filter" oninput="renderBookings()"></th><th>Status <input class="col-filter" data-col="status" placeholder="Filter" oninput="renderBookings()"></th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes <input class="col-filter" data-col="notes" placeholder="Filter" oninput="renderBookings()"></th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
+<div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div id="bulkBar" class="bulkbar hidden"><b>Bulk status update</b><span id="selectedCount" class="muted">0 selected</span><select id="bulkStatus"></select><button onclick="bulkUpdateStatus()">Update selected</button><button class="secondary" onclick="clearSelected()">Clear</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="trialDone" class="card hidden">
-<div class="row"><div><h2>✓ Trial Done</h2><p class="muted small">Bookings marked as Trial Done by an agent or Admin appear here automatically.</p></div><div><label>Search completed trials</label><input id="doneSearch" placeholder="Name, phone, agent, region..." oninput="renderTrialDone()"></div></div>
-<div class="tablewrap"><table><thead><tr><th>Date <input class="col-filter" data-col="bookingDate" placeholder="Filter" oninput="renderTrialDone()"></th><th>Customer <input class="col-filter" data-col="customer_name" placeholder="Filter" oninput="renderTrialDone()"></th><th>Phone <input class="col-filter" data-col="phone" placeholder="Filter" oninput="renderTrialDone()"></th><th>Agent <input class="col-filter" data-col="agent" placeholder="Filter" oninput="renderTrialDone()"></th><th>Status <input class="col-filter" data-col="status" placeholder="Filter" oninput="renderTrialDone()"></th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes <input class="col-filter" data-col="notes" placeholder="Filter" oninput="renderTrialDone()"></th><th>Actions</th></tr></thead><tbody id="trialDoneRows"></tbody></table></div>
+<div class="row"><div><h2>✓ Trial Done</h2><p class="muted small">Bookings marked as Trial Done by an agent or Admin appear here automatically.</p></div><div><label>Search completed trials</label><input id="doneSearch" placeholder="Name, phone, agent, region..." oninput="crmPage.trialDone=1;renderTrialDone()"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="trialDoneRows"></tbody></table></div>
 </section>
 <section id="followups" class="card hidden">
   <div class="row">
@@ -471,6 +486,12 @@ function init() {
 async function login(){let {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}await startApp(data.user)}
 async function logout(){await sb.auth.signOut();location.reload()}
 async function startApp(user){currentUser=user;let {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!data){$('loginMsg').textContent='Profile not found. Ask admin to create your team account.';return}profile=data;syncWorkspacePermissions();$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbar').classList.remove('hidden');$('who').textContent=data.full_name+' · '+data.role; if(data.role!=='admin'){$('agentsTab').classList.add('hidden');$('agents').classList.add('hidden')}await loadData()}
+async function refreshCRMData(){
+ const btn=$('refreshDataBtn');if(!sb||!currentUser){location.reload();return}
+ if(btn){btn.disabled=true;btn.textContent='↻ Refreshing…'}
+ try{await loadData();if(typeof showToast==='function')showToast('Latest CRM data refreshed.')}catch(e){if(typeof showToast==='function')showToast('Refresh failed: '+(e?.message||e),'error');else $('globalMsg').textContent='Refresh failed: '+(e?.message||e)}
+ finally{if(btn){btn.disabled=false;btn.textContent='↻ Refresh'}}
+}
 async function loadData(){
   await loadStatusConfig();
   // Admin gets all booking details through an admin-only RPC.
@@ -739,12 +760,23 @@ async function saveFollowupAttempt(){
   closeFollowupModal();showToast('Follow-up saved and history recorded.');await loadData();
 }
 
+
+const CRM_PAGE_SIZE=100;
+const crmPage={bookings:1,trialDone:1};
+function renderCrmPager(section,total){
+ const key=section==='bookings'?'bookings':'trialDone',page=crmPage[key],pages=Math.max(1,Math.ceil(total/CRM_PAGE_SIZE));
+ let el=document.getElementById(key+'Pager');
+ if(!el){el=document.createElement('div');el.id=key+'Pager';el.className='crm-pager';const wrap=document.querySelector('#'+section+' .tablewrap');wrap?.after(el)}
+ el.innerHTML=`<span>Showing ${total?((page-1)*CRM_PAGE_SIZE+1):0}–${Math.min(page*CRM_PAGE_SIZE,total)} of ${total.toLocaleString()} records</span><div><button type="button" class="secondary" ${page<=1?'disabled':''} data-step="-1">Previous</button><b>Page ${page} / ${pages}</b><button type="button" class="secondary" ${page>=pages?'disabled':''} data-step="1">Next</button></div>`;
+ el.querySelectorAll('button[data-step]').forEach(b=>b.onclick=()=>{crmPage[key]=Math.min(pages,Math.max(1,page+Number(b.dataset.step)));key==='bookings'?renderBookings():renderTrialDone();document.querySelector('#'+section+' .tablewrap')?.scrollIntoView({block:'nearest',behavior:'auto'})});
+}
+
 function renderBookings(){
  const q=($('search').value||'').toLowerCase().trim(),st=$('filterStatus').value;
  const rows=bookings.filter(b=>{const fs=[...document.querySelectorAll('#bookings .col-filter')];const vals={bookingDate:(b.booking_date||b.created_at||'').slice(0,10),customer_name:b.customer_name,phone:b.phone,agent:b.profiles?.full_name,status:b.status,notes:b.notes};if(fs.some(f=>f.value.trim()&&!String(vals[f.dataset.col]||'').toLowerCase().includes(f.value.trim().toLowerCase())))return false;const hay=[b.customer_name,b.phone,b.profiles?.full_name,b.region,b.device,b.status,b.notes,b.email,b.follow_up_date,b.follow_up_time].join(' ').toLowerCase();return (!st||b.status===st)&&hay.includes(q)&&matchesQuickDate(b)});
  const isAdmin=profile?.role==='admin';const head=document.querySelector('#bookings thead tr');
- if(head)head.innerHTML='<th>Date <input class="col-filter" data-col="bookingDate" placeholder="Filter" oninput="renderBookings()"></th><th>Customer <input class="col-filter" data-col="customer_name" placeholder="Filter" oninput="renderBookings()"></th><th>Phone <input class="col-filter" data-col="phone" placeholder="Filter" oninput="renderBookings()"></th><th>Agent <input class="col-filter" data-col="agent" placeholder="Filter" oninput="renderBookings()"></th><th>Status <input class="col-filter" data-col="status" placeholder="Filter" oninput="renderBookings()"></th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes <input class="col-filter" data-col="notes" placeholder="Filter" oninput="renderBookings()"></th><th>Actions</th>';
- $('bookingRows').innerHTML=rows.map(b=>`<tr${statusRowStyle(b.status)}><td>${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
+ if(head)head.innerHTML='<th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes</th><th>Actions</th>';
+ crmPage.bookings=Math.min(crmPage.bookings,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));renderCrmPager('bookings',rows.length);$('bookingRows').innerHTML=rows.slice((crmPage.bookings-1)*CRM_PAGE_SIZE,crmPage.bookings*CRM_PAGE_SIZE).map(b=>`<tr${statusRowStyle(b.status)}><td>${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
  <td><b>${esc(b.customer_name)}</b></td><td>${esc(b.phone)}</td><td>${esc(b.profiles?.full_name||'')}</td>
  <td><select aria-label="Status for ${esc(b.customer_name)}" onchange="updateStatus('${b.id}',this.value)">${statusOptionsHtml(b.status)}</select></td>
  <td class="followup-cell">${esc(b.trial_date||"—")}<br><span class="muted small">Follow-up: ${esc(b.follow_up_date||"—")}</span></td><td class="followup-cell">AU: ${esc(String(b.trial_time||"").slice(0,5))}<br><span class="followup-ist">IST: ${esc(getBookingIST(b))}</span></td><td class="notes-cell">${b.notes?esc(b.notes):'<span class="notes-empty">No notes added</span>'}</td>
@@ -755,7 +787,7 @@ function renderTrialDone(){
   const q=($('doneSearch')?.value||'').trim().toLowerCase();
   const rows=bookings.filter(b=>b.status==='Trial Done'&&
     [b.customer_name,b.phone,b.profiles?.full_name,b.region,b.device,b.notes,b.follow_up_date].join(' ').toLowerCase().includes(q));
-  $('trialDoneRows').innerHTML=rows.map(b=>`<tr${statusRowStyle(b.status)}>
+  crmPage.trialDone=Math.min(crmPage.trialDone,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));renderCrmPager('trialDone',rows.length);$('trialDoneRows').innerHTML=rows.slice((crmPage.trialDone-1)*CRM_PAGE_SIZE,crmPage.trialDone*CRM_PAGE_SIZE).map(b=>`<tr${statusRowStyle(b.status)}>
     <td><b>AU: ${esc(b.trial_date||'')}</b><br><span class="muted">${esc(String(b.trial_time||'').slice(0,5))} (${esc(b.region||'')})</span><br><span class="success small">IST: ${esc(getBookingIST(b))}</span></td>
     <td><b>${esc(b.customer_name||'')}</b></td><td>${esc(b.phone||'')}</td><td>${esc(b.profiles?.full_name||'')}</td>
     <td><select aria-label="Change status for ${esc(b.customer_name||'booking')}" onchange="updateStatus('${b.id}',this.value)">${statusOptionsHtml(b.status)}</select></td>
@@ -941,74 +973,24 @@ init();
 .tablewrap{overflow:auto!important;border-radius:3px!important;border:1px solid #b8b8b8!important;box-shadow:none!important}
 .tablewrap table{border-collapse:separate;border-spacing:0;table-layout:auto;min-width:max-content;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:12px}
 .tablewrap th{position:sticky;top:0;z-index:3;background:#e8e8e8!important;color:#222!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;border:1px solid #c6c6c6!important;padding:4px 6px!important;white-space:nowrap;resize:none;min-width:90px;overflow:hidden}
-.tablewrap th .sheet-filter{display:block;width:100%;min-width:65px;margin-top:4px;padding:3px 5px;border:1px solid #bbb;border-radius:2px;background:#fff;color:#222;font-size:11px;font-weight:400}
+.tablewrap th .sheet-filter{display:none!important}
 .tablewrap td{border-right:1px solid #d6d6d6!important;border-bottom:1px solid #d6d6d6!important;padding:4px 6px!important;font-size:12px!important;line-height:1.25;white-space:nowrap}
 .tablewrap tbody tr{height:25px}
 .tablewrap tbody tr:nth-child(even){background:#fafafa}
 .tablewrap tbody tr:hover{background:#eaf2ff!important}
 .tablewrap td input,.tablewrap td select{padding:3px 5px!important;border-radius:2px!important;font-size:12px!important}
 .tablewrap th{cursor:pointer}
-.tablewrap th .sheet-filter{cursor:text}
+.tablewrap th .sheet-filter{display:none!important}
 </style>
 <script>
-(function(){
- const tableStates=new WeakMap();
- function enhanceTable(table){
-   if(!table||!table.tHead||!table.tBodies.length)return;
-   const head=table.tHead.rows[0],body=table.tBodies[0];
-   if(!head||!body)return;
-   let state=tableStates.get(table);
-   if(!state){state={filters:[],sortCol:-1,sortDir:1};tableStates.set(table,state)}
-   [...head.cells].forEach((th,i)=>{
-     if(!th.dataset.sheetEnhanced){
-       th.dataset.sheetEnhanced='1';
-       th.title=(th.textContent.trim()||'Column')+' — click to sort';
-       if(!th.querySelector('.col-filter')){
-         const input=document.createElement('input');input.className='sheet-filter';input.placeholder='Filter…';input.setAttribute('aria-label','Filter '+th.textContent.trim());
-         input.addEventListener('input',()=>{state.filters[i]=input.value.toLowerCase();apply(table,state)});
-         th.appendChild(input);
-       }else{
-         const existing=th.querySelector('.col-filter');
-         existing.addEventListener('input',()=>{state.filters[i]=existing.value.toLowerCase();apply(table,state)});
-       }
-       th.addEventListener('click',ev=>{
-         if(ev.target.closest('input,select,button'))return;
-         state.sortDir=state.sortCol===i?-state.sortDir:1;state.sortCol=i;apply(table,state);
-       });
-     }
-   });
-   apply(table,state);
- }
- function apply(table,state){
-   const body=table.tBodies[0];if(!body)return;
-   [...body.rows].forEach(row=>{
-     let show=true;
-     (state.filters||[]).forEach((f,i)=>{if(f&&!(row.cells[i]?.innerText||'').toLowerCase().includes(f))show=false});
-     row.style.display=show?'':'none';
-   });
-   if(state.sortCol>=0){
-     const rows=[...body.rows];
-     rows.sort((a,b)=>{
-       const x=(a.cells[state.sortCol]?.innerText||'').trim(),y=(b.cells[state.sortCol]?.innerText||'').trim();
-       const nx=Number(x.replace(/[^\d.-]/g,'')),ny=Number(y.replace(/[^\d.-]/g,''));
-       const cmp=x&&y&&Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'});
-       return cmp*state.sortDir;
-     });
-     rows.forEach(r=>body.appendChild(r));
-   }
- }
- function scan(){document.querySelectorAll('.tablewrap table').forEach(enhanceTable)}
- let scanQueued=false;
- const obs=new MutationObserver(()=>{if(scanQueued)return;scanQueued=true;requestAnimationFrame(()=>{scanQueued=false;scan()})});
- obs.observe(document.body,{childList:true,subtree:true});
- document.addEventListener('DOMContentLoaded',scan);scan();
-})();
+
 </script>
 
 <script>
 (function(){
  const sections=['bookings','trialDone','followups'];
  const state=new WeakMap();
+ const columnValueFilters=new WeakMap();
  let selectedCell=null;
  const fmt=JSON.parse(localStorage.getItem('boattv-sheet-format')||'{}');
  function key(td){const t=td.closest('table'),r=td.parentElement;return (t.closest('section')?.id||'')+'|'+(r.rowIndex)+'|'+td.cellIndex}
@@ -1035,24 +1017,60 @@ init();
   const rowSel=bar.querySelector('[data-freezerow]'),colSel=bar.querySelector('[data-freezecol]');
   function fillSelects(){const rows=[...table.tBodies].flatMap(b=>[...b.rows]);rowSel.innerHTML='<option value="0">Freeze rows: Off</option>'+rows.map((r,i)=>`<option value="${i+1}">Freeze up to row ${i+1}</option>`).join('');colSel.innerHTML='<option value="0">Freeze columns: Off</option>'+[...table.tHead.rows[0].cells].map((c,i)=>`<option value="${i+1}">Freeze up to column ${i+1}</option>`).join('')}
   fillSelects();
-  function freeze(){const nr=+rowSel.value,nc=+colSel.value;[...table.querySelectorAll('th,td')].forEach(c=>{c.style.position='';c.style.top='';c.style.left='';c.style.zIndex=''});if(bar.querySelector('[data-headfreeze]').checked){[...table.tHead.rows].forEach(r=>[...r.cells].forEach(c=>{c.style.position='sticky';c.style.top='0';c.style.zIndex='4'}))}
-   [...table.rows].forEach((r,ri)=>[...r.cells].forEach((c,ci)=>{if(ri<nr){c.style.position='sticky';c.style.top=(ri*30)+'px';c.style.zIndex='5'}if(ci<nc){c.style.position='sticky';c.style.left=(ci*140)+'px';c.style.zIndex='6'}}))}
+  function freeze(){const nr=+rowSel.value,nc=+colSel.value,headOn=bar.querySelector('[data-headfreeze]').checked;[...table.querySelectorAll('th,td')].forEach(c=>{c.style.position='';c.style.top='';c.style.left='';c.style.zIndex=''});const widths=[...table.tHead.rows[0].cells].map(c=>c.getBoundingClientRect().width);const lefts=[];let acc=0;widths.forEach(w=>{lefts.push(acc);acc+=w});[...table.rows].forEach((r,ri)=>[...r.cells].forEach((c,ci)=>{const isHead=!!c.closest('thead'),freezeRow=ri<nr,freezeCol=ci<nc;if(headOn&&isHead||freezeRow||freezeCol){c.style.position='sticky';if(headOn&&isHead)c.style.top='0';if(freezeRow&&!isHead)c.style.top=(ri*28)+'px';if(freezeCol)c.style.left=lefts[ci]+'px';c.style.zIndex=(freezeCol?20:0)+(headOn&&isHead?10:0)+(freezeRow?5:0);if(freezeCol){const ownBg=c.style.backgroundColor,rowBg=getComputedStyle(r).backgroundColor,cellBg=getComputedStyle(c).backgroundColor;if(!ownBg||ownBg==='transparent'||ownBg==='rgba(0, 0, 0, 0)')c.style.backgroundColor=(cellBg&&cellBg!=='rgba(0, 0, 0, 0)'?cellBg:(rowBg&&rowBg!=='rgba(0, 0, 0, 0)'?rowBg:'var(--panel)'))}}}))}
   rowSel.onchange=freeze;colSel.onchange=freeze;
   const find=bar.querySelector('.sheet-find');find.oninput=()=>{const q=find.value.trim().toLowerCase();[...table.tBodies].forEach(b=>[...b.rows].forEach(r=>{r.style.display=!q||r.innerText.toLowerCase().includes(q)?'':'none'}))};
   bar.querySelector('[data-act="clear"]').onclick=()=>{find.value='';find.dispatchEvent(new Event('input'))};
   table.addEventListener('click',e=>{const td=e.target.closest('td');if(!td)return;table.querySelectorAll('.sheet-selected').forEach(x=>x.classList.remove('sheet-selected'));selectedCell=td;td.classList.add('sheet-selected');applyFormat(td)});
  }
+ function readCellValueForColumn(row,col){const cell=row.cells[col];if(!cell)return '';const control=cell.querySelector('select,input,textarea');return String(control?control.value:cell.innerText||'').trim()}
  function addColumnFilters(table){
-  [...table.tHead.rows[0].cells].forEach((th,i)=>{if(th.dataset.filterDropdown)return;th.dataset.filterDropdown='1';
-   const btn=document.createElement('button');btn.type='button';btn.className='sheet-filter-menu';btn.textContent='▾';btn.title='Filter values';th.appendChild(btn);
-   btn.onclick=e=>{e.stopPropagation();document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());const pop=document.createElement('div');pop.className='sheet-filter-pop';const values=[...new Set([...table.tBodies].flatMap(b=>[...b.rows].map(r=>(r.cells[i]?.innerText||'').trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));pop.innerHTML='<input placeholder="Search values…"><div class="sheet-filter-values"></div><div class="sheet-filter-actions"><button type="button">Select all</button><button type="button">Clear</button><button type="button">Apply</button></div>';th.appendChild(pop);const box=pop.querySelector('.sheet-filter-values');values.forEach(v=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" checked> <span></span>';l.querySelector('span').textContent=v;l.querySelector('input').dataset.val=v;box.appendChild(l)});pop.querySelector('input[placeholder]').oninput=e=>[...box.children].forEach(l=>l.hidden=!l.innerText.toLowerCase().includes(e.target.value.toLowerCase()));const checks=()=>[...box.querySelectorAll('input[type=checkbox]')];pop.querySelectorAll('.sheet-filter-actions button')[0].onclick=()=>checks().forEach(c=>c.checked=true);pop.querySelectorAll('.sheet-filter-actions button')[1].onclick=()=>checks().forEach(c=>c.checked=false);pop.querySelectorAll('.sheet-filter-actions button')[2].onclick=()=>{const chosen=checks().filter(c=>c.checked).map(c=>c.dataset.val);[...table.tBodies].forEach(b=>[...b.rows].forEach(r=>{r.dataset.dropdownHidden=chosen.includes((r.cells[i]?.innerText||'').trim())?'':'1';r.style.display=r.dataset.dropdownHidden?'none':''}));pop.remove()};};
+  [...table.tHead.rows[0].cells].forEach((th,i)=>{if(i===table.tHead.rows[0].cells.length-1)return;if(th.dataset.filterDropdown)return;th.dataset.filterDropdown='1';
+   th.querySelectorAll('.col-filter,.sheet-filter').forEach(el=>el.remove());th.style.position='relative';
+   const btn=document.createElement('button');btn.type='button';btn.className='sheet-filter-menu';btn.textContent='▾';btn.title='Open filter';btn.setAttribute('aria-expanded','false');th.appendChild(btn);
+   btn.onclick=e=>{e.stopPropagation();const existing=th.querySelector('.sheet-filter-pop');document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());document.querySelectorAll('.sheet-filter-menu').forEach(x=>x.setAttribute('aria-expanded','false'));if(existing){return}
+    const pop=document.createElement('div');pop.className='sheet-filter-pop';const readCellValue=r=>{const cell=r.cells[i];if(!cell)return '';const control=cell.querySelector('select,input,textarea');return String(control?control.value:cell.innerText||'').trim()};const values=[...new Set([...table.tBodies].flatMap(b=>[...b.rows].map(readCellValue)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
+    pop.innerHTML='<div class="sheet-menu-sort"><button type="button" data-sort="1">Sort A–Z</button><button type="button" data-sort="-1">Sort Z–A</button></div><div class="sheet-menu-extra"><span class="sheet-color-title">Filter by row color</span><div class="sheet-color-options"></div><button type="button" data-condition>Filter by condition</button></div><div class="sheet-values-title">Filter by values</div><input class="sheet-values-search" placeholder="Search values…"><div class="sheet-filter-values"></div><div class="sheet-filter-actions"><button type="button">Select all</button><button type="button">Clear</button><button type="button">Apply</button></div>';
+    document.body.appendChild(pop);btn.setAttribute('aria-expanded','true');const anchor=btn.getBoundingClientRect();pop.style.position='fixed';pop.style.zIndex='99999';pop.style.maxHeight='min(80vh, 520px)';pop.style.overflowY='auto';const popWidth=Math.min(300,window.innerWidth-16);pop.style.width=popWidth+'px';const popHeight=Math.min(pop.offsetHeight||330,window.innerHeight-16);pop.style.left=Math.max(8,Math.min(anchor.left,window.innerWidth-popWidth-8))+'px';pop.style.top=Math.max(8,Math.min(anchor.bottom+4,window.innerHeight-popHeight-8))+'px';const box=pop.querySelector('.sheet-filter-values');
+    const isStatusColumn=/status/i.test((th.innerText||'').replace('▾','').trim());
+    const statusGroups=typeof STATUS_GROUPS!=='undefined'?Object.entries(STATUS_GROUPS).map(([name,items])=>({name,items})):[];
+    let tableFilters=columnValueFilters.get(table);if(!tableFilters){tableFilters=new Map();columnValueFilters.set(table,tableFilters)}
+    const currentFilter=tableFilters.get(i);
+    const appendValue=v=>{const l=document.createElement('label');l.className='sheet-value-option';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!currentFilter||currentFilter.has(v);cb.dataset.val=v;const text=document.createElement('span');text.textContent=v;l.append(cb,text);box.appendChild(l)};
+    if(isStatusColumn){
+      const used=new Set();
+      statusGroups.forEach(group=>{const groupValues=group.items.filter(v=>values.includes(v));if(!groupValues.length)return;const heading=document.createElement('div');heading.className='sheet-value-group';heading.textContent=group.name;box.appendChild(heading);groupValues.forEach(v=>{used.add(v);appendValue(v)})});
+      const remaining=values.filter(v=>!used.has(v));if(remaining.length){const heading=document.createElement('div');heading.className='sheet-value-group';heading.textContent='Other';box.appendChild(heading);remaining.forEach(appendValue)}
+    }else{values.forEach(appendValue)}
+    pop.querySelector('.sheet-values-search').oninput=e=>[...box.children].forEach(l=>l.hidden=!l.innerText.toLowerCase().includes(e.target.value.toLowerCase()));const checks=()=>[...box.querySelectorAll('input[type=checkbox]')];
+    pop.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const dir=Number(b.dataset.sort),rows=[...table.tBodies[0].rows];rows.sort((a,b)=>readCellValueForColumn(a,i).localeCompare(readCellValueForColumn(b,i),undefined,{numeric:true,sensitivity:'base'})*dir);rows.forEach(r=>table.tBodies[0].appendChild(r));pop.remove();btn.setAttribute('aria-expanded','false')});
+    const rowColor=r=>{const cells=[...r.cells];for(const c of cells){const bg=getComputedStyle(c).backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='rgb(255, 255, 255)')return bg}return getComputedStyle(r).backgroundColor};
+    const colorMap=new Map();[...table.tBodies].flatMap(tb=>[...tb.rows]).forEach(r=>{const c=rowColor(r);if(c&&c!=='rgba(0, 0, 0, 0)')colorMap.set(c,(colorMap.get(c)||0)+1)});
+    const palette=pop.querySelector('.sheet-color-options');[...colorMap.entries()].forEach(([color,count])=>{const b=document.createElement('button');b.type='button';b.className='sheet-color-swatch';b.title=`Filter ${color} (${count} rows)`;b.setAttribute('aria-label',b.title);b.style.setProperty('--swatch',color);b.onclick=()=>{[...table.tBodies].forEach(tb=>[...tb.rows].forEach(r=>{r.style.display=rowColor(r)===color?'':'none'}));pop.remove();btn.setAttribute('aria-expanded','false')};palette.appendChild(b)});
+    const clearColor=document.createElement('button');clearColor.type='button';clearColor.className='sheet-color-clear';clearColor.textContent='All colors';clearColor.onclick=()=>{[...table.tBodies].forEach(tb=>[...tb.rows].forEach(r=>r.style.display=''));pop.remove();btn.setAttribute('aria-expanded','false')};palette.appendChild(clearColor);
+    pop.querySelector('[data-condition]').onclick=()=>{const op=prompt('Condition: contains, equals, does not contain','contains');if(!op)return;const val=prompt('Value to match:');if(val===null)return;[...table.tBodies].forEach(tb=>[...tb.rows].forEach(r=>{const cell=(r.cells[i]?.innerText||'').toLowerCase(),v=val.toLowerCase();const ok=op.toLowerCase()==='equals'?cell===v:op.toLowerCase()==='does not contain'?!cell.includes(v):cell.includes(v);r.style.display=ok?'':'none'}));pop.remove();btn.setAttribute('aria-expanded','false')};
+    pop.querySelectorAll('.sheet-filter-actions button')[0].onclick=()=>checks().forEach(c=>c.checked=true);
+    pop.querySelectorAll('.sheet-filter-actions button')[1].onclick=()=>checks().forEach(c=>c.checked=false);
+    pop.querySelectorAll('.sheet-filter-actions button')[2].onclick=()=>{
+      const chosen=checks().filter(c=>c.checked).map(c=>c.dataset.val);
+      if(chosen.length===values.length||chosen.length===0)tableFilters.delete(i);else tableFilters.set(i,new Set(chosen));
+      [...table.tBodies].forEach(b=>[...b.rows].forEach(r=>{
+        let visible=true;
+        for(const [col,allowed] of tableFilters){const cellValue=readCellValueForColumn(r,col);if(!allowed.has(cellValue)){visible=false;break}}
+        r.style.display=visible?'':'none';
+      }));
+      pop.remove();btn.setAttribute('aria-expanded','false')
+    };
+    pop.addEventListener('click',e=>e.stopPropagation());
+   };
   });
  }
  function scan(){sections.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;setupToolbar(sec);sec.querySelectorAll('.tablewrap table').forEach(addColumnFilters)})}
- const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:13px}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:absolute;z-index:30;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-filter-values{max-height:220px;overflow:auto;margin:8px 0}.sheet-filter-values label{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:12px;margin:5px 0}.sheet-filter-values input{width:auto}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap{position:relative}`;
+ const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:13px}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{display:inline-block!important;padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:fixed;z-index:99999;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-menu-sort,.sheet-menu-extra{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.sheet-menu-extra{align-items:center}.sheet-color-title{width:100%;font-size:11px;font-weight:700}.sheet-color-options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;padding:4px 0}.sheet-color-swatch{width:23px!important;height:23px!important;min-width:23px;padding:0!important;border:2px solid #888!important;border-radius:50%!important;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #fff!important}.sheet-color-clear{padding:4px 7px!important;font-size:10px!important}.sheet-menu-sort button,.sheet-menu-extra button{padding:5px 7px;font-size:10px}.sheet-values-title{font-size:12px;font-weight:800;margin:9px 0 5px;color:var(--text)}.sheet-values-search{display:block;width:100%!important;margin:5px 0 8px;padding:9px 10px!important}.sheet-filter-values{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;margin:8px 0;padding:4px;border:1px solid var(--line);border-radius:8px}.sheet-filter-values .sheet-value-group{font-size:12px;font-weight:800;color:var(--text);padding:8px 6px 3px;border-top:1px solid var(--line);margin-top:4px}.sheet-filter-values .sheet-value-group:first-child{border-top:0;margin-top:0}.sheet-filter-values label.sheet-value-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:5px 6px;margin:0!important;border-radius:5px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;line-height:1.35;color:var(--text)!important;cursor:pointer}.sheet-filter-values label.sheet-value-option:hover{background:var(--panel2)}.sheet-filter-values label.sheet-value-option input[type=checkbox]{display:inline-block!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;height:16px!important;margin:1px 0 0!important;padding:0!important;accent-color:var(--accent);appearance:auto!important}.sheet-filter-values label.sheet-value-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap{position:relative}`;
  document.head.appendChild(css);
+ document.addEventListener('click',()=>{document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());document.querySelectorAll('.sheet-filter-menu').forEach(x=>x.setAttribute('aria-expanded','false'))});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){const el=document.querySelector('section:not(.hidden) .sheet-find');if(el){e.preventDefault();el.focus()}}});
- let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})}).observe(document.body,{childList:true,subtree:true});scan();
+ let queued=false;new MutationObserver(mutations=>{if(!mutations.some(m=>m.target.closest?.('thead')||m.target.querySelector?.('thead')))return;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})}).observe(document.querySelector('main#app')||document.body,{childList:true,subtree:true});scan();
 })();
 </script>
 </body></html>
