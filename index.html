@@ -106,14 +106,6 @@ button:focus-visible,.workspace-item:focus-visible{outline:3px solid color-mix(i
 .made-footer{margin:24px auto 10px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2px;opacity:.9}.made-footer span{color:#ec4899;margin:0 2px}.made-footer strong{color:var(--text);font-weight:650}
 
 
-/* CX follow-up additions */
-#followups .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-#followupModal{display:block}
-#followupModal.hidden{display:none!important}
-#followHistoryList{max-height:180px;overflow:auto;margin-top:8px}
-.follow-history-item{padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin:7px 0;background:var(--panel2)}
-@media(max-width:800px){#followups .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
 /* Compact, calm booking workspace */
 #new.card{max-width:1120px;margin:0 auto 14px;padding:16px 20px;background:var(--panel);}
 #new.card h2{font-size:20px;margin-bottom:8px}
@@ -134,24 +126,97 @@ button:focus-visible,.workspace-item:focus-visible{outline:3px solid color-mix(i
 @media(max-width:480px){#new .grid{grid-template-columns:1fr!important}#new .grid>div[style*="grid-column:1/-1"]{grid-column:auto!important}}
 
 th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!important;line-height:1.25}#bookings tbody tr,#trialDone tbody tr{height:28px}.col-filter{display:block;width:100%;min-width:60px;padding:3px 5px;margin-top:3px;font-size:10px;border-radius:5px;background:#fff;color:#222}#bookings td,#trialDone td{white-space:nowrap}#bookings .notes-cell{white-space:pre-wrap}.sm-name{min-width:190px}.sm-group{min-width:160px}.sm-color{width:58px;min-width:58px;padding:3px;height:36px}#statusManager th{background:var(--panel2);color:var(--text)}
+
+.fu-stack,.time-stack,.trial-time-inactive{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.fu-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.25}
+.fu-active{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.fu-active-empty{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+.fu-inactive{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;opacity:.78}
+.trial-active-date{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.trial-inactive-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;opacity:.78}
+.trial-date-cell,.time-cell,.followup-cell{min-width:138px!important;padding:7px 10px!important;vertical-align:middle}
+.time-ist-main{display:block;font-weight:750;color:#0f766e;font-size:12px;line-height:1.3}
+.time-au-sub{display:block;color:#475569;font-size:11px;font-weight:600;line-height:1.3}
+.time-ist-inactive{display:block;font-weight:650;color:#64748b;font-size:11.5px;line-height:1.3;opacity:.78}
+.time-au-inactive{display:block;color:#94a3b8;font-size:10.5px;font-weight:500;line-height:1.3;opacity:.82}
+
+.dbl-edit{cursor:text}
+.dbl-edit:hover{outline:1px dashed #94a3b8;outline-offset:-2px}
+.inline-editor-input{width:100%!important;min-width:110px;padding:4px 6px!important;font-size:12px!important;border:2px solid var(--accent)!important;border-radius:6px!important;background:#fff!important;color:#1e293b!important}
+.inline-editor-box{display:flex;flex-direction:column;gap:4px;min-width:145px;padding:2px}
+.inline-editor-box input,.inline-editor-box textarea{width:100%!important;padding:4px 6px!important;font-size:12px!important;border:1.5px solid var(--accent)!important;border-radius:6px!important;background:#fff!important;color:#1e293b!important}
+.inline-editor-actions{display:flex;gap:4px}
+.inline-editor-actions button{padding:3px 8px!important;font-size:11px!important;border-radius:5px!important;box-shadow:none!important}
+
+/* High-contrast readability for dark status row colors & Google Sheets cell focus */
+tr.crm-row-dark td{color:#f8fafc!important}
+tr.crm-row-dark .time-ist-main{color:#a7f3d0!important}
+tr.crm-row-dark .time-au-sub{color:#e2e8f0!important}
+tr.crm-row-dark .notes-empty{color:#cbd5e1!important}
+tr.crm-row-dark .fu-inactive{background:rgba(255,255,255,.16)!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.32)!important}
+tr.crm-row-dark .trial-inactive-tag{background:rgba(255,255,255,.16)!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.32)!important}
+tr.crm-row-dark .time-ist-inactive{color:#e2e8f0!important}
+tr.crm-row-dark .time-au-inactive{color:#cbd5e1!important}
+.tablewrap td.sheet-selected{outline:2px solid #2563eb!important;outline-offset:-2px;background-image:linear-gradient(rgba(37,99,235,.06),rgba(37,99,235,.06))}
+
+/* Closed rows (Sale / Not Interested): make all data columns visually inactive */
+tr.crm-row-closed td:not(:nth-child(1)):not(:nth-child(6)):not(:last-child){opacity:.58;filter:grayscale(.35)}
+tr.crm-row-closed td.dbl-edit{cursor:not-allowed}
+tr.crm-row-closed td.dbl-edit:hover{outline:none}
+
+/* Compact cell trigger + floating vertical timeline popover so row height never grows */
+.history-cell{min-width:190px!important;max-width:240px!important;white-space:nowrap!important;padding:5px 8px!important;vertical-align:middle!important}
+#bookings .notes-cell,#trialDone .notes-cell{max-width:210px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.fh-compact-btn{display:inline-flex!important;align-items:center;gap:6px;max-width:100%;padding:3px 8px!important;border-radius:999px!important;background:#f1f5f9!important;color:#1e293b!important;border:1px solid #cbd5e1!important;font-size:11px!important;font-weight:600!important;box-shadow:none!important}
+.fh-compact-btn:hover{background:#e2e8f0!important;transform:none!important}
+.fh-count-pill{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800}
+.fh-compact-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh-compact-arrow{color:#64748b;font-size:10px}
+.fh-popover{position:fixed;z-index:99999;max-height:min(70vh,420px);overflow-y:auto;padding:12px 14px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.22)}
+.fh-pop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.fh-pop-title{font-size:13px;font-weight:800;color:var(--text)}
+.fh-pop-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.fh-pop-close{width:24px;height:24px;padding:0!important;border-radius:6px!important;background:var(--panel2)!important;color:var(--text)!important;box-shadow:none!important;font-size:16px!important;line-height:1}
+.fh-timeline{display:flex;flex-direction:column;gap:9px}
+.fh-item{position:relative;padding-left:20px}
+.fh-item:not(:last-child):before{content:"";position:absolute;left:7px;top:17px;bottom:-8px;width:1.5px;background:#cbd5e1}
+.fh-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750;color:#1e293b;line-height:1.25}
+.fh-num{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:#e2e8f0;color:#334155;font-size:9.5px;font-weight:800;display:inline-grid;place-items:center}
+.fh-when{color:#0f172a}
+.fh-body{margin-top:2px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.fh-text{font-size:11.5px;color:#334155;line-height:1.35;word-break:break-word}
+.fh-badge{display:inline-block;padding:1.5px 7px;border-radius:999px;font-size:10px;font-weight:700;line-height:1.3}
+.fh-done{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.fh-closed{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.fh-upcoming{background:#ffedd5;color:#c2410c;border:1px solid #fdba74}
+.fh-progress{background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd}
+tr.crm-row-dark .fh-when{color:#f8fafc!important}
+tr.crm-row-dark .fh-text{color:#e2e8f0!important}
+tr.crm-row-dark .fh-item:not(:last-child):before{background:rgba(255,255,255,.35)!important}
 </style>
 <style id="crm-performance-patch">
 /* Lightweight table rendering: only 100 records are mounted per page */
 .crm-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:12px;color:var(--muted)}
 .crm-pager>div{display:flex;align-items:center;gap:10px}.crm-pager button{padding:6px 10px;font-size:12px}
 .crm-pager button:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.tablewrap{contain:layout;overscroll-behavior:contain;scrollbar-gutter:stable;max-height:min(68vh,760px)}
+.tablewrap{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:auto;scrollbar-gutter:stable;max-height:74vh;will-change:scroll-position}
 .tablewrap table{border-collapse:separate;border-spacing:0}
-.tablewrap tbody tr{content-visibility:auto;contain-intrinsic-size:28px}
+.tablewrap tbody tr{content-visibility:visible;contain-intrinsic-size:auto}
 .tablewrap thead th{position:static;top:auto;z-index:1}
 .tablewrap td,.tablewrap th{background-clip:padding-box}
 .sheet-toolbar{position:relative;z-index:15}
 .sheet-filter-pop{max-height:330px;overflow:auto}
+/* Google Sheets-style row selection gutter (only freezes when user chooses Freeze columns) */
+.row-select-head,.row-select-cell{width:42px!important;min-width:42px!important;max-width:42px!important;text-align:center!important;padding:2px!important;background:#edf2f7!important;color:#334155!important}.row-number{display:inline-grid;place-items:center;width:30px;height:22px;padding:0!important;border:1px solid #cbd5e1!important;border-radius:5px!important;background:#f8fafc!important;color:#334155!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important}
+.row-number:hover{background:#dbeafe!important;transform:none!important}.row-select-all{width:25px;height:23px;padding:0!important;background:#f8fafc!important;color:#334155!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
+tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.crm-row-selected>td.row-select-cell{background:#bfdbfe!important}
+.bulkbar{position:sticky;top:0;z-index:30;background:var(--panel2)}.bulkbar button{font-size:11px;padding:8px 10px}.bulkbar input,.bulkbar select{width:auto;min-width:135px;padding:8px;font-size:12px}
+
 @media(prefers-reduced-motion:reduce){.crm-pager *{scroll-behavior:auto!important}}
 </style>
 </head>
 <body><div class="wrap">
-<header class="top"><div class="brand">📺 BOATTV <span>TEAM HUB ✦</span></div><div class="top-tools"><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><div id="userbar" class="right hidden"><span id="who" class="muted small"></span><button class="secondary" id="refreshDataBtn" type="button" onclick="refreshCRMData()" title="Refresh latest CRM data" aria-label="Refresh data">↻ Refresh</button><button class="secondary" onclick="logout()">Logout</button></div></div></header>
+<header class="top"><div class="brand">📺 BOATTV <span>TEAM HUB ✦</span></div><div class="top-tools"><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><div id="userbar" class="right hidden"><span id="who" class="muted small"></span><button class="secondary" onclick="logout()">Logout</button></div></div></header>
 <section id="login" class="card login"><h2>Welcome back</h2><p class="muted">Sign in with your team account.</p><label>Email</label><input id="email" type="email" placeholder="agent@company.com"><label>Password</label><input id="password" type="password" placeholder="Password"><button style="width:100%;margin-top:16px" onclick="login()">Login</button><p id="loginMsg" class="small error"></p></section>
 
 <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Workspace navigation" aria-hidden="true">
@@ -161,10 +226,6 @@ th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!impo
   </div>
   <nav class="workspace-nav">
     <button class="workspace-item" type="button" onclick="openWorkspacePanel('profile')"><span class="ws-icon">♙</span><span>My Profile</span><span class="ws-chevron">›</span></button>
-    <div id="adminWorkspaceGroup" class="workspace-group">
-      <button class="workspace-item" type="button" onclick="toggleWorkspaceSubmenu('agentManagementSub')"><span class="ws-icon">♧</span><span>Agent Management</span><span class="ws-chevron">⌄</span></button>
-      <div id="agentManagementSub" class="workspace-submenu"><button type="button" onclick="workspaceGo('agents')">Agent profiles</button></div>
-    </div>
     <div id="agentSettingsGroup" class="workspace-group">
       <button class="workspace-item" type="button" onclick="toggleWorkspaceSubmenu('agentSettingsSub')"><span class="ws-icon">⚙</span><span>Agent Settings</span><span class="ws-chevron">⌄</span></button>
       <div id="agentSettingsSub" class="workspace-submenu"><button type="button" onclick="openWorkspacePanel('profile')">Account details</button></div>
@@ -197,7 +258,13 @@ th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!impo
 <div class="grid">
 <div class="stat"><span class="muted small">Today's bookings</span><b id="sToday">0</b></div><div class="stat"><span class="muted small">Upcoming</span><b id="sUpcoming">0</b></div><div class="stat"><span class="muted small">Completed trials</span><b id="sDone">0</b></div><div class="stat"><span class="muted small">My bookings</span><b id="sMine">0</b></div>
 </div>
-<div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="agents" id="agentsTab" onclick="tab('agents',this)">Agents</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button><button data-tab="trialDone" onclick="tab('trialDone',this)">✓ Trial Done</button><button data-tab="followups" onclick="tab('followups',this)">☎ CX Follow-up</button></div>
+<div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button><button data-tab="trialDone" onclick="tab('trialDone',this)">✓ Trial Done</button></div>
+<div id="bulkBar" class="bulkbar hidden" aria-live="polite"><b id="selectedCount">0 selected</b>
+<button type="button" class="secondary" onclick="copySelectedRows()">Copy Selected Rows</button><button type="button" class="secondary" onclick="exportSelectedRows('csv')">Export Selected CSV</button><button type="button" class="secondary" onclick="exportSelectedRows('xlsx')">Export Selected Excel</button>
+<select id="bulkStatus" aria-label="Bulk status"></select><button type="button" onclick="bulkUpdateStatus()">Bulk Edit Status</button>
+<select id="bulkAgent" aria-label="Assign agent"><option value="">Select agent</option></select><button type="button" onclick="bulkAssignAgent()">Assign Agent</button>
+<input id="bulkTrialDate" type="date" aria-label="New trial date"><button type="button" onclick="bulkRescheduleTrialDate()">Bulk Reschedule Trial Date</button>
+<button type="button" class="danger" onclick="bulkDeleteSelected()">Delete Selected Rows</button><button type="button" class="secondary" onclick="clearSelected()">Clear Selection</button></div>
 <section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="crmPage.bookings=1;renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="crmPage.bookings=1;renderBookings()"><option value="">All statuses</option></select></div></div><div class="right data-tools" style="justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:12px 0">
 <button type="button" class="admin-only" onclick="openStatusManager()">⚙ Manage Statuses</button><button type="button" onclick="exportBookings('csv')" style="background:linear-gradient(110deg,#159b70,#22b8a0)">⬇ Export CSV</button>
 <button type="button" onclick="exportBookings('xlsx')" style="background:linear-gradient(110deg,#168eaa,#438bdc)">⬇ Export Excel</button>
@@ -205,49 +272,13 @@ th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!impo
 <input id="importFile" type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importBookingsFile(this)">
 </div>
 <p class="muted small" id="importExportMsg" aria-live="polite">Import CSV/Excel to add bookings. Export downloads the bookings currently visible to your account.</p>
-<div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div id="bulkBar" class="bulkbar hidden"><b>Bulk status update</b><span id="selectedCount" class="muted">0 selected</span><select id="bulkStatus"></select><button onclick="bulkUpdateStatus()">Update selected</button><button class="secondary" onclick="clearSelected()">Clear</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
+<div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="trialDone" class="card hidden">
 <div class="row"><div><h2>✓ Trial Done</h2><p class="muted small">Bookings marked as Trial Done by an agent or Admin appear here automatically.</p></div><div><label>Search completed trials</label><input id="doneSearch" placeholder="Name, phone, agent, region..." oninput="crmPage.trialDone=1;renderTrialDone()"></div></div>
-<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="trialDoneRows"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="trialDoneRows"></tbody></table></div>
 </section>
-<section id="followups" class="card hidden">
-  <div class="row">
-    <div><h2>☎ CX Follow-up</h2><p class="muted small">Your daily customer connection list. Admin can view the complete team workload.</p></div>
-    <div><label>Search CX / phone / agent</label><input id="followSearch" placeholder="Search name, phone or agent..." oninput="renderFollowups()"></div>
-    <div><label>Follow-up category</label><select id="followCategory" onchange="renderFollowups()"><option value="">All categories</option><option value="Trial Connection">Technician / Trial Connection</option><option value="CX Feedback">CX Feedback</option><option value="Signup Chasing">Signup Chasing</option></select></div>
-    <div id="followAgentWrap"><label>Agent</label><select id="followAgent" onchange="renderFollowups()"><option value="">All agents</option></select></div>
-  </div>
-  <div class="quick-filters" id="followQuickFilters">
-    <button type="button" class="active" data-follow-filter="today" onclick="setFollowFilter('today',this)">Today</button>
-    <button type="button" data-follow-filter="tomorrow" onclick="setFollowFilter('tomorrow',this)">Tomorrow</button>
-    <button type="button" data-follow-filter="overdue" onclick="setFollowFilter('overdue',this)">Overdue</button>
-    <button type="button" data-follow-filter="week" onclick="setFollowFilter('week',this)">This Week</button>
-    <button type="button" data-follow-filter="completed" onclick="setFollowFilter('completed',this)">Today Completed</button>
-    <button type="button" data-follow-filter="unset" onclick="setFollowFilter('unset',this)">Date Not Set</button>
-    <button type="button" data-follow-filter="all" onclick="setFollowFilter('all',this)">All Pending</button>
-  </div>
-  <div class="grid" style="margin:12px 0">
-    <div class="stat"><span class="muted small">Pending</span><b id="fuPendingCount">0</b></div>
-    <div class="stat"><span class="muted small">Overdue</span><b id="fuOverdueCount">0</b></div>
-    <div class="stat"><span class="muted small">Date not set</span><b id="fuUnsetCount">0</b></div>
-    <div class="stat"><span class="muted small">Completed today</span><b id="fuCompletedCount">0</b></div>
-  </div>
-  <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Agent</th><th>Category</th><th>Current Status</th><th>Follow-up (AU)</th><th>Last Notes</th><th>Action</th></tr></thead><tbody id="followupRows"></tbody></table></div>
-  <div style="margin-top:18px"><h3 style="margin-bottom:5px">Agent-wise follow-up overview</h3><p class="muted small">Visible to admin. Counts are based on active follow-up statuses.</p><div class="tablewrap"><table style="min-width:600px"><thead><tr><th>Agent</th><th>Pending</th><th>Overdue</th><th>Completed Today</th></tr></thead><tbody id="followAgentRows"></tbody></table></div></div>
-</section>
-<div id="followupModal" class="workspace-panel hidden" role="dialog" aria-modal="true" aria-labelledby="followModalTitle" style="position:fixed;z-index:1500;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 24px));max-height:90dvh">
-  <div class="workspace-panel-head"><div><h3 id="followModalTitle">Update CX follow-up</h3><p id="followModalCustomer" class="muted small"></p></div><button type="button" class="workspace-close" onclick="closeFollowupModal()">×</button></div>
-  <input id="followBookingId" type="hidden">
-  <label>Call outcome</label><select id="followOutcome"><option>Connected</option><option>No Answer</option><option>Busy</option><option>Call Back Requested</option><option>Technical Issue</option><option>Trial Not Activated</option><option>Feedback Received</option><option>Interested - Signup Pending</option><option>Not Interested</option><option>Sale Completed</option><option>Other</option></select>
-  <label>Update existing status</label><select id="followNewStatus"></select>
-  <label>Notes / customer response</label><textarea id="followNotes" rows="3" placeholder="Add what happened during this call..."></textarea>
-  <div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Next follow-up date (Australia) – optional</label><input id="nextFollowDate" type="date"></div><div><label>Next follow-up time – optional</label><input id="nextFollowTime" type="time"></div></div>
-  <p class="muted small">No date or time? Save the attempt anyway. The CX will remain visible under Date Not Set if its status still requires follow-up.</p>
-  <div class="right" style="margin-top:14px"><button type="button" onclick="saveFollowupAttempt()">Save follow-up</button><button type="button" class="secondary" onclick="closeFollowupModal()">Cancel</button></div>
-  <div style="margin-top:18px"><h3>Previous follow-up history</h3><div id="followHistoryList" class="small muted">Loading history...</div></div>
-</div>
 <section id="calendar" class="card hidden"><h2>Live trial calendar</h2><div class="row"><div><label>Month</label><input id="monthPick" type="month" onchange="renderCalendar()"></div><div><label>View</label><select id="calendarFilter" onchange="renderCalendar()"><option value="">All agents</option></select></div></div><div id="calendarGrid" class="calendar"></div></section>
-<section id="agents" class="card hidden"><h2>Agent profiles</h2><p class="muted small">Admin view of team members.</p><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody id="agentRows"></tbody></table></div></section>
+
 <section id="new" class="card hidden"><h2 id="bookingFormTitle">Create trial booking</h2>
 <div id="bookingModeBar"><span class="mode-label">BOOKING MODE</span><button type="button" id="manualModeBtn" onclick="setBookingMode('manual')">Manual booking</button><button type="button" id="autoModeBtn" class="secondary" onclick="setBookingMode('automatic')">Automatic booking</button><span class="small muted">Paste a summary to fill fields, then review and save.</span></div>
 <div id="autoBookingPanel"><label for="bookingSummaryInput">Paste Trial Summary / Upcoming Trial text</label><textarea id="bookingSummaryInput" rows="4" placeholder="Upcoming trial:
@@ -259,9 +290,17 @@ th{padding:6px 8px!important;resize:none;overflow:hidden}td{padding:4px 8px!impo
 - No: 468468540
 - IST:"></textarea><div class="right" style="margin-top:8px"><button type="button" onclick="autoFillBookingSummary()">Auto-fill fields</button><button type="button" class="secondary" onclick="clearBookingSummary()">Clear text</button></div><p id="bookingAutoMessage" aria-live="polite">Text will be parsed locally in your browser. Check the date, time and region before saving.</p><div id="bookingAutoPreview" class="hidden"></div></div>
 <input id="editingBookingId" type="hidden"><div class="grid" style="grid-template-columns:repeat(2,1fr)">
-<div><label>Booking date *</label><input id="cxBookingDate" type="date" required></div><div><label>Customer name *</label><input id="cxName" required=""></div><div><label>Phone number *</label><input id="cxPhone" required="" oninput="checkDuplicatePhone()"><div id="duplicatePhoneWarning" class="duplicate-warning"></div></div><div><label>Trial date (Australia) *</label><input id="cxDate" type="date" required=""></div><div><label>Trial time (Australia) *</label><input id="cxTime" type="time" required=""></div><div style="grid-column:1/-1"><label>Converted IST time</label><input id="cxIST" type="text" placeholder="Select Australian date and time" readonly="" aria-live="polite" style="border-color:#6558e8;color:#5ce0ac;font-weight:600;background:#101a30"></div><div><label>Region</label><select id="cxRegion"><option>NSW</option><option>VIC</option><option>WA</option><option>SA</option><option>QLD</option><option>ACT</option><option>TAS</option><option>NT</option><option>Other</option></select></div><div><label>TV / Device</label><input id="cxDevice" placeholder="Samsung TV, Sony, Fire TV..."></div><div><label>Usage / Package</label><input id="cxUsage" placeholder="N+P, Kayo, etc."></div><div><label>Agent</label><select id="cxAgent"></select></div><div><label>Customer email</label><input id="cxEmail" type="email"></div><div><label>WhatsApp</label><input id="cxWhatsapp"></div>
+<div><label>Booking date *</label><input id="cxBookingDate" type="date" required></div><div><label>Customer name *</label><input id="cxName" required=""></div><div><label>Phone number *</label><input id="cxPhone" required="" oninput="checkDuplicatePhone()"><div id="duplicatePhoneWarning" class="duplicate-warning"></div></div><div><label>Trial date (Australia) *</label><input id="cxDate" type="date" required=""></div><div><label>Trial time (Australia) *</label><input id="cxTime" type="time" required=""></div><div style="grid-column:1/-1"><label>Converted IST time</label><input id="cxIST" type="text" placeholder="Select Australian date and time" readonly="" aria-live="polite" style="border-color:#6558e8;color:#5ce0ac;font-weight:600;background:#101a30"></div><div><label>Region</label><select id="cxRegion"><option>NSW</option><option>VIC</option><option>WA</option><option>SA</option><option>QLD</option><option>ACT</option><option>TAS</option><option>NT</option><option>Other</option></select></div><div><label>TV / Device</label><input id="cxDevice" placeholder="Samsung TV, Sony, Fire TV..."></div><div><label>Usage / Package</label><input id="cxUsage" placeholder="N+P, Kayo, etc."></div><div><label>Agent</label><select id="cxAgent"></select></div><div><label>Status</label><select id="cxStatus"></select></div><div><label>Trial Done By</label><select id="cxTrialDoneBy"><option value="">—</option><option value="Cristine">Cristine</option><option value="Avinash">Avinash</option></select></div><div><label>Customer email</label><input id="cxEmail" type="email"></div><div><label>WhatsApp</label><input id="cxWhatsapp"></div>
 <div><label>Follow up on this date (Australia)</label><input id="cxFollowDate" type="date"></div><div><label>Follow up time (Australia)</label><input id="cxFollowTime" type="time"></div>
-<div style="grid-column:1/-1"><label>Follow-up converted IST date &amp; time</label><input id="cxFollowIST" type="text" placeholder="Select follow-up Australian date and time" readonly></div></div><label>Notes (visible to Agent &amp; Admin)</label><textarea id="cxNotes" rows="2" placeholder="Add follow-up notes here..."></textarea><div class="right" style="margin-top:14px"><button id="saveBookingBtn" onclick="createBooking()">Save booking</button><button id="cancelEditBtn" class="secondary hidden" onclick="cancelEdit()">Cancel edit</button></div><p id="bookingMsg" class="small"></p></section>
+<div style="grid-column:1/-1"><label>Follow-up converted IST date &amp; time</label><input id="cxFollowIST" type="text" placeholder="Select follow-up Australian date and time" readonly></div></div><label>Notes (visible to Agent &amp; Admin)</label><textarea id="cxNotes" rows="2" placeholder="Add latest note / CX feedback here..."></textarea>
+<div id="formFollowupHistoryWrap" class="hidden" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <label style="margin:0">Follow-up History</label>
+    <span id="formFollowupHistoryCount" class="muted small"></span>
+  </div>
+  <div id="formFollowupHistoryBody" class="fh-timeline"></div>
+</div>
+<div class="right" style="margin-top:14px"><button id="saveBookingBtn" onclick="createBooking()">Save booking</button><button id="cancelEditBtn" class="secondary hidden" onclick="cancelEdit()">Cancel edit</button></div><p id="bookingMsg" class="small"></p></section>
 </main><p id="globalMsg" class="small muted"></p><footer class="made-footer" aria-label="Dashboard credits">Built with <span aria-label="love">♥</span> by <strong>Trupti &amp; Rounak</strong></footer></div>
 <script>
 let sb, currentUser, profile, bookings=[], agents=[], calendarSlots=[];
@@ -280,7 +319,25 @@ const DEFAULT_STATUS_COLORS = {
 "Will Sign Up":"#C8E6C9","He Will Sign Up Later":"#FFECB3","Sale":"#A5D6A7","Not Interested":"#EF9A9A","Pending signup / NA":"#E0E0E0"
 };
 let statusColors={...DEFAULT_STATUS_COLORS};
-function statusRowStyle(status){const c=statusColors[status];return c?` style="background-color:${esc(c)};color:#242638"`:''}
+function isDarkHex(hex){
+  const h=String(hex||'').replace('#','').trim();
+  if(h.length!==6&&h.length!==3)return false;
+  const full=h.length===3?h.split('').map(x=>x+x).join(''):h;
+  const r=parseInt(full.slice(0,2),16),g=parseInt(full.slice(2,4),16),b=parseInt(full.slice(4,6),16);
+  return (0.299*r+0.587*g+0.114*b)<145;
+}
+function isClosedStage(status){
+  const s=String(status||'').trim().toLowerCase();
+  return s==='sale' || s==='not interested';
+}
+function statusRowStyle(status){
+  const c=statusColors[status];
+  const closed=isClosedStage(status);
+  const dark=c ? isDarkHex(c) : false;
+  const cls=[dark?'crm-row-dark':'', closed?'crm-row-closed':''].filter(Boolean).join(' ');
+  const style=c ? ` style="background-color:${esc(c)};color:${dark?'#f8fafc':'#1e293b'}"` : '';
+  return `${cls?` class="${cls}"`:''}${style}`;
+}
 function openStatusManager(){if(profile?.role!=='admin'){showToast('Admin access required to manage statuses.','error');return}renderStatusManager();$('statusManager').classList.remove('hidden')}
 function closeStatusManager(){$('statusManager').classList.add('hidden')}
 function renderStatusManager(){
@@ -322,6 +379,9 @@ function populateStatusFilter() {
 
 const $=id=>document.getElementById(id);
 let activeQuickFilter='all',selectedBookingIds=new Set();
+const crmSelectionLast={bookings:null,trialDone:null,followups:null};
+const crmFilteredRows={bookings:[],trialDone:[],followups:[]};
+let crmSelectionAnchor={section:null,index:null};
 let followHistory=[],activeFollowFilter='today';
 function applyTheme(t){
   document.documentElement.dataset.theme=t;
@@ -394,10 +454,41 @@ function syncWorkspacePermissions(){
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function setQuickFilter(k,btn){activeQuickFilter=k;document.querySelectorAll('#quickFilters button').forEach(x=>x.classList.toggle('active',x===btn));renderBookings()}
 function matchesQuickDate(b){if(activeQuickFilter==='all')return true;const d=new Date((b.trial_date||'')+'T00:00:00');if(isNaN(d))return false;const n=new Date();n.setHours(0,0,0,0);const t=new Date(n);t.setDate(t.getDate()+1);if(activeQuickFilter==='today')return dateKey(d)===dateKey(n);if(activeQuickFilter==='tomorrow')return dateKey(d)===dateKey(t);if(activeQuickFilter==='overdue')return d<n&&!['Sale','Not Interested','Trial Done'].includes(b.status);if(activeQuickFilter==='week'){const e=new Date(n);e.setDate(e.getDate()+7);return d>=n&&d<e}return true}
-function toggleBookingSelected(id,on){if(on)selectedBookingIds.add(String(id));else selectedBookingIds.delete(String(id));updateBulkBar()}
-function updateBulkBar(){const bar=$('bulkBar');if(!bar)return;const admin=profile?.role==='admin';bar.classList.toggle('hidden',!admin||!selectedBookingIds.size);const c=$('selectedCount');if(c)c.textContent=selectedBookingIds.size+' selected'}
-function clearSelected(){selectedBookingIds.clear();document.querySelectorAll('.booking-select').forEach(x=>x.checked=false);updateBulkBar()}
-async function bulkUpdateStatus(){if(profile?.role!=='admin'){alert('Admin access required');return}const ids=[...selectedBookingIds],status=$('bulkStatus')?.value;if(!ids.length||!status)return;if(!confirm(`Update ${ids.length} bookings to ${status}?`))return;const {error}=await sb.from('bookings').update({status}).in('id',ids);if(error){showToast('Could not update selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected booking statuses have been updated.');await loadData()}
+function toggleBookingSelected(id,on){if(on)selectedBookingIds.add(String(id));else selectedBookingIds.delete(String(id));updateBulkBar();syncRowSelectionUI()}
+function updateBulkBar(){const bar=$('bulkBar');if(!bar)return;const admin=profile?.role==='admin';bar.classList.toggle('hidden',!admin||!selectedBookingIds.size);const c=$('selectedCount');if(c)c.textContent=selectedBookingIds.size+' selected';if($('bulkAgent')&&agents.length){const v=$('bulkAgent').value;$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('bulkAgent').value=v}}
+function clearSelected(){selectedBookingIds.clear();crmSelectionAnchor={section:null,index:null};syncRowSelectionUI();updateBulkBar()}
+function syncRowSelectionUI(){document.querySelectorAll('#bookings tbody tr[data-booking-id],#trialDone tbody tr[data-booking-id],#followups tbody tr[data-booking-id]').forEach(tr=>{const yes=selectedBookingIds.has(String(tr.dataset.bookingId));tr.classList.toggle('crm-row-selected',yes);const n=tr.querySelector('.row-number');if(n){n.setAttribute('aria-pressed',String(yes));n.textContent=yes?'✓':tr.dataset.rowNumber||''}})}
+function handleRowNumberClick(event,section,id,index){event.preventDefault();event.stopPropagation();id=String(id);const visible=crmFilteredRows[section]||[];if(event.shiftKey&&crmSelectionAnchor.section===section&&crmSelectionAnchor.index!==null){const a=Math.min(crmSelectionAnchor.index,index),z=Math.max(crmSelectionAnchor.index,index);for(let i=a;i<=z;i++){if(visible[i])selectedBookingIds.add(String(visible[i].id))}}else if(event.ctrlKey||event.metaKey){if(selectedBookingIds.has(id))selectedBookingIds.delete(id);else selectedBookingIds.add(id);crmSelectionAnchor={section,index}}else{selectedBookingIds.clear();selectedBookingIds.add(id);crmSelectionAnchor={section,index}}updateBulkBar();syncRowSelectionUI()}
+function selectAllRows(section){(crmFilteredRows[section]||[]).forEach(b=>selectedBookingIds.add(String(b.id)));updateBulkBar();syncRowSelectionUI()}
+function rowSelectHeader(section){return `<th class="row-select-head" data-selection-col="1"><button type="button" class="row-select-all" title="Select all filtered rows" aria-label="Select all filtered rows" onclick="selectAllRows('${section}')">☷</button></th>`}
+function rowSelectCell(section,b,index){return `<td class="row-select-cell" data-selection-col="1"><button type="button" class="row-number" data-row-number="1" data-row-number-value="${index+1}" data-booking-id="${esc(b.id)}" data-section="${section}" data-index="${index}" aria-label="Select row ${index+1}" aria-pressed="${selectedBookingIds.has(String(b.id))}" onclick="handleRowNumberClick(event,'${section}','${String(b.id).replace(/'/g,'')}',${index})">${selectedBookingIds.has(String(b.id))?'✓':index+1}</button></td>`}
+function attachRowSelection(section){const body=$(section==='bookings'?'bookingRows':section==='trialDone'?'trialDoneRows':'followupRows');if(!body)return;[...body.querySelectorAll('tr')].forEach(tr=>{const btn=tr.querySelector('[data-row-number]');if(!btn)return;tr.dataset.bookingId=btn.dataset.bookingId;tr.dataset.rowNumber=btn.dataset.rowNumberValue;tr.dataset.rowIndex=btn.dataset.index;tr.classList.toggle('crm-row-selected',selectedBookingIds.has(String(btn.dataset.bookingId)));});syncRowSelectionUI()}
+function selectedBookings(){const ids=new Set([...selectedBookingIds].map(String));return bookings.filter(b=>ids.has(String(b.id)))}
+function requireBulkAdmin(){if(profile?.role!=='admin'){showToast('Admin access required for bulk changes.','error');return false}if(!selectedBookingIds.size){showToast('Select at least one row first.','error');return false}return true}
+async function bulkUpdateStatus(){
+  if(!requireBulkAdmin())return;
+  const rows=selectedBookings(),ids=rows.map(b=>b.id),status=$('bulkStatus')?.value;
+  if(!ids.length||!status)return;
+  if(!confirm(`Update the status of ${ids.length} selected booking(s) to "${status}"?`))return;
+  if(status==='Sale' || status==='Not Interested'){
+    for(const b of rows){
+      const nextNotes=appendClosedNote(b.notes,status);
+      const {error}=await sb.from('bookings').update({status,notes:nextNotes}).eq('id',b.id);
+      if(error){showToast('Could not update selected bookings: '+error.message,'error');return}
+    }
+  } else {
+    const {error}=await sb.from('bookings').update({status}).in('id',ids);
+    if(error){showToast('Could not update selected bookings: '+error.message,'error');return}
+  }
+  clearSelected();showToast('Selected booking statuses have been updated.');await loadData();
+}
+async function bulkAssignAgent(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id),agentId=$('bulkAgent')?.value;if(!agentId){showToast('Choose an agent first.','error');return}const name=agents.find(a=>String(a.id)===String(agentId))?.full_name||'the selected agent';if(!confirm(`Assign ${ids.length} selected booking(s) to ${name}?`))return;const {error}=await sb.from('bookings').update({agent_id:agentId}).in('id',ids);if(error){showToast('Could not assign selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected bookings assigned successfully.');await loadData()}
+async function bulkRescheduleTrialDate(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id),date=$('bulkTrialDate')?.value;if(!date){showToast('Choose a new trial date first.','error');return}if(!confirm(`Change the trial date to ${date} for ${ids.length} selected booking(s)?`))return;const {error}=await sb.from('bookings').update({trial_date:date}).in('id',ids);if(error){showToast('Could not reschedule selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected trial dates updated successfully.');await loadData()}
+async function bulkDeleteSelected(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id);if(!ids.length)return;if(!confirm(`Permanently delete ${ids.length} selected booking(s)? This cannot be undone. Press OK only if you explicitly want to delete these records.`))return;if(!confirm(`Final confirmation: delete exactly ${ids.length} selected record(s)?`))return;const {error}=await sb.from('bookings').delete().in('id',ids);if(error){showToast('Could not delete selected bookings: '+error.message,'error');return}clearSelected();showToast(`${ids.length} selected booking(s) deleted.`);await loadData()}
+function selectedExportRows(){return selectedBookings().map(b=>({'Booking Date':(b.booking_date||b.created_at||'').slice(0,10),'Customer':b.customer_name||'','Phone':b.phone||'','Agent':b.profiles?.full_name||'','Trial Date (AU)':b.trial_date||'','Trial Time (AU)':String(b.trial_time||'').slice(0,5),'Status':b.status||'','Trial Done By':getTrialDoneBy(b),'Follow Up Date (AU)':b.follow_up_date||'','Follow Up Time (AU)':b.follow_up_time||'','Notes':b.notes||''}))}
+function exportSelectedRows(format){if(!selectedBookings().length){showToast('No selected records to export.','error');return}const rows=selectedExportRows();if(format==='xlsx'){if(!window.XLSX){showToast('Excel export library is unavailable.','error');return}const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Selected Bookings');XLSX.writeFile(wb,'BOATTV_Selected_Bookings.xlsx')}else{const keys=Object.keys(rows[0]),csv=[keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='BOATTV_Selected_Bookings.csv';a.click();URL.revokeObjectURL(a.href)}showToast('Selected rows exported.')}
+async function copySelectedRows(){const rows=selectedExportRows();if(!rows.length){showToast('No selected records to copy.','error');return}const keys=Object.keys(rows[0]),tsv=[keys.join('\t'),...rows.map(r=>keys.map(k=>String(r[k]??'').replace(/[\t\r\n]+/g,' ')).join('\t'))].join('\n');try{await navigator.clipboard.writeText(tsv);showToast(`${rows.length} selected row(s) copied.`)}catch(e){showToast('Clipboard access was blocked by the browser. Use Export Selected CSV instead.','error')}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selectedBookingIds.size){clearSelected()}});
 function normPhone(x){return String(x||'').replace(/\D/g,'')}
 function checkDuplicatePhone(){const el=$('duplicatePhoneWarning');if(!el)return;const phone=normPhone($('cxPhone')?.value),editing=$('editingBookingId')?.value;const found=phone.length>=6?bookings.filter(b=>String(b.id)!==String(editing)&&normPhone(b.phone)===phone):[];el.style.display=found.length?'block':'none';el.textContent=found.length?`⚠ This phone number already appears in ${found.length} booking(s): ${found.slice(0,3).map(b=>b.customer_name).join(', ')}. Please verify before saving.`:''}
 
@@ -442,6 +533,20 @@ function formatIST(utcDate) {
     hour: '2-digit', minute: '2-digit', hour12: true
   }).format(utcDate) + ' IST';
 }
+function formatShortIST(utcDate) {
+  if (!utcDate || Number.isNaN(utcDate.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true
+  }).format(utcDate) + ' IST';
+}
+function getBookingShortIST(booking) {
+  const utc = australianLocalToUTC(booking.trial_date, String(booking.trial_time || '').slice(0, 5), timezoneForRegion(booking.region));
+  return formatShortIST(utc);
+}
+function getFollowUpShortIST(b) {
+  if (!b.follow_up_date || !b.follow_up_time) return '';
+  return formatShortIST(australianLocalToUTC(b.follow_up_date, String(b.follow_up_time).slice(0, 5), timezoneForRegion(b.region)));
+}
 function getBookingISTInstant(booking) {
   const utc = australianLocalToUTC(booking.trial_date, String(booking.trial_time || '').slice(0, 5), timezoneForRegion(booking.region));
   return utc ? utc.getTime() : null;
@@ -485,7 +590,7 @@ function init() {
 }async function connect(u,k){try{sb=window.supabase.createClient(u,k);if ($('setup')) $('setup').classList.add('hidden');let {data:{session}}=await sb.auth.getSession();if(session)await startApp(session.user);else $('login').classList.remove('hidden');sb.auth.onAuthStateChange(async(_e,s)=>{if(s&&!currentUser)await startApp(s.user)})}catch(e){$('globalMsg').textContent=e.message}}
 async function login(){let {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}await startApp(data.user)}
 async function logout(){await sb.auth.signOut();location.reload()}
-async function startApp(user){currentUser=user;let {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!data){$('loginMsg').textContent='Profile not found. Ask admin to create your team account.';return}profile=data;syncWorkspacePermissions();$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbar').classList.remove('hidden');$('who').textContent=data.full_name+' · '+data.role; if(data.role!=='admin'){$('agentsTab').classList.add('hidden');$('agents').classList.add('hidden')}await loadData()}
+async function startApp(user){currentUser=user;let {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!data){$('loginMsg').textContent='Profile not found. Ask admin to create your team account.';return}profile=data;syncWorkspacePermissions();$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbar').classList.remove('hidden');$('who').textContent=data.full_name+' · '+data.role;await loadData()}
 async function refreshCRMData(){
  const btn=$('refreshDataBtn');if(!sb||!currentUser){location.reload();return}
  if(btn){btn.disabled=true;btn.textContent='↻ Refreshing…'}
@@ -527,7 +632,7 @@ async function loadData(){
   renderAll();
 }
 function renderAll(){let today=new Date().toISOString().slice(0,10);$('sToday').textContent=bookings.filter(b=>b.trial_date===today).length;$('sUpcoming').textContent=bookings.filter(b=>b.trial_date>=today&&b.status==='Upcoming Trial').length;$('sDone').textContent=bookings.filter(b=>b.status==='Trial Done').length;$('sMine').textContent=bookings.filter(b=>b.agent_id===currentUser.id).length;
-populateStatusFilter();if($('bulkStatus'))$('bulkStatus').innerHTML=statusOptionsHtml();$('cxAgent').innerHTML=agents.map(a=>`<option value="${a.id}" ${a.id===currentUser.id?'selected':''}>${esc(a.full_name)}</option>`).join('');$('cxAgent').disabled=profile.role!=='admin';$('calendarFilter').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${a.id}">${esc(a.full_name)}</option>`).join('');$('agentRows').innerHTML=agents.map(a=>`<tr><td>${esc(a.full_name)}</td><td>${esc(a.email||'')}</td><td>${a.role}</td><td>${new Date(a.created_at).toLocaleDateString()}</td></tr>`).join('');renderBookings();renderTrialDone();renderFollowups();$('monthPick').value=new Date().toISOString().slice(0,7);renderCalendar()}
+populateStatusFilter();if($('bulkStatus'))$('bulkStatus').innerHTML=statusOptionsHtml();if($('cxStatus'))$('cxStatus').innerHTML=statusOptionsHtml($('cxStatus').value||'Upcoming Trial');if($('bulkAgent'))$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('cxAgent').innerHTML=agents.map(a=>`<option value="${a.id}" ${a.id===currentUser.id?'selected':''}>${esc(a.full_name)}</option>`).join('');$('cxAgent').disabled=profile.role!=='admin';$('calendarFilter').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${a.id}">${esc(a.full_name)}</option>`).join('');renderBookings();renderTrialDone();renderFollowups();$('monthPick').value=new Date().toISOString().slice(0,7);renderCalendar()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function normalizeImportHeader(value){
@@ -625,7 +730,7 @@ function exportBookings(format){
       'Usage / Package':b.usage||'','Email':b.email||'','WhatsApp':b.whatsapp||'',
       'Status':b.status||'','Follow Up Date (AU)':b.follow_up_date||'',
       'Follow Up Time (AU)':String(b.follow_up_time||'').slice(0,5),
-      'Follow Up Date & Time (IST)':getFollowUpIST(b),'Notes':b.notes||''
+      'Follow Up Date & Time (IST)':getFollowUpIST(b),'Notes':getCleanManualNote(b),'Followup History':getFollowupHistoryItems(b).map((x,i)=>`${i+1}. [${x.when}] ${x.note}${x.status?' ('+x.status+')':''}`).join(' | ')
     }));
     const ws=XLSX.utils.json_to_sheet(exportRows);
     ws['!cols']=[{wch:24},{wch:18},{wch:22},{wch:16},{wch:15},{wch:27},{wch:12},{wch:18},{wch:18},{wch:28},{wch:18},{wch:24},{wch:18},{wch:18},{wch:28},{wch:45}];
@@ -712,12 +817,12 @@ function renderFollowups(){
     if(activeFollowFilter==='completed')return true;
     return followDateMatches(b,activeFollowFilter);
   });
-  $('followupRows').innerHTML=rows.map(b=>`<tr>
+  crmFilteredRows.followups=rows;$('followupRows').innerHTML=rows.map((b,i)=>`<tr>${rowSelectCell('followups',b,i)}
     <td><b>${esc(b.customer_name||'')}</b></td><td>${esc(b.phone||'')}</td><td>${esc(b.profiles?.full_name||'')}</td>
     <td>${esc(followCategoryFor(b))}</td><td>${esc(b.status||'')}</td>
     <td class="followup-cell">${esc(b.trial_date||"—")}<br><span class="muted small">Follow-up: ${esc(b.follow_up_date||"—")}</span></td><td class="followup-cell">AU: ${esc(String(b.trial_time||"").slice(0,5))}<br><span class="followup-ist">IST: ${esc(getBookingIST(b))}</span></td><td class="notes-cell">${b.notes?esc(b.notes):'<span class="notes-empty">No notes added</span>'}</td>
     <td><button class="small" onclick="openFollowupModal('${String(b.id).replace(/'/g,'')}')">Update Follow-up</button></td></tr>`
-  ).join('')||`<tr><td colspan="8" class="muted">No CX found for this filter.</td></tr>`;
+  ).join('')||`<tr><td colspan="9" class="muted">No CX found for this filter.</td></tr>`;attachRowSelection('followups');
   $('followAgentWrap')?.classList.toggle('hidden',!isAdmin);
   if($('followAgent'))$('followAgent').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');
   if($('followAgentRows')){
@@ -771,29 +876,343 @@ function renderCrmPager(section,total){
  el.querySelectorAll('button[data-step]').forEach(b=>b.onclick=()=>{crmPage[key]=Math.min(pages,Math.max(1,page+Number(b.dataset.step)));key==='bookings'?renderBookings():renderTrialDone();document.querySelector('#'+section+' .tablewrap')?.scrollIntoView({block:'nearest',behavior:'auto'})});
 }
 
+const TRIAL_DONE_BY_OPTIONS = ['Cristine', 'Avinash'];
+let localTrialDoneByMap = {};
+try { localTrialDoneByMap = JSON.parse(localStorage.getItem('boattv-trial-done-by') || '{}'); } catch(e) {}
+function getTrialDoneBy(b){
+  return b.trial_done_by || localTrialDoneByMap[String(b.id)] || '';
+}
+function trialDoneByOptionsHtml(selected=''){
+  return '<option value="">—</option>' + TRIAL_DONE_BY_OPTIONS.map(name =>
+    `<option value="${esc(name)}" ${String(selected).toLowerCase()===name.toLowerCase()?'selected':''}>${esc(name)}</option>`
+  ).join('');
+}
+async function updateTrialDoneBy(id, val){
+  const b = bookings.find(x => String(x.id) === String(id));
+  if (!b) return;
+  if (isClosedStage(b.status)) {
+    showToast(`Row is inactive because status is "${b.status}". Change status to edit.`, 'error');
+    renderBookings();
+    renderTrialDone();
+    return;
+  }
+  const cleanVal = val || '';
+  if (cleanVal) localTrialDoneByMap[String(id)] = cleanVal;
+  else delete localTrialDoneByMap[String(id)];
+  try { localStorage.setItem('boattv-trial-done-by', JSON.stringify(localTrialDoneByMap)); } catch(e) {}
+  b.trial_done_by = cleanVal || null;
+
+  const patch = { trial_done_by: cleanVal || null };
+  if (cleanVal) {
+    recordFollowupHistoryEntry(b.id, {
+      dateStr: b.trial_date || currentLocalDate(),
+      timeStr: String(b.trial_time || '').slice(0, 5),
+      note: `Trial done by ${cleanVal}`,
+      status: b.status
+    });
+  }
+  const { error } = await sb.from('bookings').update(patch).eq('id', id);
+  if (error) {
+    // Fallback if Supabase `bookings` table does not have `trial_done_by` column yet: save notes only
+    if (/trial_done_by/i.test(error.message || '') && patch.notes !== undefined) {
+      await sb.from('bookings').update({ notes: patch.notes }).eq('id', id);
+    } else if (!/trial_done_by/i.test(error.message || '')) {
+      showToast('Could not update Trial Done By: ' + error.message, 'error');
+      return;
+    }
+  }
+  showToast(cleanVal ? `Trial Done By set to ${cleanVal}` : 'Trial Done By cleared');
+  await loadData();
+}
+function isTrialCompletedStage(b){
+  const preTrial = ['Upcoming Trial', 'Pending Trial', 'Upcoming', 'Connected', 'Info Sent'];
+  return !preTrial.includes(String(b.status || 'Upcoming Trial'));
+}
+function renderTrialDateCell(b){
+  const closed = isClosedStage(b.status);
+  const done = isTrialCompletedStage(b);
+  const tDate = b.trial_date || '—';
+  if (closed) {
+    return `<span class="trial-inactive-tag" title="Closed (${esc(b.status)}) — Inactive">✓ ${esc(tDate)}</span>`;
+  }
+  if (done) {
+    return `<span class="trial-inactive-tag" title="Trial completed — Follow-up is now active">✓ ${esc(tDate)}</span>`;
+  }
+  return `<span class="trial-active-date">● ${esc(tDate)}</span>`;
+}
+function renderTrialTimeCell(b){
+  const closed = isClosedStage(b.status);
+  const done = isTrialCompletedStage(b);
+  const au = String(b.trial_time || '—').slice(0, 5);
+  const ist = getBookingShortIST(b) || '—';
+  if (closed || done) {
+    return `<div class="trial-time-inactive" title="${closed ? 'Closed — Inactive' : 'Trial completed'}"><span class="time-ist-inactive">${esc(ist)}</span><span class="time-au-inactive">${esc(au)} AU</span></div>`;
+  }
+  return `<div class="time-stack"><span class="time-ist-main">${esc(ist)}</span><span class="time-au-sub">${esc(au)} AU</span></div>`;
+}
+function renderFollowUpDateCell(b){
+  const closed = isClosedStage(b.status);
+  const active = isTrialCompletedStage(b);
+  const fDate = b.follow_up_date || '';
+  if (closed) {
+    return fDate
+      ? `<span class="fu-badge fu-inactive" title="Closed (${esc(b.status)}) — Inactive">⏸ ${esc(fDate)}</span>`
+      : `<span class="muted notes-empty" style="font-size:11px">Inactive (${esc(b.status)})</span>`;
+  }
+  if (!active) {
+    return fDate
+      ? `<span class="fu-badge fu-inactive" title="Will activate once trial is done">⏸ ${esc(fDate)}</span>`
+      : `<span class="muted notes-empty" style="font-size:11px">Inactive (Trial pending)</span>`;
+  }
+  if (!fDate) {
+    return `<span class="fu-badge fu-active-empty" title="Double-click to set followup date">● Active · Set date</span>`;
+  }
+  return `<span class="fu-badge fu-active">● ${esc(fDate)}</span>`;
+}
+function renderFollowUpTimeCell(b){
+  const closed = isClosedStage(b.status);
+  const active = isTrialCompletedStage(b);
+  const fTime = String(b.follow_up_time || '').slice(0, 5);
+  const fShortIst = getFollowUpShortIST(b);
+  if (closed) {
+    if (!fTime) return `<span class="muted notes-empty" style="font-size:11px">Inactive</span>`;
+    return `<div class="trial-time-inactive" title="Closed (${esc(b.status)}) — Inactive"><span class="time-ist-inactive">${esc(fShortIst || '—')}</span><span class="time-au-inactive">${esc(fTime)} AU</span></div>`;
+  }
+  if (!active) {
+    if (!fTime) return `<span class="muted notes-empty" style="font-size:11px">—</span>`;
+    return `<div class="trial-time-inactive" title="Will activate once trial is done"><span class="time-ist-inactive">${esc(fShortIst || '—')}</span><span class="time-au-inactive">${esc(fTime)} AU</span></div>`;
+  }
+  if (!fTime) {
+    return `<span class="fu-badge fu-active-empty" title="Double-click to set followup time">● Set time</span>`;
+  }
+  return `<div class="time-stack"><span class="time-ist-main">${esc(fShortIst || '—')}</span><span class="time-au-sub">${esc(fTime)} AU</span></div>`;
+}
+
+async function inlineEditCell(td, id, field){
+  if (!td || td.dataset.editing === '1') return;
+  const b = bookings.find(x => String(x.id) === String(id));
+  if (!b) return;
+  if (isClosedStage(b.status)) {
+    showToast(`Row is inactive because status is "${b.status}". Change status to edit.`, 'error');
+    return;
+  }
+  td.dataset.editing = '1';
+  const prevHTML = td.innerHTML;
+  const cleanup = () => { delete td.dataset.editing; td.innerHTML = prevHTML; };
+
+  const savePatch = async (patch, successMsg) => {
+    // Check slot conflict if trial_date or trial_time changed
+    if (('trial_date' in patch || 'trial_time' in patch)) {
+      const nextDate = patch.trial_date ?? b.trial_date;
+      const nextTime = String(patch.trial_time ?? b.trial_time ?? '').slice(0, 5);
+      if (nextDate && nextTime) {
+        const reqInstant = australianLocalToUTC(nextDate, nextTime, timezoneForRegion(b.region));
+        const conflict = calendarSlots.some(s => {
+          const sid = String(s.booking_id ?? s.id ?? '');
+          return s.status !== 'Not Interested' && sid !== String(b.id) && getBookingISTInstant(s) === reqInstant?.getTime();
+        });
+        if (conflict) {
+          showToast('That trial time is already booked. Choose another slot.', 'error');
+          cleanup();
+          return;
+        }
+      }
+    }
+    const { error } = await sb.from('bookings').update(patch).eq('id', b.id);
+    if (error) {
+      showToast('Update failed: ' + error.message, 'error');
+      cleanup();
+      return;
+    }
+    const before = {};
+    Object.keys(patch).forEach(k => { before[k] = b[k] ?? null; });
+    if (typeof window.pushSheetUndo === 'function') {
+      window.pushSheetUndo({ type: 'data', id: b.id, before, after: { ...patch } });
+    }
+    delete td.dataset.editing;
+    showToast(successMsg || 'Updated!');
+    await loadData();
+  };
+
+  if (field === 'follow_up') {
+    const wrap = document.createElement('div');
+    wrap.className = 'inline-editor-box';
+    wrap.onclick = e => e.stopPropagation();
+    const dInp = document.createElement('input');
+    dInp.type = 'date';
+    dInp.value = b.follow_up_date || '';
+    const tInp = document.createElement('input');
+    tInp.type = 'time';
+    tInp.value = String(b.follow_up_time || '').slice(0, 5);
+    const btns = document.createElement('div');
+    btns.className = 'inline-editor-actions';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.textContent = 'Save';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'secondary';
+    cancelBtn.textContent = '✕';
+    btns.append(saveBtn, cancelBtn);
+    wrap.append(dInp, tInp, btns);
+    td.innerHTML = '';
+    td.appendChild(wrap);
+    dInp.focus();
+    const commit = () => savePatch({ follow_up_date: dInp.value || null, follow_up_time: tInp.value || null }, 'Follow-up date & time updated!');
+    saveBtn.onclick = commit;
+    cancelBtn.onclick = cleanup;
+    wrap.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { e.preventDefault(); cleanup(); } };
+    return;
+  }
+
+  if (field === 'agent_id') {
+    const sel = document.createElement('select');
+    sel.className = 'inline-editor-input';
+    sel.innerHTML = agents.map(a => `<option value="${esc(a.id)}" ${String(a.id)===String(b.agent_id)?'selected':''}>${esc(a.full_name)}</option>`).join('');
+    sel.onclick = e => e.stopPropagation();
+    td.innerHTML = '';
+    td.appendChild(sel);
+    sel.focus();
+    const commit = () => {
+      if (String(sel.value) === String(b.agent_id)) { cleanup(); return; }
+      savePatch({ agent_id: sel.value }, 'Agent updated!');
+    };
+    sel.onchange = commit;
+    sel.onblur = cleanup;
+    sel.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); cleanup(); } };
+    return;
+  }
+
+  if (field === 'notes') {
+    const wrap = document.createElement('div');
+    wrap.className = 'inline-editor-box';
+    wrap.onclick = e => e.stopPropagation();
+    const ta = document.createElement('textarea');
+    ta.rows = 2;
+    ta.placeholder = 'Enter latest note / CX feedback...';
+    ta.value = getCleanManualNote(b);
+    ta.style.minWidth = '210px';
+    const btns = document.createElement('div');
+    btns.className = 'inline-editor-actions';
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.textContent = 'Save';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'secondary';
+    cancelBtn.textContent = '✕';
+    btns.append(saveBtn, cancelBtn);
+    wrap.append(ta, btns);
+    td.innerHTML = '';
+    td.appendChild(wrap);
+    ta.focus();
+    ta.select();
+    const commit = () => {
+      const nextNote = ta.value.trim();
+      if (nextNote === getCleanManualNote(b)) { cleanup(); return; }
+      // Preserve any legacy history lines in DB if present, or store clean note + push to Followup History
+      recordFollowupHistoryEntry(b.id, {
+        dateStr: b.follow_up_date || b.trial_date || currentLocalDate(),
+        timeStr: String(b.follow_up_time || b.trial_time || '').slice(0, 5),
+        note: nextNote || 'Note cleared',
+        status: b.status
+      });
+      savePatch({ notes: nextNote }, 'Note saved & added to Followup History!');
+    };
+    saveBtn.onclick = commit;
+    cancelBtn.onclick = cleanup;
+    ta.onkeydown = e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(); }
+      else if (e.key === 'Escape') { e.preventDefault(); cleanup(); }
+    };
+    return;
+  }
+
+  // Single-field inputs: booking_date, customer_name, phone, trial_date, trial_time, follow_up_date, follow_up_time
+  const inp = document.createElement('input');
+  inp.className = 'inline-editor-input';
+  inp.onclick = e => e.stopPropagation();
+  if (field === 'booking_date') {
+    inp.type = 'date';
+    inp.value = (b.booking_date || b.created_at || '').slice(0, 10);
+  } else if (field === 'trial_date' || field === 'follow_up_date') {
+    inp.type = 'date';
+    inp.value = b[field] || '';
+  } else if (field === 'trial_time' || field === 'follow_up_time') {
+    inp.type = 'time';
+    inp.value = String(b[field] || '').slice(0, 5);
+  } else {
+    inp.type = 'text';
+    inp.value = b[field] || '';
+  }
+  td.innerHTML = '';
+  td.appendChild(inp);
+  inp.focus();
+  if (inp.type === 'text') inp.select();
+
+  let doneFlag = false;
+  const commit = () => {
+    if (doneFlag) return;
+    doneFlag = true;
+    const val = inp.value.trim();
+    if (['customer_name', 'phone', 'trial_date', 'trial_time'].includes(field) && !val) {
+      showToast('This field cannot be empty.', 'error');
+      cleanup();
+      return;
+    }
+    const oldVal = field === 'booking_date'
+      ? (b.booking_date || b.created_at || '').slice(0, 10)
+      : (field === 'trial_time' || field === 'follow_up_time')
+        ? String(b[field] || '').slice(0, 5)
+        : String(b[field] || '').trim();
+    if (val === oldVal) { cleanup(); return; }
+    const dbVal = (field === 'follow_up_date' || field === 'follow_up_time') ? (val || null) : val;
+    const patch = { [field]: dbVal };
+    if ((field === 'follow_up_date' || field === 'follow_up_time') && dbVal) {
+      const fDate = field === 'follow_up_date' ? dbVal : (b.follow_up_date || currentLocalDate());
+      const fTime = field === 'follow_up_time' ? dbVal : String(b.follow_up_time || '').slice(0, 5);
+      const cleanNote = getCleanManualNote(b);
+      recordFollowupHistoryEntry(b.id, {
+        dateStr: fDate,
+        timeStr: fTime,
+        note: cleanNote ? `Next follow-up scheduled — ${cleanNote}` : 'Next follow-up scheduled',
+        status: b.status
+      });
+    }
+    savePatch(patch, 'Follow-up updated & logged in history!');
+  };
+  inp.onblur = commit;
+  inp.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    else if (e.key === 'Escape') { doneFlag = true; e.preventDefault(); cleanup(); }
+  };
+}
+
 function renderBookings(){
  const q=($('search').value||'').toLowerCase().trim(),st=$('filterStatus').value;
  const rows=bookings.filter(b=>{const fs=[...document.querySelectorAll('#bookings .col-filter')];const vals={bookingDate:(b.booking_date||b.created_at||'').slice(0,10),customer_name:b.customer_name,phone:b.phone,agent:b.profiles?.full_name,status:b.status,notes:b.notes};if(fs.some(f=>f.value.trim()&&!String(vals[f.dataset.col]||'').toLowerCase().includes(f.value.trim().toLowerCase())))return false;const hay=[b.customer_name,b.phone,b.profiles?.full_name,b.region,b.device,b.status,b.notes,b.email,b.follow_up_date,b.follow_up_time].join(' ').toLowerCase();return (!st||b.status===st)&&hay.includes(q)&&matchesQuickDate(b)});
  const isAdmin=profile?.role==='admin';const head=document.querySelector('#bookings thead tr');
- if(head)head.innerHTML='<th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>TRIAL DATE / FOLLOW UP ON</th><th>TIME - AU / IST</th><th>Notes</th><th>Actions</th>';
- crmPage.bookings=Math.min(crmPage.bookings,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));renderCrmPager('bookings',rows.length);$('bookingRows').innerHTML=rows.slice((crmPage.bookings-1)*CRM_PAGE_SIZE,crmPage.bookings*CRM_PAGE_SIZE).map(b=>`<tr${statusRowStyle(b.status)}><td>${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
- <td><b>${esc(b.customer_name)}</b></td><td>${esc(b.phone)}</td><td>${esc(b.profiles?.full_name||'')}</td>
+ if(head)head.innerHTML=rowSelectHeader('bookings')+'<th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th>';
+ crmPage.bookings=Math.min(crmPage.bookings,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));crmFilteredRows.bookings=rows;renderCrmPager('bookings',rows.length);$('bookingRows').innerHTML=rows.slice((crmPage.bookings-1)*CRM_PAGE_SIZE,crmPage.bookings*CRM_PAGE_SIZE).map((b,i)=>`<tr${statusRowStyle(b.status)}>${rowSelectCell('bookings',b,(crmPage.bookings-1)*CRM_PAGE_SIZE+i)}<td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','booking_date')">${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
+ <td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','customer_name')"><b>${esc(b.customer_name)}</b></td><td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','phone')">${esc(b.phone)}</td><td class="${isAdmin?'dbl-edit':''}" ${isAdmin?`title="Double-click to change agent" ondblclick="inlineEditCell(this,'${b.id}','agent_id')"`:''}>${esc(b.profiles?.full_name||'')}</td>
  <td><select aria-label="Status for ${esc(b.customer_name)}" onchange="updateStatus('${b.id}',this.value)">${statusOptionsHtml(b.status)}</select></td>
- <td class="followup-cell">${esc(b.trial_date||"—")}<br><span class="muted small">Follow-up: ${esc(b.follow_up_date||"—")}</span></td><td class="followup-cell">AU: ${esc(String(b.trial_time||"").slice(0,5))}<br><span class="followup-ist">IST: ${esc(getBookingIST(b))}</span></td><td class="notes-cell">${b.notes?esc(b.notes):'<span class="notes-empty">No notes added</span>'}</td>
- <td><div class="right"><button class="secondary small" onclick="editBooking('${b.id}')">Edit</button><button class="danger small" onclick="deleteBooking('${b.id}')">Delete</button></div></td></tr>`).join('')||`<tr><td colspan="8" class="muted">No bookings match these filters.</td></tr>`;
+ <td><select aria-label="Trial done by for ${esc(b.customer_name)}" onchange="updateTrialDoneBy('${b.id}',this.value)" ${isClosedStage(b.status)?'disabled':''}>${trialDoneByOptionsHtml(getTrialDoneBy(b))}</select></td>
+ <td class="trial-date-cell dbl-edit" title="Double-click to edit trial date" ondblclick="inlineEditCell(this,'${b.id}','trial_date')">${renderTrialDateCell(b)}</td><td class="time-cell dbl-edit" title="Double-click to edit trial time" ondblclick="inlineEditCell(this,'${b.id}','trial_time')">${renderTrialTimeCell(b)}</td><td class="followup-cell dbl-edit" title="Double-click to edit followup date" ondblclick="inlineEditCell(this,'${b.id}','follow_up_date')">${renderFollowUpDateCell(b)}</td><td class="time-cell dbl-edit" title="Double-click to edit followup time" ondblclick="inlineEditCell(this,'${b.id}','follow_up_time')">${renderFollowUpTimeCell(b)}</td><td class="notes-cell dbl-edit" title="Double-click to edit latest note" ondblclick="inlineEditCell(this,'${b.id}','notes')">${getCleanManualNote(b)?esc(getCleanManualNote(b)):'<span class="notes-empty">Double-click to add note</span>'}</td><td class="history-cell">${renderFollowupHistoryCell(b)}</td>
+ <td><div class="right"><button class="secondary small" onclick="editBooking('${b.id}')">Edit</button><button class="danger small" onclick="deleteBooking('${b.id}')">Delete</button></div></td></tr>`).join('')||`<tr><td colspan="14" class="muted">No bookings match these filters.</td></tr>`;attachRowSelection('bookings');
 }
 
 function renderTrialDone(){
-  const q=($('doneSearch')?.value||'').trim().toLowerCase();
+  const q=($('doneSearch')?.value||'').trim().toLowerCase(),isAdmin=profile?.role==='admin';
   const rows=bookings.filter(b=>b.status==='Trial Done'&&
     [b.customer_name,b.phone,b.profiles?.full_name,b.region,b.device,b.notes,b.follow_up_date].join(' ').toLowerCase().includes(q));
-  crmPage.trialDone=Math.min(crmPage.trialDone,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));renderCrmPager('trialDone',rows.length);$('trialDoneRows').innerHTML=rows.slice((crmPage.trialDone-1)*CRM_PAGE_SIZE,crmPage.trialDone*CRM_PAGE_SIZE).map(b=>`<tr${statusRowStyle(b.status)}>
-    <td><b>AU: ${esc(b.trial_date||'')}</b><br><span class="muted">${esc(String(b.trial_time||'').slice(0,5))} (${esc(b.region||'')})</span><br><span class="success small">IST: ${esc(getBookingIST(b))}</span></td>
-    <td><b>${esc(b.customer_name||'')}</b></td><td>${esc(b.phone||'')}</td><td>${esc(b.profiles?.full_name||'')}</td>
+  crmPage.trialDone=Math.min(crmPage.trialDone,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));crmFilteredRows.trialDone=rows;renderCrmPager('trialDone',rows.length);const th=document.querySelector('#trialDone thead tr');if(th&&!th.querySelector('[data-selection-col]'))th.insertAdjacentHTML('afterbegin',rowSelectHeader('trialDone'));$('trialDoneRows').innerHTML=rows.slice((crmPage.trialDone-1)*CRM_PAGE_SIZE,crmPage.trialDone*CRM_PAGE_SIZE).map((b,i)=>`<tr${statusRowStyle(b.status)}>${rowSelectCell('trialDone',b,(crmPage.trialDone-1)*CRM_PAGE_SIZE+i)}
+    <td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','booking_date')">${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
+    <td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','customer_name')"><b>${esc(b.customer_name||'')}</b></td><td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','phone')">${esc(b.phone||'')}</td><td class="${isAdmin?'dbl-edit':''}" ${isAdmin?`title="Double-click to change agent" ondblclick="inlineEditCell(this,'${b.id}','agent_id')"`:''}>${esc(b.profiles?.full_name||'')}</td>
     <td><select aria-label="Change status for ${esc(b.customer_name||'booking')}" onchange="updateStatus('${b.id}',this.value)">${statusOptionsHtml(b.status)}</select></td>
-    <td class="followup-cell">${esc(b.trial_date||"—")}<br><span class="muted small">Follow-up: ${esc(b.follow_up_date||"—")}</span></td><td class="followup-cell">AU: ${esc(String(b.trial_time||"").slice(0,5))}<br><span class="followup-ist">IST: ${esc(getBookingIST(b))}</span></td><td class="notes-cell">${b.notes?esc(b.notes):'<span class="notes-empty">No notes added</span>'}</td>
+    <td><select aria-label="Trial done by for ${esc(b.customer_name||'booking')}" onchange="updateTrialDoneBy('${b.id}',this.value)" ${isClosedStage(b.status)?'disabled':''}>${trialDoneByOptionsHtml(getTrialDoneBy(b))}</select></td>
+    <td class="trial-date-cell dbl-edit" title="Double-click to edit trial date" ondblclick="inlineEditCell(this,'${b.id}','trial_date')">${renderTrialDateCell(b)}</td><td class="time-cell dbl-edit" title="Double-click to edit trial time" ondblclick="inlineEditCell(this,'${b.id}','trial_time')">${renderTrialTimeCell(b)}</td><td class="followup-cell dbl-edit" title="Double-click to edit followup date" ondblclick="inlineEditCell(this,'${b.id}','follow_up_date')">${renderFollowUpDateCell(b)}</td><td class="time-cell dbl-edit" title="Double-click to edit followup time" ondblclick="inlineEditCell(this,'${b.id}','follow_up_time')">${renderFollowUpTimeCell(b)}</td><td class="notes-cell dbl-edit" title="Double-click to edit latest note" ondblclick="inlineEditCell(this,'${b.id}','notes')">${getCleanManualNote(b)?esc(getCleanManualNote(b)):'<span class="notes-empty">Double-click to add note</span>'}</td><td class="history-cell">${renderFollowupHistoryCell(b)}</td>
     <td><button class="secondary small" onclick="editBooking('${b.id}')">Edit</button></td>
-  </tr>`).join('')||'<tr><td colspan="8" class="muted">No completed trials found.</td></tr>';
+  </tr>`).join('')||'<tr><td colspan="14" class="muted">No completed trials found.</td></tr>';attachRowSelection('trialDone');
 }
 
 let bookingEntryMode='manual';
@@ -806,59 +1225,160 @@ function setBookingMode(mode){
 }
 function clearBookingSummary(){ $('bookingSummaryInput').value='';$('bookingAutoPreview').classList.add('hidden');$('bookingAutoMessage').textContent='Paste a Trial Summary or Upcoming Trial message, then auto-fill.'; }
 function summaryField(text,keys){
- for(const line of text.split(/\r?\n/)){
-  const m=line.match(/^\s*(?:\d+\]\s*)?(?:[-•*]\s*)?([^:]+?)\s*:\s*(.*?)\s*$/);if(!m)continue;
-  const key=m[1].trim().toLowerCase().replace(/[()[\]]/g,'').replace(/\s+/g,' ');
-  if(keys.some(k=>key===k||key.includes(k)))return m[2].trim();
+ const normalized=text.replace(/\s*\|\s*/g,'\n').replace(/\s*;\s*/g,'\n');
+ for(const line of normalized.split(/\r?\n/)){
+  const cleanLine=line.replace(/^\s*(?:\d+[\]).]\s*)?(?:[-•*👉✅📌🔹🔸]+\s*)?/, '').trim();
+  const m=cleanLine.match(/^([^:=\-–—]+?)\s*(?::|=|\s[-–—]\s)\s*(.*?)\s*$/);
+  if(!m)continue;
+  const key=m[1].trim().toLowerCase().replace(/[*_`()[\]]/g,'').replace(/\s+/g,' ');
+  if(keys.some(k=>key===k||key.includes(k)))return m[2].replace(/[*_`]+/g,'').trim();
  }return '';
+}
+function nextWeekdayDate(dayName){
+ const days={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
+ const target=days[dayName.toLowerCase()];if(target===undefined)return '';
+ const d=new Date();const diff=(target-d.getDay()+7)%7;d.setDate(d.getDate()+(diff===0?7:diff));
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function parseSummaryDateTime(raw){
  if(!raw)return {date:'',time:'',approx:false};
  let date='',rest=raw;const yr=new Date().getFullYear();
- let m=raw.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/);
- if(m){let y=m[3]?+m[3]:yr;if(y<100)y+=2000;date=`${y}-${String(+m[2]).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;rest=raw.replace(m[0],'');}
- else {m=raw.match(/\b(\d{1,2})\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC)[A-Z]*\s*(\d{4})?\b/i);if(m){const months={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,SEPT:9,OCT:10,NOV:11,DEC:12};let y=m[3]?+m[3]:yr;date=`${y}-${String(months[m[2].toUpperCase()]).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;rest=raw.replace(m[0],'');}}
- let t=rest.match(/\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i),time='';
+ const months={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,SEPT:9,OCT:10,NOV:11,DEC:12};
+ // 1. ISO YYYY-MM-DD
+ let m=rest.match(/\b(20\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/);
+ if(m){date=`${m[1]}-${String(+m[2]).padStart(2,'0')}-${String(+m[3]).padStart(2,'0')}`;rest=rest.replace(m[0],' ');}
+ // 2. DD/MM/YYYY or DD-MM
+ if(!date){
+  m=rest.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/);
+  if(m){let y=m[3]?+m[3]:yr;if(y<100)y+=2000;let a=+m[1],b=+m[2];let day=a,mon=b;if(b>12&&a<=12){mon=a;day=b;}if(mon>=1&&mon<=12&&day>=1&&day<=31){date=`${y}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;rest=rest.replace(m[0],' ');}}
+ }
+ // 3. "25 NOV" or "25th November 2026"
+ if(!date){
+  m=rest.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*[-,\s]*\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC)[A-Z]*\s*[-,\s]*\s*(\d{2,4})?\b/i);
+  if(m){let y=m[3]?+m[3]:yr;if(y<100)y+=2000;date=`${y}-${String(months[m[2].toUpperCase()]).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;rest=rest.replace(m[0],' ');}
+ }
+ // 4. "NOV 25" or "November 25th, 2026"
+ if(!date){
+  m=rest.match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC)[A-Z]*\s*[-,\s]*\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*[-,\s]+(\d{2,4}))?\b/i);
+  if(m){let y=m[3]?+m[3]:yr;if(y<100)y+=2000;date=`${y}-${String(months[m[1].toUpperCase()]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;rest=rest.replace(m[0],' ');}
+ }
+ // 5. Relative words: today, tomorrow/tom/tmrw, or weekday name
+ if(!date){
+  if(/\b(tomorrow|tom|tmrw|tmr)\b/i.test(rest)){const d=new Date();d.setDate(d.getDate()+1);date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  else if(/\b(today|tonight)\b/i.test(rest)){date=currentLocalDate();}
+  else {const wm=rest.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)\b/i);if(wm)date=nextWeekdayDate(wm[1]);}
+ }
+ // Time extraction: 6:30 PM, 6.30pm, 6pm, 18:30
+ let t=rest.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(AM|PM)\b/i),time='';
  if(t){let hh=+t[1],mm=+(t[2]||0);if(t[3].toUpperCase()==='PM'&&hh<12)hh+=12;if(t[3].toUpperCase()==='AM'&&hh===12)hh=0;if(hh<24&&mm<60)time=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;}
  else {t=rest.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);if(t)time=`${String(+t[1]).padStart(2,'0')}:${t[2]}`;}
- // Relative weekday/date phrases are intentionally not guessed.
- if(/\b(today|tomorrow|tom|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i.test(raw))date='';
- return {date,time,approx:/\b(after|from|onwards|around|approx|between)\b/i.test(raw)};
+ return {date,time,approx:/\b(after|from|onwards|around|approx|between|evening|morning|afternoon|night)\b/i.test(raw)};
 }
-function summaryRegion(value){const v=value.trim().toLowerCase().replace(/[^a-z ]/g,'').trim();const map={melbourne:'VIC',victoria:'VIC',vic:'VIC',sydney:'NSW',sydeney:'NSW',syd:'NSW',nsw:'NSW','new south wales':'NSW',darwin:'NT',nt:'NT','northern territory':'NT',brisbane:'QLD',queensland:'QLD',qld:'QLD',perth:'WA',wa:'WA','western australia':'WA',adelaide:'SA',sa:'SA','south australia':'SA',canberra:'ACT',act:'ACT',hobart:'TAS',tasmania:'TAS',tas:'TAS'};return map[v]||(['NSW','VIC','WA','SA','QLD','ACT','TAS','NT','Other'].includes(value.toUpperCase())?value.toUpperCase():'');}
+function summaryRegion(value){
+ const v=value.trim().toLowerCase().replace(/[^a-z ]/g,'').trim();
+ const map={melbourne:'VIC',melb:'VIC',victoria:'VIC',vic:'VIC',geelong:'VIC',ballarat:'VIC',bendigo:'VIC',
+ sydney:'NSW',sydeney:'NSW',syd:'NSW',nsw:'NSW','new south wales':'NSW',newcastle:'NSW',wollongong:'NSW',parramatta:'NSW',
+ darwin:'NT',nt:'NT','northern territory':'NT',alice:'NT',
+ brisbane:'QLD',bris:'QLD',queensland:'QLD',qld:'QLD','gold coast':'QLD','sunshine coast':'QLD',cairns:'QLD',townsville:'QLD',
+ perth:'WA',wa:'WA','western australia':'WA',fremantle:'WA',
+ adelaide:'SA',sa:'SA','south australia':'SA',
+ canberra:'ACT',act:'ACT',
+ hobart:'TAS',tasmania:'TAS',tas:'TAS',launceston:'TAS'};
+ if(map[v])return map[v];
+ for(const [k,code] of Object.entries(map)){if(k.length>=3&&new RegExp('\\b'+k+'\\b','i').test(v))return code;}
+ return ['NSW','VIC','WA','SA','QLD','ACT','TAS','NT','Other'].includes(value.toUpperCase())?value.toUpperCase():'';
+}
 function autoFillBookingSummary(){
  const text=$('bookingSummaryInput').value.trim();if(!text){$('bookingAutoMessage').textContent='Paste the booking text first.';return;}
- const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const name=summaryField(text,['name','customer name','customer']);
- let phone=summaryField(text,['number','phone number','phone','mobile','no']);
- if(!phone){const pm=text.match(/(?:^|\D)(\+?\d[\d\s()-]{7,}\d)(?:\D|$)/);if(pm)phone=pm[1];}
- let usage=summaryField(text,['usage','package','service','offer']);
+ const expanded=text.replace(/\s*\|\s*/g,'\n').replace(/\s*;\s*/g,'\n');
+ const lines=expanded.split(/\r?\n/).map(x=>x.replace(/^\s*(?:\d+[\]).]\s*)?(?:[-•*👉✅📌🔹🔸]+\s*)?/,'').trim()).filter(Boolean);
+ const labeledRe=/^([^:=\-–—]+?)\s*(?::|=|\s[-–—]\s)\s*(.*)$/;
+ const free=lines.filter(x=>!labeledRe.test(x));
+
+ // 1. Name
+ let name=summaryField(text,['customer name','cx name','full name','client name','name','cx']);
+ if(!name){
+  const cand=free.find(x=>!/\d/.test(x) && x.split(/\s+/).length<=4 && !summaryRegion(x) && !/\b(trial|upcoming|netflix|prime|kayo|iptv|sports|movies|tv|samsung|lg|sony|hisense|tcl|fire|android|apple|today|tomorrow|after|evening|morning|ist|au)\b/i.test(x));
+  if(cand)name=cand;
+ }
+
+ // 2. Phone & WhatsApp
+ let phone=summaryField(text,['phone number','mobile number','contact number','phone','mobile','contact','ph','no','num','cell']);
+ let whatsapp=summaryField(text,['whatsapp','wa','wapp']);
+ const allPhones=[...text.matchAll(/(?:^|[^\d+])(\+?\d[\d\s().-]{7,16}\d)(?!\d)/g)].map(m=>m[1].trim());
+ if(!phone&&allPhones.length)phone=allPhones[0];
+ if(!whatsapp&&allPhones.length>1)whatsapp=allPhones[1];
+
+ // 3. Email
+ let email=summaryField(text,['email','e-mail','mail']);
+ if(!email){const em=text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);if(em)email=em[0];}
+
+ // 4. Usage / Package
+ let usage=summaryField(text,['usage / package','usage','package','plan','channels','content','looking for','interest','service','offer']);
  const service=summaryField(text,['service']),offer=summaryField(text,['offer']);
  if(!usage&&(service||offer))usage=[service,offer].filter(Boolean).join(' / ');
- const device=summaryField(text,['tv','device']);
- let region=summaryField(text,['region','city','state']);
- let dt=summaryField(text,['trial date and time','trial date/time','trial date','date and time','date']);
- // Flexible unlabelled shorthand: device, time, state, phone, package/offer.
- const labeledLines=lines.filter(x=>/^\s*(?:\d+\]\s*)?(?:[-•*]\s*)?[^:]+:\s*/.test(x));
- const free=lines.filter(x=>!/^\s*(?:\d+\]\s*)?(?:[-•*]\s*)?[^:]+:\s*/.test(x));
- if(!device){const d=free.find(x=>/\b(samsung|lg|sony|hisense|tcl|android tv|smart tv|tv)\b/i.test(x));if(d) $('cxDevice').value=d;}
- if(!dt){const d=lines.find(x=>/\b(trial|booking)\b/i.test(x)&&/\b(am|pm|\d{1,2}:\d{2})\b/i.test(x));if(d)dt=d.replace(/^\d+\]\s*/,'').replace(/^[-•*]\s*/,'').replace(/^[^:]+:\s*/,'');}
- if(!dt){const t=free.find(x=>/^\d{1,2}(?::\d{2})?\s*(?:am|pm)$/i.test(x));if(t)dt=t;}
- if(!region){const r=free.find(x=>/^(NSW|VIC|WA|SA|QLD|ACT|TAS|NT|SYDNEY|SYDENY|MELBOURNE|DARWIN|BRISBANE|PERTH|ADELAIDE|CANBERRA|HOBART)$/i.test(x));if(r)region=r;}
- if(!usage){const u=free.find(x=>/\b(N\s*P\s*:|Netflix|prime|IPTV|offer|\$\s*\d+)/i.test(x));if(u)usage=u;}
- const parsed=parseSummaryDateTime(dt);
+ if(!usage){
+  const u=free.find(x=>/\b(netflix|prime|disney|kayo|foxtel|sports|cricket|afl|nrl|iptv|movies|indian|hindi|punjabi|tamil|telugu|all channels|n\s*\+?\s*p|\$\s*\d+)\b/i.test(x) && !/\b(samsung|lg|sony|hisense|tcl|fire\s*tv|apple\s*tv)\b/i.test(x));
+  if(u)usage=u;
+ }
+
+ // 5. TV / Device
+ let device=summaryField(text,['tv / device','tv model','device','tv','box','stick','smart tv']);
+ if(!device){
+  const d=free.find(x=>/\b(samsung|lg|sony|hisense|tcl|panasonic|philips|kogan|xiaomi|mi\s*box|fire\s*tv|firestick|fire\s*stick|chromecast|apple\s*tv|android\s*tv|google\s*tv|smart\s*tv|tv|roku|nvidia|shield)\b/i.test(x));
+  if(d)device=d;
+ }
+
+ // 6. Region / City / State
+ let region=summaryField(text,['region','city','state','location','area','suburb','timezone','tz']);
+ if(!region){
+  const r=free.find(x=>summaryRegion(x)!=='');
+  if(r)region=r;
+  else {const rm=text.match(/\b(melbourne|melb|victoria|vic|sydney|sydeney|syd|nsw|new south wales|darwin|nt|brisbane|bris|queensland|qld|perth|wa|adelaide|sa|canberra|act|hobart|tasmania|tas)\b/i);if(rm)region=rm[1];}
+ }
+
+ // 7. Trial Date & Time
+ let dt=summaryField(text,['trial date and time','trial date & time','trial date/time','trial slot','trial time','trial date','date and time','date & time','date/time','schedule','time','slot','date']);
+ if(!dt){
+  const dtLine=lines.find(x=>!/^ist\s*:/i.test(x) && (/\b(\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)|[01]?\d:[0-5]\d)\b/i.test(x) || /\b(\d{1,2}[\/.-]\d{1,2}|\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|tomorrow|today)\b/i.test(x)));
+  if(dtLine)dt=dtLine.replace(labeledRe,'$2').trim();
+ }
+ const parsed=parseSummaryDateTime(dt||text);
+
+ // 8. Follow-up Date & Time (optional)
+ const fuRaw=summaryField(text,['follow up','followup','follow-up','callback','call back']);
+ const parsedFu=parseSummaryDateTime(fuRaw);
+
+ // 9. Notes (anything explicit or extra unparsed lines)
+ let notes=summaryField(text,['notes','note','remark','remarks','comment','comments','info','details']);
+ const extraLines=free.filter(x=>{
+  if(!x||x===name||x===usage||x===device||x===region||x===dt)return false;
+  if(/^(upcoming\s*trial|trial\s*summary|booking\s*details)\s*:?$/i.test(x))return false;
+  if(phone&&x.includes(phone))return false;
+  if(email&&x.includes(email))return false;
+  return true;
+ });
+ if(extraLines.length)notes=[notes,extraLines.join(' | ')].filter(Boolean).join(' — ');
+
+ // Fill fields
  if(name)$('cxName').value=name;
  if(phone)$('cxPhone').value=phone.replace(/[^\d+]/g,'');
+ if(whatsapp)$('cxWhatsapp').value=whatsapp.replace(/[^\d+]/g,'');
+ if(email)$('cxEmail').value=email;
  if(usage)$('cxUsage').value=usage;
  if(device)$('cxDevice').value=device;
  const rc=summaryRegion(region);if(rc)$('cxRegion').value=rc;
  $('cxDate').value=parsed.date||currentLocalDate();
  if(parsed.time)$('cxTime').value=parsed.time;
- const missing=[];if(!name)missing.push('Name');if(!phone)missing.push('Phone');if(!parsed.time)missing.push('exact trial time');
+ if(parsedFu.date)$('cxFollowDate').value=parsedFu.date;
+ if(parsedFu.time)$('cxFollowTime').value=parsedFu.time;
+ if(notes)$('cxNotes').value=notes;
+
+ const missing=[];if(!name)missing.push('Name');if(!phone)missing.push('Phone');if(!parsed.time)missing.push('Trial time');
  updateISTPreview();updateFollowISTPreview();checkDuplicatePhone();
- const msg=(missing.length?'Missing/unclear: '+missing.join(', ')+'. ':'')+(parsed.approx?'Time is approximate; confirm the exact slot. ':'')+(!rc&&region?'Region not matched; choose it manually. ':'')+'Review all fields before saving. Unrecognized or ambiguous details were left blank.';
+ const msg=(missing.length?'Missing/unclear: '+missing.join(', ')+'. ':'All key fields fetched! ')+(parsed.approx?'Time is approximate; confirm exact slot. ':'')+(!rc&&region?'Region not matched; select manually. ':'')+'Review fields before saving.';
  $('bookingAutoMessage').textContent=msg;
- $('bookingAutoPreview').textContent=`Preview\nName: ${$('cxName').value||'—'}\nPhone: ${$('cxPhone').value||'—'}\nUsage: ${$('cxUsage').value||'—'}\nTV/Device: ${$('cxDevice').value||'—'}\nRegion: ${$('cxRegion').value||'—'}\nTrial: ${$('cxDate').value||'—'} ${$('cxTime').value||''}\nIST: ${$('cxIST').value||'—'}\nStatus: Upcoming Trial`;
+ $('bookingAutoPreview').textContent=`Preview\nName: ${$('cxName').value||'—'}\nPhone: ${$('cxPhone').value||'—'}\nUsage: ${$('cxUsage').value||'—'}\nTV/Device: ${$('cxDevice').value||'—'}\nRegion: ${$('cxRegion').value||'—'}\nTrial: ${$('cxDate').value||'—'} ${$('cxTime').value||''}\nIST: ${$('cxIST').value||'—'}${notes?'\nNotes: '+notes:''}`;
  $('bookingAutoPreview').classList.remove('hidden');$('bookingMsg').textContent='';
 }
 async function createBooking(){
@@ -886,11 +1406,53 @@ async function createBooking(){
     });
     if(duplicate){$('bookingMsg').textContent='This date/time slot is already booked. Choose another slot.';showToast('That trial time is already booked. Please choose another slot.','error');return}
   }
-  const payload={booking_date:$('cxBookingDate').value||currentLocalDate(),customer_name:$('cxName').value.trim(),phone,trial_date:date,trial_time:time,region:$('cxRegion').value,device:$('cxDevice').value,usage:$('cxUsage').value,email:$('cxEmail').value,whatsapp:$('cxWhatsapp').value,notes:$('cxNotes').value,follow_up_date:$('cxFollowDate').value||null,follow_up_time:$('cxFollowTime').value||null,agent_id:profile.role==='admin'?agent:(existing?.agent_id||currentUser.id),status:existing?.status||'Upcoming Trial'};
+  const chosenStatus = $('cxStatus')?.value || existing?.status || 'Upcoming Trial';
+  const nextFuDate = $('cxFollowDate').value || null;
+  const nextFuTime = $('cxFollowTime').value || null;
+  const chosenTrialDoneBy = $('cxTrialDoneBy')?.value || '';
+  let finalNotes = $('cxNotes').value.trim();
+  if (chosenStatus === 'Sale' || chosenStatus === 'Not Interested') {
+    finalNotes = appendClosedNote(finalNotes, chosenStatus);
+  } else if (existing && isClosedStage(existing.status)) {
+    finalNotes = stripStatusDateTags(finalNotes);
+  }
+  const payload={booking_date:$('cxBookingDate').value||currentLocalDate(),customer_name:$('cxName').value.trim(),phone,trial_date:date,trial_time:time,region:$('cxRegion').value,device:$('cxDevice').value,usage:$('cxUsage').value,email:$('cxEmail').value,whatsapp:$('cxWhatsapp').value,notes:finalNotes,follow_up_date:nextFuDate,follow_up_time:nextFuTime,agent_id:profile.role==='admin'?agent:(existing?.agent_id||currentUser.id),status:chosenStatus,trial_done_by:chosenTrialDoneBy||null};
   let result;
-  if(editingId) result=await sb.from('bookings').update(payload).eq('id',editingId);
-  else {payload.created_by=currentUser.id;result=await sb.from('bookings').insert(payload)}
-  const {error}=result;
+  if(editingId) result=await sb.from('bookings').update(payload).eq('id',editingId).select();
+  else {payload.created_by=currentUser.id;result=await sb.from('bookings').insert(payload).select()}
+  if (result.error && /trial_done_by/i.test(result.error.message || '')) {
+    const fallbackPayload = { ...payload };
+    delete fallbackPayload.trial_done_by;
+    if(editingId) result=await sb.from('bookings').update(fallbackPayload).eq('id',editingId).select();
+    else result=await sb.from('bookings').insert(fallbackPayload).select();
+  }
+  const {error, data: savedRows}=result;
+  if (!error && savedRows?.[0]?.id) {
+    const sid = String(savedRows[0].id);
+    if (chosenTrialDoneBy) localTrialDoneByMap[sid] = chosenTrialDoneBy;
+    else delete localTrialDoneByMap[sid];
+    try { localStorage.setItem('boattv-trial-done-by', JSON.stringify(localTrialDoneByMap)); } catch(e) {}
+    if (existing) {
+      const fuChanged = String(existing.follow_up_date || '') !== String(nextFuDate || '') || String(existing.follow_up_time || '').slice(0, 5) !== String(nextFuTime || '').slice(0, 5);
+      const stChanged = String(existing.status || '') !== String(chosenStatus);
+      const noteChanged = getCleanManualNote(existing) !== finalNotes;
+      if (fuChanged || stChanged || noteChanged) {
+        recordFollowupHistoryEntry(sid, {
+          dateStr: nextFuDate || date || currentLocalDate(),
+          timeStr: nextFuTime || time || '',
+          note: finalNotes || (fuChanged ? 'Follow-up scheduled' : `Status updated to ${chosenStatus}`),
+          status: chosenStatus
+        });
+      }
+    } else if (nextFuDate || finalNotes) {
+      recordFollowupHistoryEntry(sid, {
+        dateStr: nextFuDate || date || currentLocalDate(),
+        timeStr: nextFuTime || time || '',
+        note: finalNotes || 'Initial follow-up scheduled',
+        status: chosenStatus
+      });
+    }
+  }
   if(error){
     if(error.code==='23505'||/bookings_unique_active_trial_start_utc|duplicate key/i.test(error.message||'')) $('bookingMsg').textContent='This exact trial time is already booked by another agent. Please choose a different time.';
     else $('bookingMsg').textContent=error.message;
@@ -909,15 +1471,42 @@ function editBooking(id){
   $('cxName').value=b.customer_name||'';$('cxPhone').value=b.phone||'';
   $('cxBookingDate').value=(b.booking_date||b.created_at||'').slice(0,10);$('cxDate').value=b.trial_date||'';$('cxTime').value=String(b.trial_time||'').slice(0,5);
   $('cxRegion').value=b.region||'NSW';$('cxDevice').value=b.device||'';$('cxUsage').value=b.usage||'';
-  $('cxEmail').value=b.email||'';$('cxWhatsapp').value=b.whatsapp||'';$('cxNotes').value=b.notes||'';$('cxFollowDate').value=b.follow_up_date||'';$('cxFollowTime').value=String(b.follow_up_time||'').slice(0,5);
+  $('cxEmail').value=b.email||'';$('cxWhatsapp').value=b.whatsapp||'';$('cxNotes').value=getCleanManualNote(b);$('cxFollowDate').value=b.follow_up_date||'';$('cxFollowTime').value=String(b.follow_up_time||'').slice(0,5);
+  if($('cxStatus')){$('cxStatus').innerHTML=statusOptionsHtml(b.status||'Upcoming Trial');$('cxStatus').value=b.status||'Upcoming Trial';}
+  if($('cxTrialDoneBy'))$('cxTrialDoneBy').value=getTrialDoneBy(b);
   if(profile.role==='admin')$('cxAgent').value=b.agent_id;
   $('bookingFormTitle').textContent='Edit existing trial booking';$('saveBookingBtn').textContent='Update existing booking';
   $('cancelEditBtn').classList.remove('hidden');
   const newTabButton=document.querySelector('[data-tab="new"]');
   if(newTabButton)newTabButton.textContent='✎ Edit booking';
   $('bookingMsg').textContent='You are editing the existing booking. Changes will update this record; no new booking will be created.';
+  renderFormFollowupHistory(b);
   updateISTPreview();updateFollowISTPreview();tab('new',newTabButton);
   $('cxName').focus();
+}
+function renderFormFollowupHistory(b){
+  const wrap = $('formFollowupHistoryWrap');
+  const body = $('formFollowupHistoryBody');
+  const countEl = $('formFollowupHistoryCount');
+  if (!wrap || !body) return;
+  const items = b ? getFollowupHistoryItems(b) : [];
+  if (!items.length) {
+    wrap.classList.add('hidden');
+    body.innerHTML = '';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+  wrap.classList.remove('hidden');
+  if (countEl) countEl.textContent = `${items.length} update(s)`;
+  body.innerHTML = items.map((item, idx) => `
+    <div class="fh-item">
+      <div class="fh-head"><span class="fh-num">${idx + 1}</span><span class="fh-when">${esc(item.when)}</span></div>
+      <div class="fh-body">
+        <div class="fh-text">${esc(item.note)}</div>
+        ${item.status ? `<span class="${historyBadgeClass(item.status)}">${esc(item.status)}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
 }
 function cancelEdit(){resetBookingForm();$('bookingMsg').textContent='Edit cancelled.'}
 function resetBookingForm(){
@@ -925,20 +1514,226 @@ function resetBookingForm(){
   const newTabButton=document.querySelector('[data-tab="new"]');
   if(newTabButton)newTabButton.textContent='＋ New booking';
   ['cxName','cxPhone','cxTime','cxDevice','cxUsage','cxEmail','cxWhatsapp','cxNotes','cxFollowDate','cxFollowTime','cxFollowIST'].forEach(id=>$(id).value='');
-  $('cxDate').value=currentLocalDate();$('cxBookingDate').value=currentLocalDate();$('cxRegion').value='NSW';$('cxIST').value='';$('bookingFormTitle').textContent='Create trial booking';
-  $('saveBookingBtn').textContent='Save booking';$('cancelEditBtn').classList.add('hidden');clearBookingSummary();setBookingMode('manual');
+  $('cxDate').value=currentLocalDate();$('cxBookingDate').value=currentLocalDate();$('cxRegion').value='NSW';$('cxIST').value='';if($('cxStatus')){$('cxStatus').innerHTML=statusOptionsHtml('Upcoming Trial');$('cxStatus').value='Upcoming Trial';}if($('cxTrialDoneBy'))$('cxTrialDoneBy').value='';$('bookingFormTitle').textContent='Create trial booking';
+  $('saveBookingBtn').textContent='Save booking';$('cancelEditBtn').classList.add('hidden');if($('formFollowupHistoryWrap'))$('formFollowupHistoryWrap').classList.add('hidden');if($('formFollowupHistoryBody'))$('formFollowupHistoryBody').innerHTML='';clearBookingSummary();setBookingMode('manual');
   if(profile.role==='admin')$('cxAgent').value=currentUser.id;
 }
+let localFollowupHistoryMap = {};
+try { localFollowupHistoryMap = JSON.parse(localStorage.getItem('boattv-followup-history-v18') || '{}'); } catch(e) {}
+function saveLocalHistoryMap(){
+  try { localStorage.setItem('boattv-followup-history-v18', JSON.stringify(localFollowupHistoryMap)); } catch(e) {}
+}
+
+function splitLegacyNotesAndHistory(rawNotes){
+  const lines = String(rawNotes || '').split(/\r?\n/);
+  const cleanLines = [];
+  const legacyItems = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    // Match legacy bullet lines like: • [07 Dec – 9:00 AM AU] Trial completed (Trial Done)
+    const m = trimmed.match(/^[•*-]\s*\[([^\]]+)\]\s*(.*)$/);
+    if (m) {
+      const when = m[1].trim();
+      let rest = m[2].trim();
+      let st = '';
+      const sm = rest.match(/\(([^()]+)\)\s*$/);
+      if (sm) {
+        st = sm[1].trim();
+        rest = rest.slice(0, sm.index).trim();
+      }
+      legacyItems.push({ when, note: rest || 'Status / Follow-up updated', status: st });
+    } else {
+      cleanLines.push(trimmed);
+    }
+  }
+  return { cleanNote: cleanLines.join('\n'), legacyItems };
+}
+
+function getCleanManualNote(b){
+  return splitLegacyNotesAndHistory(b.notes).cleanNote;
+}
+
+function getFollowupHistoryItems(b){
+  const id = String(b.id);
+  const stored = Array.isArray(localFollowupHistoryMap[id]) ? localFollowupHistoryMap[id] : [];
+  const { legacyItems } = splitLegacyNotesAndHistory(b.notes);
+  // Also include DB `followHistory` rows if any exist for this booking
+  const dbItems = (typeof followHistory !== 'undefined' ? followHistory : [])
+    .filter(h => String(h.booking_id) === id)
+    .map(h => ({
+      when: formatShortAuLabel(h.next_follow_up_date || String(h.attempted_at || '').slice(0, 10), String(h.next_follow_up_time || '').slice(0, 5)),
+      note: [h.outcome, h.notes].filter(Boolean).join(' — ') || 'Follow-up logged',
+      status: h.status_at_attempt || ''
+    }));
+  // Merge and deduplicate while preserving chronological order
+  const combined = [...legacyItems, ...dbItems, ...stored];
+  const seen = new Set();
+  const unique = [];
+  for (const item of combined) {
+    const sig = `${item.when}|${item.note}|${item.status}`;
+    if (seen.has(sig)) continue;
+    seen.add(sig);
+    unique.push(item);
+  }
+  return unique;
+}
+
+function recordFollowupHistoryEntry(bookingId, { dateStr, timeStr, note, status }){
+  const id = String(bookingId);
+  const when = formatShortAuLabel(dateStr || currentLocalDate(), timeStr || '');
+  const entry = {
+    when,
+    note: String(note || '').trim() || 'Follow-up updated',
+    status: String(status || '').trim()
+  };
+  if (!Array.isArray(localFollowupHistoryMap[id])) localFollowupHistoryMap[id] = [];
+  const last = localFollowupHistoryMap[id][localFollowupHistoryMap[id].length - 1];
+  if (!last || last.when !== entry.when || last.note !== entry.note || last.status !== entry.status) {
+    localFollowupHistoryMap[id].push(entry);
+    saveLocalHistoryMap();
+  }
+}
+
+function historyBadgeClass(status){
+  const s = String(status || '').toLowerCase();
+  if (s === 'sale' || s === 'trial done' || s === 'completed') return 'fh-badge fh-done';
+  if (s === 'not interested') return 'fh-badge fh-closed';
+  if (s.includes('upcoming') || s.includes('pending')) return 'fh-badge fh-upcoming';
+  return 'fh-badge fh-progress';
+}
+
+function openHistoryPopover(event, id){
+  event.stopPropagation();
+  document.querySelectorAll('.fh-popover').forEach(x => x.remove());
+  const b = bookings.find(x => String(x.id) === String(id));
+  if (!b) return;
+  const items = getFollowupHistoryItems(b);
+  const pop = document.createElement('div');
+  pop.className = 'fh-popover';
+  pop.onclick = e => e.stopPropagation();
+  pop.innerHTML = `
+    <div class="fh-pop-head">
+      <div>
+        <div class="fh-pop-title">Customer: ${esc(b.customer_name || '—')}</div>
+        <div class="fh-pop-sub">Status: <b>${esc(b.status || '—')}</b> · ${items.length} update(s)</div>
+      </div>
+      <button type="button" class="fh-pop-close" onclick="this.closest('.fh-popover').remove()">×</button>
+    </div>
+    <div class="fh-timeline">${items.map((item, idx) => `
+      <div class="fh-item">
+        <div class="fh-head"><span class="fh-num">${idx + 1}</span><span class="fh-when">${esc(item.when)}</span></div>
+        <div class="fh-body">
+          <div class="fh-text">${esc(item.note)}</div>
+          ${item.status ? `<span class="${historyBadgeClass(item.status)}">${esc(item.status)}</span>` : ''}
+        </div>
+      </div>
+    `).join('')}</div>
+  `;
+  document.body.appendChild(pop);
+  const rect = event.currentTarget.getBoundingClientRect();
+  const popW = Math.min(340, window.innerWidth - 20);
+  pop.style.width = popW + 'px';
+  const popH = Math.min(pop.offsetHeight || 280, window.innerHeight - 20);
+  pop.style.left = Math.max(10, Math.min(rect.left, window.innerWidth - popW - 10)) + 'px';
+  pop.style.top = Math.max(10, Math.min(rect.bottom + 6, window.innerHeight - popH - 10)) + 'px';
+}
+document.addEventListener('click', () => document.querySelectorAll('.fh-popover').forEach(x => x.remove()));
+
+function renderFollowupHistoryCell(b){
+  const items = getFollowupHistoryItems(b);
+  if (!items.length) {
+    return `<span class="muted notes-empty" style="font-size:11px">No history</span>`;
+  }
+  const latest = items[items.length - 1];
+  const shortNote = latest.note.length > 26 ? latest.note.slice(0, 26) + '…' : latest.note;
+  return `<button type="button" class="fh-compact-btn" onclick="openHistoryPopover(event,'${String(b.id).replace(/'/g,'')}')" title="Click to view full follow-up history (${items.length})">
+    <span class="fh-count-pill">${items.length}</span>
+    <span class="fh-compact-text">${esc(shortNote)}</span>
+    <span class="fh-compact-arrow">▾</span>
+  </button>`;
+}
+function formatShortAuLabel(dateStr, timeStr){
+  if(!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  const dayMonth = Number.isNaN(d.getTime())
+    ? dateStr
+    : new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short' }).format(d);
+  if(!timeStr) return dayMonth;
+  const [hh, mm] = String(timeStr).slice(0, 5).split(':').map(Number);
+  if(!Number.isFinite(hh)) return dayMonth;
+  const ampm = hh >= 12 ? 'PM' : 'AM';
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${dayMonth} – ${h12}:${String(mm || 0).padStart(2, '0')} ${ampm} AU`;
+}
+function buildFollowupHistoryLine({ dateStr, timeStr, status, feedback }){
+  const when = formatShortAuLabel(dateStr || currentLocalDate(), timeStr || '');
+  const parts = [];
+  if(feedback && feedback.trim()) parts.push(feedback.trim());
+  if(status) parts.push(`(${status})`);
+  const detail = parts.join(' ') || 'Follow-up updated';
+  return `• [${when}] ${detail}`;
+}
+function appendFollowupLog(existingNotes, entryLine){
+  const cur = String(existingNotes || '').trim();
+  if(!entryLine) return cur;
+  if(cur.includes(entryLine)) return cur;
+  return cur ? `${cur}\n${entryLine}` : entryLine;
+}
+function stripStatusDateTags(notes){
+  return String(notes || '')
+    .split('|')
+    .map(part => part.trim())
+    .filter(part => part && !/^(Sale|NI)\s+on\s+\d{4}-\d{2}-\d{2}$/i.test(part))
+    .join(' | ');
+}
+function appendClosedNote(existingNotes, status){
+  const todayStr = currentLocalDate();
+  const label = status === 'Sale' ? `Sale on ${todayStr}` : `NI on ${todayStr}`;
+  const cleanBase = stripStatusDateTags(existingNotes);
+  return cleanBase ? `${cleanBase} | ${label}` : label;
+}
 async function updateStatus(id,status){
-  let {error}=await sb.from('bookings').update({status}).eq('id',id);
+  const existing=bookings.find(x=>String(x.id)===String(id));
+  const patch={status};
+  if(status==='Trial Done' && existing && !existing.follow_up_date){
+    const base=existing.trial_date ? new Date(existing.trial_date+'T00:00:00') : new Date();
+    base.setDate(base.getDate()+1);
+    patch.follow_up_date=dateKey(base);
+    if(existing.trial_time) patch.follow_up_time=String(existing.trial_time).slice(0,5);
+  }
+  if((status==='Sale' || status==='Not Interested') && existing){
+    patch.notes = appendClosedNote(getCleanManualNote(existing), status);
+    recordFollowupHistoryEntry(existing.id, {
+      dateStr: existing.follow_up_date || currentLocalDate(),
+      timeStr: String(existing.follow_up_time || '').slice(0, 5),
+      note: getCleanManualNote(existing) || `Marked as ${status}`,
+      status: status
+    });
+  } else if (existing) {
+    const cleanBase = stripStatusDateTags(getCleanManualNote(existing));
+    if (isClosedStage(existing.status)) patch.notes = cleanBase;
+    recordFollowupHistoryEntry(existing.id, {
+      dateStr: patch.follow_up_date || existing.follow_up_date || currentLocalDate(),
+      timeStr: patch.follow_up_time || String(existing.follow_up_time || '').slice(0, 5),
+      note: cleanBase || (status === 'Trial Done' ? 'Trial completed' : `Status updated to ${status}`),
+      status: status
+    });
+  }
+  let {error}=await sb.from('bookings').update(patch).eq('id',id);
   if(error){
     if(error.code==='23505' || /bookings_unique_active_trial_start_utc|duplicate key/i.test(error.message||'')){
       alert('This slot is already occupied by another active booking. Choose another time or cancel the conflicting booking first.');
     } else showToast('Could not update booking: '+error.message,'error');
-  } else {if(status==='Trial Done')notifyAction('trialCompleted');else showToast('Booking status updated successfully.');await loadData();}
+  } else {
+    if(status==='Trial Done') showToast('🎉 Trial Done! Follow-up date is now active.');
+    else if(status==='Sale' || status==='Not Interested') showToast(`Marked as ${status} & date added to Notes.`);
+    else showToast('Booking status updated successfully.');
+    await loadData();
+  }
 }
 async function deleteBooking(id){if(!confirm('Delete this booking?'))return;let {error}=await sb.from('bookings').delete().eq('id',id);if(error)showToast('Could not delete booking: '+error.message,'error');else {showToast('Booking deleted successfully.');await loadData()}}
-function tab(id,btn){['bookings','calendar','agents','new','trialDone','followups'].forEach(x=>$(x).classList.toggle('hidden',x!==id));const active=$(id);if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='trialDone')renderTrialDone();if(id==='followups')renderFollowups()}
+function tab(id,btn){['bookings','calendar','new','trialDone','followups'].forEach(x=>$(x).classList.toggle('hidden',x!==id));const active=$(id);if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='trialDone')renderTrialDone();if(id==='followups')renderFollowups()}
 function renderCalendar(){
   let m=$('monthPick').value;if(!m)return;
   let [y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate(),start=new Date(y,mo-1,1).getDay(),filter=$('calendarFilter').value;
@@ -969,16 +1764,16 @@ init();
 </script>
 
 <style>
-/* Spreadsheet mode across every CRM table */
-.tablewrap{overflow:auto!important;border-radius:3px!important;border:1px solid #b8b8b8!important;box-shadow:none!important}
+/* Spreadsheet mode across every CRM table - Smooth & Crisp */
+.tablewrap{overflow:auto!important;border-radius:6px!important;border:1px solid #b8b8b8!important;box-shadow:none!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .tablewrap table{border-collapse:separate;border-spacing:0;table-layout:auto;min-width:max-content;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:12px}
-.tablewrap th{position:sticky;top:0;z-index:3;background:#e8e8e8!important;color:#222!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;border:1px solid #c6c6c6!important;padding:4px 6px!important;white-space:nowrap;resize:none;min-width:90px;overflow:hidden}
+.tablewrap th{position:sticky;top:0;z-index:5;background:#e8e8e8!important;color:#222!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;border-right:1px solid #c6c6c6!important;border-bottom:1px solid #c6c6c6!important;padding:6px 8px!important;white-space:nowrap;resize:none;min-width:95px;overflow:hidden}
 .tablewrap th .sheet-filter{display:none!important}
-.tablewrap td{border-right:1px solid #d6d6d6!important;border-bottom:1px solid #d6d6d6!important;padding:4px 6px!important;font-size:12px!important;line-height:1.25;white-space:nowrap}
-.tablewrap tbody tr{height:25px}
+.tablewrap td{border-right:1px solid #d6d6d6!important;border-bottom:1px solid #d6d6d6!important;padding:7px 10px!important;font-size:12px!important;line-height:1.4;white-space:nowrap;vertical-align:middle}
+.tablewrap tbody tr{height:30px;transition:none!important}
 .tablewrap tbody tr:nth-child(even){background:#fafafa}
 .tablewrap tbody tr:hover{background:#eaf2ff!important}
-.tablewrap td input,.tablewrap td select{padding:3px 5px!important;border-radius:2px!important;font-size:12px!important}
+.tablewrap td input,.tablewrap td select{padding:3px 6px!important;border-radius:4px!important;font-size:12px!important}
 .tablewrap th{cursor:pointer}
 .tablewrap th .sheet-filter{display:none!important}
 </style>
@@ -992,10 +1787,49 @@ init();
  const state=new WeakMap();
  const columnValueFilters=new WeakMap();
  let selectedCell=null;
+ const undoStack=[], redoStack=[];
+ window.pushSheetUndo = function(entry){ undoStack.push(entry); if(undoStack.length>50) undoStack.shift(); redoStack.length=0; };
+ async function runSheetUndo(){
+  const item=undoStack.pop();
+  if(!item){ if(typeof showToast==='function') showToast('Nothing to undo'); return; }
+  redoStack.push(item);
+  if(item.type==='data'){
+   const {error}=await sb.from('bookings').update(item.before).eq('id',item.id);
+   if(error){ showToast('Undo failed: '+error.message,'error'); return; }
+   showToast('↶ Undid change');
+   await loadData();
+  } else if(item.type==='fmt'){
+   if(item.before) fmt[item.key]=item.before; else delete fmt[item.key];
+   saveFmt(); renderAll(); showToast('↶ Undid formatting');
+  }
+ }
+ async function runSheetRedo(){
+  const item=redoStack.pop();
+  if(!item){ if(typeof showToast==='function') showToast('Nothing to redo'); return; }
+  undoStack.push(item);
+  if(item.type==='data'){
+   const {error}=await sb.from('bookings').update(item.after).eq('id',item.id);
+   if(error){ showToast('Redo failed: '+error.message,'error'); return; }
+   showToast('↷ Redid change');
+   await loadData();
+  } else if(item.type==='fmt'){
+   if(item.after) fmt[item.key]=item.after; else delete fmt[item.key];
+   saveFmt(); renderAll(); showToast('↷ Redid formatting');
+  }
+ }
  const fmt=JSON.parse(localStorage.getItem('boattv-sheet-format')||'{}');
- function key(td){const t=td.closest('table'),r=td.parentElement;return (t.closest('section')?.id||'')+'|'+(r.rowIndex)+'|'+td.cellIndex}
- function applyFormat(td){const f=fmt[key(td)]||{};td.style.fontWeight=f.bold?'700':'';td.style.fontStyle=f.italic?'italic':'';td.style.textDecoration=[f.underline?'underline':'',f.strike?'line-through':''].filter(Boolean).join(' ');td.style.color=f.color||'';td.style.backgroundColor=f.fill||''}
+ function key(td){const t=td.closest('table'),r=td.parentElement;return (t.closest('section')?.id||'')+'|'+(r.dataset.bookingId||r.rowIndex)+'|'+td.cellIndex}
+ function applyFormat(td){const f=fmt[key(td)]||{};td.style.fontWeight=f.bold?'700':'';td.style.fontStyle=f.italic?'italic':'';td.style.textDecoration=[f.underline?'underline':'',f.strike?'line-through':''].filter(Boolean).join(' ');if(f.color)td.style.color=f.color;if(f.fill)td.style.backgroundColor=f.fill}
  function saveFmt(){localStorage.setItem('boattv-sheet-format',JSON.stringify(fmt))}
+ function selectSheetCell(td){
+  if(!td)return;
+  const table=td.closest('table');
+  if(!table)return;
+  table.querySelectorAll('.sheet-selected').forEach(x=>x.classList.remove('sheet-selected'));
+  selectedCell=td;
+  td.classList.add('sheet-selected');
+  td.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
  function setupToolbar(sec){
   if(sec.querySelector('.sheet-toolbar'))return;
   const bar=document.createElement('div');bar.className='sheet-toolbar';
@@ -1005,27 +1839,29 @@ init();
   <select data-density><option value="compact">Compact</option><option value="normal" selected>Normal</option><option value="comfortable">Comfortable</option></select>
   <select data-width><option value="narrow">Narrow</option><option value="normal" selected>Normal</option><option value="wide">Wide</option></select>
   <label class="freeze-label"><input type="checkbox" data-headfreeze> Freeze header</label>
-  <select data-freezerow aria-label="Freeze through row"><option value="0">Freeze rows: Off</option></select><select data-freezecol aria-label="Freeze through column"><option value="0">Freeze columns: Off</option></select>
+  <select data-freezecol aria-label="Freeze through column"><option value="0">Freeze columns: Off</option></select>
   <input class="sheet-find" placeholder="Find in sheet (Ctrl+F)"><button data-act="clear">Clear</button>`;
   sec.insertBefore(bar,sec.querySelector('.tablewrap'));
   const table=sec.querySelector('.tablewrap table');
-  bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!selectedCell)return;const k=key(selectedCell);fmt[k]=fmt[k]||{};fmt[k][b.dataset.f]=!fmt[k][b.dataset.f];applyFormat(selectedCell);saveFmt()});
-  bar.querySelectorAll('[data-color]').forEach(i=>i.onchange=()=>{if(!selectedCell)return;const k=key(selectedCell);fmt[k]=fmt[k]||{};fmt[k][i.dataset.color]=i.value;applyFormat(selectedCell);saveFmt()});
+  bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!selectedCell)return;const k=key(selectedCell);const before=fmt[k]?{...fmt[k]}:null;fmt[k]=fmt[k]||{};fmt[k][b.dataset.f]=!fmt[k][b.dataset.f];applyFormat(selectedCell);saveFmt();window.pushSheetUndo({type:'fmt',key:k,before,after:{...fmt[k]}})});
+  bar.querySelectorAll('[data-color]').forEach(i=>i.onchange=()=>{if(!selectedCell)return;const k=key(selectedCell);const before=fmt[k]?{...fmt[k]}:null;fmt[k]=fmt[k]||{};fmt[k][i.dataset.color]=i.value;applyFormat(selectedCell);saveFmt();window.pushSheetUndo({type:'fmt',key:k,before,after:{...fmt[k]}})});
+  bar.querySelector('[data-act="undo"]').onclick=runSheetUndo;
+  bar.querySelector('[data-act="redo"]').onclick=runSheetRedo;
   bar.querySelector('[data-density]').onchange=e=>{table.classList.remove('sheet-compact','sheet-normal','sheet-comfortable');table.classList.add('sheet-'+e.target.value)};
   bar.querySelector('[data-width]').onchange=e=>{table.classList.remove('sheet-width-narrow','sheet-width-normal','sheet-width-wide');table.classList.add('sheet-width-'+e.target.value)};
   bar.querySelector('[data-headfreeze]').onchange=e=>table.classList.toggle('sheet-head-freeze',e.target.checked);
-  const rowSel=bar.querySelector('[data-freezerow]'),colSel=bar.querySelector('[data-freezecol]');
-  function fillSelects(){const rows=[...table.tBodies].flatMap(b=>[...b.rows]);rowSel.innerHTML='<option value="0">Freeze rows: Off</option>'+rows.map((r,i)=>`<option value="${i+1}">Freeze up to row ${i+1}</option>`).join('');colSel.innerHTML='<option value="0">Freeze columns: Off</option>'+[...table.tHead.rows[0].cells].map((c,i)=>`<option value="${i+1}">Freeze up to column ${i+1}</option>`).join('')}
+  const colSel=bar.querySelector('[data-freezecol]');
+  function fillSelects(){const rows=[...table.tBodies].flatMap(b=>[...b.rows]);const headCells=[...table.tHead.rows[0].cells];const hasGutter=headCells[0]?.dataset.selectionCol==='1';const dataCells=hasGutter?headCells.slice(1):headCells;colSel.innerHTML='<option value="0">Freeze columns: Off</option>'+dataCells.map((c,i)=>{const label=(c.innerText||'').replace('▾','').trim();return `<option value="${hasGutter?i+2:i+1}">Freeze up to column ${i+1}${label?' ('+label+')':''}</option>`}).join('')}
   fillSelects();
-  function freeze(){const nr=+rowSel.value,nc=+colSel.value,headOn=bar.querySelector('[data-headfreeze]').checked;[...table.querySelectorAll('th,td')].forEach(c=>{c.style.position='';c.style.top='';c.style.left='';c.style.zIndex=''});const widths=[...table.tHead.rows[0].cells].map(c=>c.getBoundingClientRect().width);const lefts=[];let acc=0;widths.forEach(w=>{lefts.push(acc);acc+=w});[...table.rows].forEach((r,ri)=>[...r.cells].forEach((c,ci)=>{const isHead=!!c.closest('thead'),freezeRow=ri<nr,freezeCol=ci<nc;if(headOn&&isHead||freezeRow||freezeCol){c.style.position='sticky';if(headOn&&isHead)c.style.top='0';if(freezeRow&&!isHead)c.style.top=(ri*28)+'px';if(freezeCol)c.style.left=lefts[ci]+'px';c.style.zIndex=(freezeCol?20:0)+(headOn&&isHead?10:0)+(freezeRow?5:0);if(freezeCol){const ownBg=c.style.backgroundColor,rowBg=getComputedStyle(r).backgroundColor,cellBg=getComputedStyle(c).backgroundColor;if(!ownBg||ownBg==='transparent'||ownBg==='rgba(0, 0, 0, 0)')c.style.backgroundColor=(cellBg&&cellBg!=='rgba(0, 0, 0, 0)'?cellBg:(rowBg&&rowBg!=='rgba(0, 0, 0, 0)'?rowBg:'var(--panel)'))}}}))}
-  rowSel.onchange=freeze;colSel.onchange=freeze;
+  function freeze(){const nr=0,nc=+colSel.value,headOn=bar.querySelector('[data-headfreeze]').checked;[...table.querySelectorAll('th,td')].forEach(c=>{c.style.position='';c.style.top='';c.style.left='';c.style.zIndex=''});const widths=[...table.tHead.rows[0].cells].map(c=>c.getBoundingClientRect().width);const lefts=[];let acc=0;widths.forEach(w=>{lefts.push(acc);acc+=w});[...table.rows].forEach((r,ri)=>[...r.cells].forEach((c,ci)=>{const isHead=!!c.closest('thead'),freezeRow=ri<nr,freezeCol=nc>0&&ci<nc;if(headOn&&isHead||freezeRow||freezeCol){c.style.position='sticky';if(headOn&&isHead)c.style.top='0';if(freezeRow&&!isHead)c.style.top=(ri*28)+'px';if(freezeCol)c.style.left=lefts[ci]+'px';c.style.zIndex=(freezeCol?20:0)+(headOn&&isHead?10:0)+(freezeRow?5:0);if(freezeCol){const ownBg=c.style.backgroundColor,rowBg=getComputedStyle(r).backgroundColor,cellBg=getComputedStyle(c).backgroundColor;if(!ownBg||ownBg==='transparent'||ownBg==='rgba(0, 0, 0, 0)')c.style.backgroundColor=(cellBg&&cellBg!=='rgba(0, 0, 0, 0)'?cellBg:(rowBg&&rowBg!=='rgba(0, 0, 0, 0)'?rowBg:'var(--panel)'))}}}))}
+  colSel.onchange=freeze;
   const find=bar.querySelector('.sheet-find');find.oninput=()=>{const q=find.value.trim().toLowerCase();[...table.tBodies].forEach(b=>[...b.rows].forEach(r=>{r.style.display=!q||r.innerText.toLowerCase().includes(q)?'':'none'}))};
   bar.querySelector('[data-act="clear"]').onclick=()=>{find.value='';find.dispatchEvent(new Event('input'))};
-  table.addEventListener('click',e=>{const td=e.target.closest('td');if(!td)return;table.querySelectorAll('.sheet-selected').forEach(x=>x.classList.remove('sheet-selected'));selectedCell=td;td.classList.add('sheet-selected');applyFormat(td)});
+  table.addEventListener('click',e=>{const td=e.target.closest('td');if(!td||td.classList.contains('row-select-cell'))return;selectSheetCell(td);applyFormat(td)});
  }
  function readCellValueForColumn(row,col){const cell=row.cells[col];if(!cell)return '';const control=cell.querySelector('select,input,textarea');return String(control?control.value:cell.innerText||'').trim()}
  function addColumnFilters(table){
-  [...table.tHead.rows[0].cells].forEach((th,i)=>{if(i===table.tHead.rows[0].cells.length-1)return;if(th.dataset.filterDropdown)return;th.dataset.filterDropdown='1';
+  [...table.tHead.rows[0].cells].forEach((th,i)=>{if(i===table.tHead.rows[0].cells.length-1||th.dataset.selectionCol)return;if(th.dataset.filterDropdown)return;th.dataset.filterDropdown='1';
    th.querySelectorAll('.col-filter,.sheet-filter').forEach(el=>el.remove());th.style.position='relative';
    const btn=document.createElement('button');btn.type='button';btn.className='sheet-filter-menu';btn.textContent='▾';btn.title='Open filter';btn.setAttribute('aria-expanded','false');th.appendChild(btn);
    btn.onclick=e=>{e.stopPropagation();const existing=th.querySelector('.sheet-filter-pop');document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());document.querySelectorAll('.sheet-filter-menu').forEach(x=>x.setAttribute('aria-expanded','false'));if(existing){return}
@@ -1065,12 +1901,98 @@ init();
    };
   });
  }
- function scan(){sections.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;setupToolbar(sec);sec.querySelectorAll('.tablewrap table').forEach(addColumnFilters)})}
+ function scan(){sections.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;setupToolbar(sec);sec.querySelectorAll('.tablewrap table').forEach(t=>{addColumnFilters(t);t.querySelectorAll('tbody td').forEach(applyFormat)})})}
  const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:13px}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{display:inline-block!important;padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:fixed;z-index:99999;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-menu-sort,.sheet-menu-extra{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.sheet-menu-extra{align-items:center}.sheet-color-title{width:100%;font-size:11px;font-weight:700}.sheet-color-options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;padding:4px 0}.sheet-color-swatch{width:23px!important;height:23px!important;min-width:23px;padding:0!important;border:2px solid #888!important;border-radius:50%!important;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #fff!important}.sheet-color-clear{padding:4px 7px!important;font-size:10px!important}.sheet-menu-sort button,.sheet-menu-extra button{padding:5px 7px;font-size:10px}.sheet-values-title{font-size:12px;font-weight:800;margin:9px 0 5px;color:var(--text)}.sheet-values-search{display:block;width:100%!important;margin:5px 0 8px;padding:9px 10px!important}.sheet-filter-values{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;margin:8px 0;padding:4px;border:1px solid var(--line);border-radius:8px}.sheet-filter-values .sheet-value-group{font-size:12px;font-weight:800;color:var(--text);padding:8px 6px 3px;border-top:1px solid var(--line);margin-top:4px}.sheet-filter-values .sheet-value-group:first-child{border-top:0;margin-top:0}.sheet-filter-values label.sheet-value-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:5px 6px;margin:0!important;border-radius:5px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;line-height:1.35;color:var(--text)!important;cursor:pointer}.sheet-filter-values label.sheet-value-option:hover{background:var(--panel2)}.sheet-filter-values label.sheet-value-option input[type=checkbox]{display:inline-block!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;height:16px!important;margin:1px 0 0!important;padding:0!important;accent-color:var(--accent);appearance:auto!important}.sheet-filter-values label.sheet-value-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap{position:relative}`;
  document.head.appendChild(css);
  document.addEventListener('click',()=>{document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());document.querySelectorAll('.sheet-filter-menu').forEach(x=>x.setAttribute('aria-expanded','false'))});
- document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){const el=document.querySelector('section:not(.hidden) .sheet-find');if(el){e.preventDefault();el.focus()}}});
- let queued=false;new MutationObserver(mutations=>{if(!mutations.some(m=>m.target.closest?.('thead')||m.target.querySelector?.('thead')))return;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})}).observe(document.querySelector('main#app')||document.body,{childList:true,subtree:true});scan();
+ document.addEventListener('keydown', async e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){
+   const el=document.querySelector('section:not(.hidden) .sheet-find');
+   if(el){e.preventDefault();el.focus();}
+   return;
+  }
+  const activeTag=document.activeElement?.tagName;
+  const isTyping = activeTag==='INPUT' || activeTag==='TEXTAREA' || activeTag==='SELECT' || document.activeElement?.isContentEditable;
+  if((e.ctrlKey||e.metaKey)&&!isTyping&&e.key.toLowerCase()==='z'){ e.preventDefault(); await runSheetUndo(); return; }
+  if((e.ctrlKey||e.metaKey)&&!isTyping&&e.key.toLowerCase()==='y'){ e.preventDefault(); await runSheetRedo(); return; }
+  if(!selectedCell || isTyping) return;
+  const table=selectedCell.closest('table');
+  const row=selectedCell.parentElement;
+  if(!table||!row) return;
+  const tbody=row.parentElement;
+  const rows=[...tbody.rows].filter(r=>r.style.display!=='none');
+  const rIdx=rows.indexOf(row);
+  const cIdx=selectedCell.cellIndex;
+
+  // Arrow keys & Tab navigation like Google Sheets
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.key)){
+   e.preventDefault();
+   let nr=rIdx, nc=cIdx;
+   if(e.key==='ArrowUp') nr=Math.max(0,rIdx-1);
+   else if(e.key==='ArrowDown') nr=Math.min(rows.length-1,rIdx+1);
+   else if(e.key==='ArrowLeft' || (e.key==='Tab'&&e.shiftKey)) nc=Math.max(1,cIdx-1);
+   else if(e.key==='ArrowRight' || e.key==='Tab') nc=Math.min(row.cells.length-2,cIdx+1);
+   const nextTd=rows[nr]?.cells[nc];
+   if(nextTd) selectSheetCell(nextTd);
+   return;
+  }
+
+  // Enter or F2 opens inline editor just like Google Sheets
+  if(e.key==='Enter' || e.key==='F2'){
+   e.preventDefault();
+   if(selectedCell.classList.contains('dbl-edit')){
+    selectedCell.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+   } else {
+    const sel=selectedCell.querySelector('select');
+    if(sel) sel.focus();
+   }
+   return;
+  }
+
+  // Ctrl+C copies active cell text
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){
+   const sel=selectedCell.querySelector('select');
+   const val=sel ? sel.value : selectedCell.innerText.replace(/\s+/g,' ').trim();
+   try{ await navigator.clipboard.writeText(val); if(typeof showToast==='function') showToast('Copied: '+val); }catch(err){}
+   return;
+  }
+
+  // Ctrl+V pastes into editable cell directly
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){
+   const bid=row.dataset.bookingId;
+   const fieldMap={1:'booking_date',2:'customer_name',3:'phone',7:'trial_date',8:'trial_time',9:'follow_up_date',10:'follow_up_time',11:'notes'};
+   const field=fieldMap[cIdx];
+   const targetBooking=bookings.find(x=>String(x.id)===String(bid));
+   if(targetBooking && isClosedStage(targetBooking.status)){ showToast(`Row is inactive (${targetBooking.status}). Change status to edit.`,'error'); return; }
+   if(bid && field){
+    e.preventDefault();
+    try{
+     const clip=(await navigator.clipboard.readText()).trim();
+     if(clip){
+      const b=bookings.find(x=>String(x.id)===String(bid));
+      const before={[field]:b?.[field]??null};
+      const {error}=await sb.from('bookings').update({[field]:clip}).eq('id',bid);
+      if(!error){
+       window.pushSheetUndo({type:'data',id:bid,before,after:{[field]:clip}});
+       showToast('Pasted into cell');
+       await loadData();
+      } else showToast('Paste failed: '+error.message,'error');
+     }
+    }catch(err){}
+   }
+   return;
+  }
+
+  // Direct typing on a selected cell starts editing immediately like Google Sheets!
+  if(e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey && selectedCell.classList.contains('dbl-edit')){
+   selectedCell.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+   requestAnimationFrame(()=>{
+    const inp=selectedCell.querySelector('input[type="text"],textarea');
+    if(inp){ inp.value=e.key; inp.setSelectionRange(1,1); }
+   });
+  }
+ });
+ let queued=false;new MutationObserver(mutations=>{if(!mutations.some(m=>m.target.closest?.('table')||m.target.querySelector?.('table')))return;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})}).observe(document.querySelector('main#app')||document.body,{childList:true,subtree:true});scan();
 })();
 </script>
 </body></html>
