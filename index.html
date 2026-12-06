@@ -290,7 +290,7 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 - No: 468468540
 - IST:"></textarea><div class="right" style="margin-top:8px"><button type="button" onclick="autoFillBookingSummary()">Auto-fill fields</button><button type="button" class="secondary" onclick="clearBookingSummary()">Clear text</button></div><p id="bookingAutoMessage" aria-live="polite">Text will be parsed locally in your browser. Check the date, time and region before saving.</p><div id="bookingAutoPreview" class="hidden"></div></div>
 <input id="editingBookingId" type="hidden"><div class="grid" style="grid-template-columns:repeat(2,1fr)">
-<div><label>Booking date *</label><input id="cxBookingDate" type="date" required></div><div><label>Customer name *</label><input id="cxName" required=""></div><div><label>Phone number *</label><input id="cxPhone" required="" oninput="checkDuplicatePhone()"><div id="duplicatePhoneWarning" class="duplicate-warning"></div></div><div><label>Trial date (Australia) *</label><input id="cxDate" type="date" required=""></div><div><label>Trial time (Australia) *</label><input id="cxTime" type="time" required=""></div><div style="grid-column:1/-1"><label>Converted IST time</label><input id="cxIST" type="text" placeholder="Select Australian date and time" readonly="" aria-live="polite" style="border-color:#6558e8;color:#5ce0ac;font-weight:600;background:#101a30"></div><div><label>Region</label><select id="cxRegion"><option>NSW</option><option>VIC</option><option>WA</option><option>SA</option><option>QLD</option><option>ACT</option><option>TAS</option><option>NT</option><option>Other</option></select></div><div><label>TV / Device</label><input id="cxDevice" placeholder="Samsung TV, Sony, Fire TV..."></div><div><label>Usage / Package</label><input id="cxUsage" placeholder="N+P, Kayo, etc."></div><div><label>Agent</label><select id="cxAgent"></select></div><div><label>Status</label><select id="cxStatus"></select></div><div><label>Trial Done By</label><select id="cxTrialDoneBy"><option value="">—</option><option value="Cristine">Cristine</option><option value="Avinash">Avinash</option></select></div><div><label>Customer email</label><input id="cxEmail" type="email"></div><div><label>WhatsApp</label><input id="cxWhatsapp"></div>
+<div><label>Booking date</label><input id="cxBookingDate" type="date"></div><div><label>Customer name</label><input id="cxName" placeholder="Optional (defaults to Unknown if empty)"></div><div><label>Phone number *</label><input id="cxPhone" required="" oninput="checkDuplicatePhone()"><div id="duplicatePhoneWarning" class="duplicate-warning"></div></div><div><label>Trial date (Australia)</label><input id="cxDate" type="date"></div><div><label>Trial time (Australia)</label><input id="cxTime" type="time"></div><div style="grid-column:1/-1"><label>Converted IST time</label><input id="cxIST" type="text" placeholder="Select Australian date and time" readonly="" aria-live="polite" style="border-color:#6558e8;color:#5ce0ac;font-weight:600;background:#101a30"></div><div><label>Region</label><select id="cxRegion"><option>NSW</option><option>VIC</option><option>WA</option><option>SA</option><option>QLD</option><option>ACT</option><option>TAS</option><option>NT</option><option>Other</option></select></div><div><label>TV / Device</label><input id="cxDevice" placeholder="Samsung TV, Sony, Fire TV..."></div><div><label>Usage / Package</label><input id="cxUsage" placeholder="N+P, Kayo, etc."></div><div><label>Agent</label><select id="cxAgent"></select></div><div><label>Status</label><select id="cxStatus"></select></div><div><label>Trial Done By</label><select id="cxTrialDoneBy"><option value="">—</option><option value="Cristine">Cristine</option><option value="Avinash">Avinash</option></select></div><div><label>Customer email</label><input id="cxEmail" type="email"></div><div><label>WhatsApp</label><input id="cxWhatsapp"></div>
 <div><label>Follow up on this date (Australia)</label><input id="cxFollowDate" type="date"></div><div><label>Follow up time (Australia)</label><input id="cxFollowTime" type="time"></div>
 <div style="grid-column:1/-1"><label>Follow-up converted IST date &amp; time</label><input id="cxFollowIST" type="text" placeholder="Select follow-up Australian date and time" readonly></div></div><label>Notes (visible to Agent &amp; Admin)</label><textarea id="cxNotes" rows="2" placeholder="Add latest note / CX feedback here..."></textarea>
 <div id="formFollowupHistoryWrap" class="hidden" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
@@ -1155,8 +1155,8 @@ async function inlineEditCell(td, id, field){
     if (doneFlag) return;
     doneFlag = true;
     const val = inp.value.trim();
-    if (['customer_name', 'phone', 'trial_date', 'trial_time'].includes(field) && !val) {
-      showToast('This field cannot be empty.', 'error');
+    if (field === 'phone' && !val) {
+      showToast('Phone number cannot be empty.', 'error');
       cleanup();
       return;
     }
@@ -1166,7 +1166,9 @@ async function inlineEditCell(td, id, field){
         ? String(b[field] || '').slice(0, 5)
         : String(b[field] || '').trim();
     if (val === oldVal) { cleanup(); return; }
-    const dbVal = (field === 'follow_up_date' || field === 'follow_up_time') ? (val || null) : val;
+    const dbVal = ['follow_up_date', 'follow_up_time', 'trial_date', 'trial_time'].includes(field)
+      ? (val || null)
+      : (field === 'customer_name' ? (val || 'Unknown') : val);
     const patch = { [field]: dbVal };
     if ((field === 'follow_up_date' || field === 'follow_up_time') && dbVal) {
       const fDate = field === 'follow_up_date' ? dbVal : (b.follow_up_date || currentLocalDate());
@@ -1374,7 +1376,7 @@ function autoFillBookingSummary(){
  if(parsedFu.time)$('cxFollowTime').value=parsedFu.time;
  if(notes)$('cxNotes').value=notes;
 
- const missing=[];if(!name)missing.push('Name');if(!phone)missing.push('Phone');if(!parsed.time)missing.push('Trial time');
+ const missing=[];if(!phone)missing.push('Phone');
  updateISTPreview();updateFollowISTPreview();checkDuplicatePhone();
  const msg=(missing.length?'Missing/unclear: '+missing.join(', ')+'. ':'All key fields fetched! ')+(parsed.approx?'Time is approximate; confirm exact slot. ':'')+(!rc&&region?'Region not matched; select manually. ':'')+'Review fields before saving.';
  $('bookingAutoMessage').textContent=msg;
@@ -1385,7 +1387,7 @@ async function createBooking(){
   const date=$('cxDate').value, time=$('cxTime').value, phone=$('cxPhone').value.trim(), agent=$('cxAgent').value;
   const editingId=$('editingBookingId').value;
   const existing=editingId?bookings.find(b=>String(b.id)===String(editingId)):null;
-  if(!$('cxName').value.trim()||!phone||!date||!time){$('bookingMsg').textContent='Please complete all required fields.';return}
+  if(!phone){$('bookingMsg').textContent='Please enter the Phone Number.';showToast('Phone number is required.','error');$('cxPhone').focus();return}
   const pnorm=phone.replace(/\D/g,'');const duplicate=pnorm.length>=6&&bookings.some(b=>String(b.id)!==String(editingId)&&String(b.phone||'').replace(/\D/g,'')===pnorm);if(duplicate&&!confirm('This phone number already exists in another booking. Continue anyway?'))return;
   // When editing an existing booking, notes/customer-detail-only changes must
   // not be blocked by that booking's own shared-calendar slot. Only check for
@@ -1395,7 +1397,7 @@ async function createBooking(){
     String(existing.trial_time||'').slice(0,5) !== String(time).slice(0,5) ||
     String(existing.region||'') !== String($('cxRegion').value)
   );
-  const shouldCheckDuplicate = !editingId || scheduleChanged;
+  const shouldCheckDuplicate = Boolean(date && time) && (!editingId || scheduleChanged);
   if(shouldCheckDuplicate){
     const requestedInstant=australianLocalToUTC(date,time,timezoneForRegion($('cxRegion').value));
     const duplicate=calendarSlots.some(b=>{
@@ -1416,7 +1418,8 @@ async function createBooking(){
   } else if (existing && isClosedStage(existing.status)) {
     finalNotes = stripStatusDateTags(finalNotes);
   }
-  const payload={booking_date:$('cxBookingDate').value||currentLocalDate(),customer_name:$('cxName').value.trim(),phone,trial_date:date,trial_time:time,region:$('cxRegion').value,device:$('cxDevice').value,usage:$('cxUsage').value,email:$('cxEmail').value,whatsapp:$('cxWhatsapp').value,notes:finalNotes,follow_up_date:nextFuDate,follow_up_time:nextFuTime,agent_id:profile.role==='admin'?agent:(existing?.agent_id||currentUser.id),status:chosenStatus,trial_done_by:chosenTrialDoneBy||null};
+  const cleanName = $('cxName').value.trim() || 'Unknown';
+  const payload={booking_date:$('cxBookingDate').value||currentLocalDate(),customer_name:cleanName,phone,trial_date:date||null,trial_time:time||null,region:$('cxRegion').value,device:$('cxDevice').value,usage:$('cxUsage').value,email:$('cxEmail').value,whatsapp:$('cxWhatsapp').value,notes:finalNotes,follow_up_date:nextFuDate,follow_up_time:nextFuTime,agent_id:profile.role==='admin'?agent:(existing?.agent_id||currentUser.id),status:chosenStatus,trial_done_by:chosenTrialDoneBy||null};
   let result;
   if(editingId) result=await sb.from('bookings').update(payload).eq('id',editingId).select();
   else {payload.created_by=currentUser.id;result=await sb.from('bookings').insert(payload).select()}
