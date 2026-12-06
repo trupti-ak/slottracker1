@@ -157,7 +157,7 @@ tr.crm-row-dark .fu-inactive{background:rgba(255,255,255,.16)!important;color:#f
 tr.crm-row-dark .trial-inactive-tag{background:rgba(255,255,255,.16)!important;color:#f1f5f9!important;border-color:rgba(255,255,255,.32)!important}
 tr.crm-row-dark .time-ist-inactive{color:#e2e8f0!important}
 tr.crm-row-dark .time-au-inactive{color:#cbd5e1!important}
-.tablewrap td.sheet-selected{outline:2px solid #2563eb!important;outline-offset:-2px;background-image:linear-gradient(rgba(37,99,235,.06),rgba(37,99,235,.06))}
+.tablewrap td.sheet-selected{outline:2px solid #2563eb!important;outline-offset:-2px}
 
 /* Closed rows (Sale / Not Interested): make all data columns visually inactive */
 tr.crm-row-closed td:not(:nth-child(1)):not(:nth-child(6)):not(:last-child){opacity:.58;filter:grayscale(.35)}
@@ -211,7 +211,7 @@ tr.crm-row-dark .fh-item:not(:last-child):before{background:rgba(255,255,255,.35
 
 .sheet-bulk-trigger{background:linear-gradient(115deg,#6d28d9,#db2777)!important;color:#fff!important;font-weight:750!important;padding:8px 14px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(109,40,217,.22)!important;display:inline-flex;align-items:center}
 .sheet-bulk-trigger.has-selection{box-shadow:0 0 0 3px color-mix(in srgb,#db2777 28%,transparent),0 8px 20px rgba(109,40,217,.28)!important}
-.sheet-bulk-menu{display:none;position:absolute;left:0;top:calc(100% + 7px);width:min(330px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 42px rgba(24,16,48,.22);padding:10px;z-index:160;flex-direction:column;gap:8px}
+.sheet-bulk-menu{display:none;position:absolute;left:0;top:calc(100% + 7px);width:min(330px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 42px rgba(24,16,48,.25);padding:10px;z-index:9999;flex-direction:column;gap:8px}
 .sheet-bulk-menu.open{display:flex;animation:wsReveal .16s ease}
 .bulk-menu-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:12px;color:var(--accent)}
 .bulk-menu-section{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
@@ -235,7 +235,7 @@ tr.crm-row-dark .fh-item:not(:last-child):before{background:rgba(255,255,255,.35
 .tablewrap tbody tr{content-visibility:visible;contain-intrinsic-size:auto}
 .tablewrap thead th{position:static;top:auto;z-index:1}
 .tablewrap td,.tablewrap th{background-clip:padding-box}
-.sheet-toolbar{position:relative;z-index:15}
+.sheet-toolbar{position:relative;z-index:60}
 .sheet-filter-pop{max-height:330px;overflow:auto}
 /* Google Sheets-style row selection gutter (only freezes when user chooses Freeze columns) */
 .row-select-head,.row-select-cell{width:42px!important;min-width:42px!important;max-width:42px!important;text-align:center!important;padding:2px!important;background:#edf2f7!important;color:#334155!important}.row-number{display:inline-grid;place-items:center;width:30px;height:22px;padding:0!important;border:1px solid #cbd5e1!important;border-radius:5px!important;background:#f8fafc!important;color:#334155!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important}
@@ -289,7 +289,7 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 <div class="grid">
 <div class="stat"><span class="muted small">Today's bookings</span><b id="sToday">0</b></div><div class="stat"><span class="muted small">Upcoming</span><b id="sUpcoming">0</b></div><div class="stat"><span class="muted small">Completed trials</span><b id="sDone">0</b></div><div class="stat"><span class="muted small">My bookings</span><b id="sMine">0</b></div>
 </div>
-<div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button><button data-tab="trialDone" onclick="tab('trialDone',this)">✓ Trial Done</button></div>
+<div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button></div>
 <div class="hidden"><select id="bulkStatus"></select><select id="bulkAgent"></select><input id="bulkTrialDate" type="date"></div>
 <div id="bulkEditModal" class="bulk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bulkEditModalTitle" onclick="if(event.target===this)closeBulkEditModal()">
   <div class="bulk-modal-card">
@@ -355,9 +355,6 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 <section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="crmPage.bookings=1;renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="crmPage.bookings=1;renderBookings()"><option value="">All statuses</option></select></div></div><input id="importFile" type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importBookingsFile(this)">
 <p class="muted small" id="importExportMsg" aria-live="polite">Import CSV/Excel to add bookings. Export downloads the bookings currently visible to your account.</p>
 <div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
-<section id="trialDone" class="card hidden">
-<div class="row"><div><h2>✓ Trial Done</h2><p class="muted small">Bookings marked as Trial Done by an agent or Admin appear here automatically.</p></div><div><label>Search completed trials</label><input id="doneSearch" placeholder="Name, phone, agent, region..." oninput="crmPage.trialDone=1;renderTrialDone()"></div></div>
-<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="trialDoneRows"></tbody></table></div>
 </section>
 <section id="calendar" class="card hidden"><h2>Live trial calendar</h2><div class="row"><div><label>Month</label><input id="monthPick" type="month" onchange="renderCalendar()"></div><div><label>View</label><select id="calendarFilter" onchange="renderCalendar()"><option value="">All agents</option></select></div></div><div id="calendarGrid" class="calendar"></div></section>
 
@@ -461,8 +458,8 @@ function populateStatusFilter() {
 
 const $=id=>document.getElementById(id);
 let activeQuickFilter='all',selectedBookingIds=new Set();
-const crmSelectionLast={bookings:null,trialDone:null,followups:null};
-const crmFilteredRows={bookings:[],trialDone:[],followups:[]};
+const crmSelectionLast={bookings:null,followups:null};
+const crmFilteredRows={bookings:[],followups:[]};
 let crmSelectionAnchor={section:null,index:null};
 let followHistory=[],activeFollowFilter='today';
 function applyTheme(t){
@@ -587,7 +584,7 @@ function updateBulkBar(){
 }
 function clearSelected(){selectedBookingIds.clear();crmSelectionAnchor={section:null,index:null};syncRowSelectionUI();updateBulkBar()}
 function updateSelectAllHeaderButtons(){
-  ['bookings','trialDone','followups'].forEach(section=>{
+  ['bookings','followups'].forEach(section=>{
     const secEl=$(section);
     const btn=secEl?.querySelector('.row-select-all');
     if(!btn)return;
@@ -930,7 +927,7 @@ async function loadData(){
   renderAll();
 }
 function renderAll(){let today=new Date().toISOString().slice(0,10);$('sToday').textContent=bookings.filter(b=>b.trial_date===today).length;$('sUpcoming').textContent=bookings.filter(b=>b.trial_date>=today&&b.status==='Upcoming Trial').length;$('sDone').textContent=bookings.filter(b=>b.status==='Trial Done').length;$('sMine').textContent=bookings.filter(b=>b.agent_id===currentUser.id).length;
-populateStatusFilter();if($('bulkStatus'))$('bulkStatus').innerHTML=statusOptionsHtml();if($('cxStatus'))$('cxStatus').innerHTML=statusOptionsHtml($('cxStatus').value||'Upcoming Trial');if($('bulkAgent'))$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('cxAgent').innerHTML=agents.map(a=>`<option value="${a.id}" ${a.id===currentUser.id?'selected':''}>${esc(a.full_name)}</option>`).join('');$('cxAgent').disabled=profile.role!=='admin';$('calendarFilter').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${a.id}">${esc(a.full_name)}</option>`).join('');renderBookings();renderTrialDone();renderFollowups();$('monthPick').value=new Date().toISOString().slice(0,7);renderCalendar()}
+populateStatusFilter();if($('bulkStatus'))$('bulkStatus').innerHTML=statusOptionsHtml();if($('cxStatus'))$('cxStatus').innerHTML=statusOptionsHtml($('cxStatus').value||'Upcoming Trial');if($('bulkAgent'))$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('cxAgent').innerHTML=agents.map(a=>`<option value="${a.id}" ${a.id===currentUser.id?'selected':''}>${esc(a.full_name)}</option>`).join('');$('cxAgent').disabled=profile.role!=='admin';$('calendarFilter').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${a.id}">${esc(a.full_name)}</option>`).join('');renderBookings();renderFollowups();$('monthPick').value=new Date().toISOString().slice(0,7);renderCalendar()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function normalizeImportHeader(value){
@@ -1127,20 +1124,67 @@ async function importBookingsFile(input){
     const confirmText=`Auto-mapped ${valid.length} booking(s) from "${file.name}"!${skipped?`\n${skipped} empty/blank row(s) skipped.`:''}${duplicatePhones?`\n${duplicatePhones} row(s) already exist by phone number.`:''}\n\nProceed with import?`;
     if(!confirm(confirmText)){msg.textContent='Import cancelled.';input.value='';return}
 
-    let inserted=0;
-    for(let i=0;i<valid.length;i+=100){
-      const batch=valid.slice(i,i+100);
-      let {error}=await sb.from('bookings').insert(batch);
-      if(error && /trial_done_by/i.test(error.message||'')){
-        const cleanBatch=batch.map(({trial_done_by,...rest})=>rest);
-        const retry=await sb.from('bookings').insert(cleanBatch);
-        error=retry.error;
+    // Filter out rows whose active trial slot (AU date+time) is already booked in CRM or repeated in the same file
+    const activeStatuses = new Set(['Upcoming Trial','Pending Trial','Upcoming','Connected','Info Sent']);
+    const occupiedInstants = new Set(
+      (calendarSlots || [])
+        .filter(s => s.status !== 'Not Interested' && s.trial_date && s.trial_time)
+        .map(s => getBookingISTInstant(s))
+        .filter(Boolean)
+    );
+    let inserted=0, slotConflictSkipped=0;
+    const rowsToInsert = [];
+    for (const r of valid) {
+      if (activeStatuses.has(r.status) && r.trial_date && r.trial_time) {
+        const inst = australianLocalToUTC(r.trial_date, String(r.trial_time).slice(0,5), timezoneForRegion(r.region))?.getTime();
+        if (inst && occupiedInstants.has(inst)) {
+          slotConflictSkipped++;
+          continue;
+        }
+        if (inst) occupiedInstants.add(inst);
       }
-      if(error)throw new Error(`Import stopped after ${inserted} row(s): ${error.message}`);
-      inserted+=batch.length;
+      rowsToInsert.push(r);
     }
-    msg.textContent=`✅ Auto-mapped & imported ${inserted} booking(s)!${skipped?` (${skipped} blank row(s) skipped)`:''}`;
-    notifyAction('importCompleted');
+
+    const insertOne = async (rowObj) => {
+      let {error} = await sb.from('bookings').insert(rowObj);
+      if (error && /trial_done_by/i.test(error.message||'')) {
+        const {trial_done_by, ...rest} = rowObj;
+        const retry = await sb.from('bookings').insert(rest);
+        error = retry.error;
+      }
+      return error;
+    };
+
+    for (let i=0; i<rowsToInsert.length; i+=100) {
+      const batch = rowsToInsert.slice(i, i+100);
+      let {error} = await sb.from('bookings').insert(batch);
+      if (error && /trial_done_by/i.test(error.message||'')) {
+        const cleanBatch = batch.map(({trial_done_by,...rest})=>rest);
+        const retry = await sb.from('bookings').insert(cleanBatch);
+        error = retry.error;
+      }
+      if (!error) {
+        inserted += batch.length;
+      } else if (error.code === '23505' || /unique_active_trial_slot|duplicate key/i.test(error.message||'')) {
+        // Fallback row-by-row so non-conflicting rows still import cleanly
+        for (const item of batch) {
+          const rowErr = await insertOne(item);
+          if (!rowErr) inserted++;
+          else if (rowErr.code === '23505' || /unique_active_trial_slot|duplicate key/i.test(rowErr.message||'')) slotConflictSkipped++;
+          else throw new Error(`Import stopped after ${inserted} row(s): ${rowErr.message}`);
+        }
+      } else {
+        throw new Error(`Import stopped after ${inserted} row(s): ${error.message}`);
+      }
+    }
+    const extraNotes = [
+      skipped ? `${skipped} blank row(s) skipped` : '',
+      slotConflictSkipped ? `${slotConflictSkipped} already-booked slot(s) skipped` : ''
+    ].filter(Boolean).join(', ');
+    msg.textContent=`✅ Imported ${inserted} booking(s)!${extraNotes?` (${extraNotes})`:''}`;
+    if (inserted > 0) notifyAction('importCompleted');
+    else showToast(`0 rows imported (${slotConflictSkipped} row(s) had already-booked trial slots).`, 'error');
     input.value='';await loadData();
   }catch(err){
     msg.textContent='Import notice: '+(err?.message||err);
@@ -1301,7 +1345,7 @@ function renderCrmPager(section,total){
  let el=document.getElementById(key+'Pager');
  if(!el){el=document.createElement('div');el.id=key+'Pager';el.className='crm-pager';const wrap=document.querySelector('#'+section+' .tablewrap');wrap?.after(el)}
  el.innerHTML=`<span>Showing ${total?((page-1)*CRM_PAGE_SIZE+1):0}–${Math.min(page*CRM_PAGE_SIZE,total)} of ${total.toLocaleString()} records</span><div><button type="button" class="secondary" ${page<=1?'disabled':''} data-step="-1">Previous</button><b>Page ${page} / ${pages}</b><button type="button" class="secondary" ${page>=pages?'disabled':''} data-step="1">Next</button></div>`;
- el.querySelectorAll('button[data-step]').forEach(b=>b.onclick=()=>{crmPage[key]=Math.min(pages,Math.max(1,page+Number(b.dataset.step)));key==='bookings'?renderBookings():renderTrialDone();document.querySelector('#'+section+' .tablewrap')?.scrollIntoView({block:'nearest',behavior:'auto'})});
+ el.querySelectorAll('button[data-step]').forEach(b=>b.onclick=()=>{crmPage[key]=Math.min(pages,Math.max(1,page+Number(b.dataset.step)));key==='bookings'?renderBookings():document.querySelector('#'+section+' .tablewrap')?.scrollIntoView({block:'nearest',behavior:'auto'})});
 }
 
 const TRIAL_DONE_BY_OPTIONS = ['Cristine', 'Avinash'];
@@ -1321,9 +1365,10 @@ async function updateTrialDoneBy(id, val){
   if (isClosedStage(b.status)) {
     showToast(`Row is inactive because status is "${b.status}". Change status to edit.`, 'error');
     renderBookings();
-    renderTrialDone();
+    
     return;
   }
+  const prevTdbVal = b.trial_done_by || null;
   const cleanVal = val || '';
   if (cleanVal) localTrialDoneByMap[String(id)] = cleanVal;
   else delete localTrialDoneByMap[String(id)];
@@ -1348,6 +1393,9 @@ async function updateTrialDoneBy(id, val){
       showToast('Could not update Trial Done By: ' + error.message, 'error');
       return;
     }
+  }
+  if(typeof window.pushSheetUndo==='function'){
+    window.pushSheetUndo({type:'data',id:b.id,before:{trial_done_by:prevTdbVal},after:{trial_done_by:cleanVal||null}});
   }
   showToast(cleanVal ? `Trial Done By set to ${cleanVal}` : 'Trial Done By cleared');
   await loadData();
@@ -2151,12 +2199,17 @@ async function updateStatus(id,status){
       status: status
     });
   }
+  const beforeStatusPatch={};
+  if(existing){ Object.keys(patch).forEach(k=>{ beforeStatusPatch[k]=existing[k]??null; }); }
   let {error}=await sb.from('bookings').update(patch).eq('id',id);
   if(error){
     if(error.code==='23505' || /bookings_unique_active_trial_start_utc|duplicate key/i.test(error.message||'')){
       alert('This slot is already occupied by another active booking. Choose another time or cancel the conflicting booking first.');
     } else showToast('Could not update booking: '+error.message,'error');
   } else {
+    if(existing && typeof window.pushSheetUndo==='function'){
+      window.pushSheetUndo({type:'data',id:existing.id,before:beforeStatusPatch,after:{...patch}});
+    }
     if(status==='Trial Done') showToast('🎉 Trial Done! Follow-up date is now active.');
     else if(status==='Sale' || status==='Not Interested') showToast(`Marked as ${status} & date added to Notes.`);
     else showToast('Booking status updated successfully.');
@@ -2164,7 +2217,7 @@ async function updateStatus(id,status){
   }
 }
 async function deleteBooking(id){if(!confirm('Delete this booking?'))return;let {error}=await sb.from('bookings').delete().eq('id',id);if(error)showToast('Could not delete booking: '+error.message,'error');else {showToast('Booking deleted successfully.');await loadData()}}
-function tab(id,btn){['bookings','calendar','new','trialDone','followups'].forEach(x=>$(x).classList.toggle('hidden',x!==id));const active=$(id);if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='trialDone')renderTrialDone();if(id==='followups')renderFollowups()}
+function tab(id,btn){['bookings','calendar','new','followups'].forEach(x=>$(x).classList.toggle('hidden',x!==id));const active=$(id);if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='trialDone')if(id==='followups')renderFollowups()}
 function renderCalendar(){
   let m=$('monthPick').value;if(!m)return;
   let [y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate(),start=new Date(y,mo-1,1).getDay(),filter=$('calendarFilter').value;
@@ -2214,20 +2267,41 @@ init();
 
 <script>
 (function(){
- const sections=['bookings','trialDone','followups'];
+ const sections=['bookings','followups'];
  const state=new WeakMap();
  const columnValueFilters=new WeakMap();
  let selectedCell=null;
  const undoStack=[], redoStack=[];
  window.pushSheetUndo = function(entry){ undoStack.push(entry); if(undoStack.length>50) undoStack.shift(); redoStack.length=0; };
+ async function applyUndoRedoPatch(id, patch){
+  if('trial_done_by' in patch){
+   if(patch.trial_done_by) localTrialDoneByMap[String(id)]=patch.trial_done_by;
+   else delete localTrialDoneByMap[String(id)];
+   try{localStorage.setItem('boattv-trial-done-by',JSON.stringify(localTrialDoneByMap))}catch(e){}
+  }
+  let {error}=await sb.from('bookings').update(patch).eq('id',id);
+  if(error && /trial_done_by/i.test(error.message||'')){
+   const fb={...patch}; delete fb.trial_done_by;
+   if(Object.keys(fb).length){ const r=await sb.from('bookings').update(fb).eq('id',id); error=r.error; }
+   else error=null;
+  }
+  return error;
+ }
  async function runSheetUndo(){
   const item=undoStack.pop();
   if(!item){ if(typeof showToast==='function') showToast('Nothing to undo'); return; }
   redoStack.push(item);
   if(item.type==='data'){
-   const {error}=await sb.from('bookings').update(item.before).eq('id',item.id);
+   const error=await applyUndoRedoPatch(item.id,item.before);
    if(error){ showToast('Undo failed: '+error.message,'error'); return; }
    showToast('↶ Undid change');
+   await loadData();
+  } else if(item.type==='batch'){
+   for(const ch of item.changes){
+    const error=await applyUndoRedoPatch(ch.id,ch.before);
+    if(error){ showToast('Undo failed: '+error.message,'error'); return; }
+   }
+   showToast(`↶ Undid changes (${item.changes.length} rows)`);
    await loadData();
   } else if(item.type==='fmt'){
    if(item.before) fmt[item.key]=item.before; else delete fmt[item.key];
@@ -2239,9 +2313,16 @@ init();
   if(!item){ if(typeof showToast==='function') showToast('Nothing to redo'); return; }
   undoStack.push(item);
   if(item.type==='data'){
-   const {error}=await sb.from('bookings').update(item.after).eq('id',item.id);
+   const error=await applyUndoRedoPatch(item.id,item.after);
    if(error){ showToast('Redo failed: '+error.message,'error'); return; }
    showToast('↷ Redid change');
+   await loadData();
+  } else if(item.type==='batch'){
+   for(const ch of item.changes){
+    const error=await applyUndoRedoPatch(ch.id,ch.after);
+    if(error){ showToast('Redo failed: '+error.message,'error'); return; }
+   }
+   showToast(`↷ Redid changes (${item.changes.length} rows)`);
    await loadData();
   } else if(item.type==='fmt'){
    if(item.after) fmt[item.key]=item.after; else delete fmt[item.key];
@@ -2268,6 +2349,30 @@ init();
   bar.innerHTML=`<div class="sheet-top-actions">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <button type="button" class="sheet-edit-trigger" aria-expanded="false">✎ Edit ▾</button>
+      <div class="sheet-view-dropdown" style="position:relative">
+        <button type="button" class="sheet-view-trigger" aria-expanded="false">👁 Sheet View ▾</button>
+        <div class="sheet-view-menu" onclick="event.stopPropagation()">
+          <span class="bulk-menu-label">Row Density</span>
+          <select data-density title="Row Density"><option value="compact">Density: Compact</option><option value="normal" selected>Density: Normal</option><option value="comfortable">Density: Comfortable</option></select>
+          <span class="bulk-menu-label">Column Width</span>
+          <select data-width title="Column Width"><option value="narrow">Width: Narrow</option><option value="normal" selected>Width: Normal</option><option value="wide">Width: Wide</option></select>
+          <label class="freeze-label"><input type="checkbox" data-headfreeze> Freeze header</label>
+          <span class="bulk-menu-label">Freeze Columns</span>
+          <select data-freezecol aria-label="Freeze through column"><option value="0">Freeze columns: Off</option></select>
+          <span class="bulk-menu-label">Header Select &amp; Edit</span>
+          <div class="small muted" data-headtarget style="font-size:11px;line-height:1.3">Target: <b>All headers</b> (click any header to select)</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input type="text" data-headtitle placeholder="Rename selected header..." style="flex:1;min-width:0;padding:5px 8px;font-size:11px" disabled>
+            <button type="button" data-act="saveheadtitle" style="padding:5px 9px;font-size:11px" disabled>Save</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input type="color" data-headbg value="#5b45c7" title="Header background color" aria-label="Header background color" style="width:36px;height:30px;padding:2px">
+            <input type="color" data-headfg value="#ffffff" title="Header text color" aria-label="Header text color" style="width:36px;height:30px;padding:2px">
+            <button type="button" class="secondary" data-act="clearheadsel" title="Select all headers" style="padding:5px 7px;font-size:11px">All</button>
+            <button type="button" class="secondary" data-act="resetheadcolor" style="padding:5px 7px;font-size:11px">Reset</button>
+          </div>
+        </div>
+      </div>
       <div class="sheet-bulk-dropdown" style="position:relative">
         <button type="button" class="sheet-bulk-trigger" aria-expanded="false" onclick="toggleSheetBulkMenu(event)">⚡ Bulk Actions <span class="bulk-count-pill" style="background:rgba(255,255,255,.25);padding:1px 7px;border-radius:999px;margin-left:4px;font-size:11px">0</span> ▾</button>
         <div class="sheet-bulk-menu" onclick="event.stopPropagation()">
@@ -2310,6 +2415,8 @@ init();
     <div class="sheet-quick-find">
       <input class="sheet-find" placeholder="Find in sheet (Ctrl+F)">
       <button type="button" data-act="clear" title="Clear search">Clear</button>
+      <button type="button" class="secondary sheet-ur-btn" data-act="undo" title="Undo last change (Ctrl+Z)">↶ Undo</button>
+      <button type="button" class="secondary sheet-ur-btn" data-act="redo" title="Redo change (Ctrl+Y)">↷ Redo</button>
     </div>
     <div class="sheet-right-tools">
       <button type="button" class="sheet-refresh-btn" data-act="refresh" title="Refresh data (sync latest records)" aria-label="Refresh data">↻</button>
@@ -2370,15 +2477,6 @@ init();
       <button type="button" data-act="copycell" title="Copy Selected Cell">📋 Copy Cell</button>
       <button type="button" data-act="editcell" title="Edit Selected Cell">✏ Edit Cell</button>
       <button type="button" data-act="clearfmt" title="Reset Cell Style">🧹 Clear Style</button>
-      <button type="button" data-act="undo" title="Undo (Ctrl+Z)">↶ Undo</button>
-      <button type="button" data-act="redo" title="Redo (Ctrl+Y)">↷ Redo</button>
-    </div>
-    <div class="edit-row">
-      <span class="edit-section-tag">Sheet View</span>
-      <select data-density title="Row Density"><option value="compact">Density: Compact</option><option value="normal" selected>Density: Normal</option><option value="comfortable">Density: Comfortable</option></select>
-      <select data-width title="Column Width"><option value="narrow">Width: Narrow</option><option value="normal" selected>Width: Normal</option><option value="wide">Width: Wide</option></select>
-      <label class="freeze-label"><input type="checkbox" data-headfreeze> Freeze header</label>
-      <select data-freezecol aria-label="Freeze through column"><option value="0">Freeze columns: Off</option></select>
     </div>
   </div>`;
   sec.insertBefore(bar,sec.querySelector('.tablewrap'));
@@ -2387,8 +2485,34 @@ init();
   // Toggle Edit Drawer open/close when clicking Edit button
   const editTrigger=bar.querySelector('.sheet-edit-trigger');
   const editDrawer=bar.querySelector('.sheet-edit-drawer');
+  const viewTrigger=bar.querySelector('.sheet-view-trigger');
+  const viewMenu=bar.querySelector('.sheet-view-menu');
+  if(viewTrigger && viewMenu){
+    viewTrigger.onclick=e=>{
+      e.stopPropagation();
+      table.querySelectorAll('td.sheet-selected').forEach(x=>x.classList.remove('sheet-selected'));
+      selectedCell=null;
+      if(typeof closeAllBulkMenus==='function')closeAllBulkMenus();
+      const open=viewMenu.classList.toggle('open');
+      viewTrigger.setAttribute('aria-expanded',String(open));
+      viewTrigger.classList.toggle('active',open);
+      viewTrigger.textContent=open?'👁 Sheet View ▴':'👁 Sheet View ▾';
+    };
+    document.addEventListener('click',()=>{
+      viewMenu.classList.remove('open');
+      viewTrigger.setAttribute('aria-expanded','false');
+      viewTrigger.classList.remove('active');
+      viewTrigger.textContent='👁 Sheet View ▾';
+    });
+  }
   editTrigger.onclick=e=>{
     e.stopPropagation();
+    if(viewMenu){
+      viewMenu.classList.remove('open');
+      viewTrigger?.setAttribute('aria-expanded','false');
+      viewTrigger?.classList.remove('active');
+      if(viewTrigger)viewTrigger.textContent='👁 Sheet View ▾';
+    }
     const isHidden=editDrawer.classList.toggle('hidden');
     editTrigger.setAttribute('aria-expanded',String(!isHidden));
     editTrigger.classList.toggle('active',!isHidden);
@@ -2396,6 +2520,23 @@ init();
   };
 
   const updateCellFmt=(mutator)=>{
+    const selectedThs=getSelectedHeaders();
+    if(selectedThs.length>0){
+      const cfg=getHeaderCfg();
+      const secId=table.closest('section')?.id||'bookings';
+      cfg[secId]=cfg[secId]||{};
+      cfg[secId].cols=cfg[secId].cols||{};
+      selectedThs.forEach(th=>{
+        const cur=cfg[secId].cols[th.cellIndex]||{};
+        mutator(cur);
+        if(cur.color) cur.fg=cur.color;
+        cfg[secId].cols[th.cellIndex]=cur;
+      });
+      setHeaderCfg(cfg);
+      window.applyAllTableHeaderConfig(table);
+      if(typeof showToast==='function')showToast(`Applied formatting to ${selectedThs.length} selected header(s)`);
+      return;
+    }
     const selectedTrs=[...table.querySelectorAll('tbody tr.crm-row-selected')];
     if(selectedTrs.length>0){
       selectedTrs.forEach(tr=>{
@@ -2411,7 +2552,7 @@ init();
       if(typeof showToast==='function')showToast(`Applied formatting to ${selectedTrs.length} selected row(s)`);
       return;
     }
-    if(!selectedCell){if(typeof showToast==='function')showToast('Select row(s) or click any cell in the table first to apply edit options.','error');return;}
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select a header, row(s), or click any cell first to apply edit options.','error');return;}
     const k=key(selectedCell);
     const before=fmt[k]?{...fmt[k]}:null;
     fmt[k]=fmt[k]||{};
@@ -2436,7 +2577,12 @@ init();
   };
 
   bar.querySelector('[data-act="editcell"]').onclick=()=>{
-    if(!selectedCell){if(typeof showToast==='function')showToast('Select an editable cell first.','error');return;}
+    const selThs=getSelectedHeaders();
+    if(selThs.length===1){
+      selThs[0].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+      return;
+    }
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select a header or editable cell first.','error');return;}
     if(selectedCell.classList.contains('dbl-edit')){
       selectedCell.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
     }else{
@@ -2447,7 +2593,21 @@ init();
   };
 
   bar.querySelector('[data-act="clearfmt"]').onclick=()=>{
-    if(!selectedCell){if(typeof showToast==='function')showToast('Select a cell first to clear its style.','error');return;}
+    const selThs=getSelectedHeaders();
+    if(selThs.length>0){
+      const cfg=getHeaderCfg();
+      const secId=table.closest('section')?.id||'bookings';
+      if(cfg[secId]?.cols){
+        selThs.forEach(th=>delete cfg[secId].cols[th.cellIndex]);
+        setHeaderCfg(cfg);
+      }
+      window.applyAllTableHeaderConfig(table);
+      fillSelects();
+      syncHeaderSelectionUI();
+      if(typeof showToast==='function')showToast('Selected header(s) style & name reset');
+      return;
+    }
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select a header or cell first to clear its style.','error');return;}
     const k=key(selectedCell);
     const before=fmt[k]?{...fmt[k]}:null;
     delete fmt[k];
@@ -2492,9 +2652,235 @@ init();
   fillSelects();
   function freeze(){const nr=0,nc=+colSel.value,headOn=bar.querySelector('[data-headfreeze]').checked;[...table.querySelectorAll('th,td')].forEach(c=>{c.style.position='';c.style.top='';c.style.left='';c.style.zIndex=''});const widths=[...table.tHead.rows[0].cells].map(c=>c.getBoundingClientRect().width);const lefts=[];let acc=0;widths.forEach(w=>{lefts.push(acc);acc+=w});[...table.rows].forEach((r,ri)=>[...r.cells].forEach((c,ci)=>{const isHead=!!c.closest('thead'),freezeRow=ri<nr,freezeCol=nc>0&&ci<nc;if(headOn&&isHead||freezeRow||freezeCol){c.style.position='sticky';if(headOn&&isHead)c.style.top='0';if(freezeRow&&!isHead)c.style.top=(ri*28)+'px';if(freezeCol)c.style.left=lefts[ci]+'px';c.style.zIndex=(freezeCol?20:0)+(headOn&&isHead?10:0)+(freezeRow?5:0);if(freezeCol){const ownBg=c.style.backgroundColor,rowBg=getComputedStyle(r).backgroundColor,cellBg=getComputedStyle(c).backgroundColor;if(!ownBg||ownBg==='transparent'||ownBg==='rgba(0, 0, 0, 0)')c.style.backgroundColor=(cellBg&&cellBg!=='rgba(0, 0, 0, 0)'?cellBg:(rowBg&&rowBg!=='rgba(0, 0, 0, 0)'?rowBg:'var(--panel)'))}}}))}
   colSel.onchange=freeze;
+  const headBgInp=bar.querySelector('[data-headbg]');
+  const headFgInp=bar.querySelector('[data-headfg]');
+  const headTitleInp=bar.querySelector('[data-headtitle]');
+  const saveHeadTitleBtn=bar.querySelector('[data-act="saveheadtitle"]');
+  const clearHeadSelBtn=bar.querySelector('[data-act="clearheadsel"]');
+  const resetHeadBtn=bar.querySelector('[data-act="resetheadcolor"]');
+  const headTargetLbl=bar.querySelector('[data-headtarget]');
+
+  const getHeaderCfg=()=>{
+    try{return JSON.parse(localStorage.getItem('boattv-header-config-v1')||'{}')}catch(e){return {}}
+  };
+  const setHeaderCfg=(cfg)=>{
+    try{localStorage.setItem('boattv-header-config-v1',JSON.stringify(cfg))}catch(e){}
+  };
+  const getHeaderLabelText=(th)=>{
+    const clone=th.cloneNode(true);
+    clone.querySelectorAll('.sheet-filter-menu,.sheet-filter,.col-filter,button,input').forEach(el=>el.remove());
+    return clone.textContent.trim();
+  };
+  const setHeaderLabelText=(th,newText)=>{
+    const filterBtn=th.querySelector('.sheet-filter-menu');
+    th.textContent=newText;
+    if(filterBtn) th.appendChild(filterBtn);
+  };
+  const getSelectedHeaders=()=>[...table.querySelectorAll('thead th.sheet-head-selected')];
+
+  const syncHeaderSelectionUI=()=>{
+    const selThs=getSelectedHeaders();
+    if(selThs.length===1){
+      const lbl=getHeaderLabelText(selThs[0]);
+      if(headTargetLbl) headTargetLbl.innerHTML=`Selected: <b>${esc(lbl)}</b>`;
+      if(headTitleInp){ headTitleInp.disabled=false; headTitleInp.value=lbl; }
+      if(saveHeadTitleBtn) saveHeadTitleBtn.disabled=false;
+    }else if(selThs.length>1){
+      if(headTargetLbl) headTargetLbl.innerHTML=`Selected: <b>${selThs.length} headers</b>`;
+      if(headTitleInp){ headTitleInp.disabled=true; headTitleInp.value=''; headTitleInp.placeholder='Select 1 header to rename'; }
+      if(saveHeadTitleBtn) saveHeadTitleBtn.disabled=true;
+    }else{
+      if(headTargetLbl) headTargetLbl.innerHTML=`Target: <b>All headers</b> (click header to select)`;
+      if(headTitleInp){ headTitleInp.disabled=true; headTitleInp.value=''; headTitleInp.placeholder='Click a header first...'; }
+      if(saveHeadTitleBtn) saveHeadTitleBtn.disabled=true;
+    }
+  };
+
+  window.applyAllTableHeaderConfig=(targetTable)=>{
+    const cfg=getHeaderCfg();
+    const secId=targetTable.closest('section')?.id||'bookings';
+    const secCfg=cfg[secId]||{};
+    const ths=[...targetTable.querySelectorAll('thead th')];
+    ths.forEach((th,idx)=>{
+      if(idx===0 && th.dataset.selectionCol==='1')return;
+      if(!th.dataset.origLabel) th.dataset.origLabel=getHeaderLabelText(th);
+      const colCfg=secCfg.cols?.[idx]||{};
+      const wantTitle=colCfg.title || th.dataset.origLabel;
+      if(getHeaderLabelText(th)!==wantTitle) setHeaderLabelText(th,wantTitle);
+
+      const bg=colCfg.bg || secCfg.bg || '';
+      const fg=colCfg.fg || secCfg.fg || '';
+      if(bg) th.style.setProperty('background',bg,'important');
+      else th.style.removeProperty('background');
+      if(fg) th.style.setProperty('color',fg,'important');
+      else th.style.removeProperty('color');
+
+      th.style.fontWeight=colCfg.bold?'800':'';
+      th.style.fontStyle=colCfg.italic?'italic':'';
+      th.style.textDecoration=[colCfg.underline?'underline':'',colCfg.strike?'line-through':''].filter(Boolean).join(' ');
+      th.style.fontFamily=colCfg.fontFamily||'';
+      th.style.fontSize=colCfg.fontSize||'';
+      th.style.textAlign=colCfg.align||'';
+      th.style.textTransform=colCfg.textTransform||'';
+    });
+  };
+  window.applyAllTableHeaderConfig(table);
+
+  // Single-click a header cell to select it (Ctrl/Cmd+Click to multi-select, click again to deselect)
+  table.tHead?.addEventListener('click',e=>{
+    if(e.target.closest('.sheet-filter-menu,.sheet-filter-pop,input,button'))return;
+    const th=e.target.closest('th');
+    if(!th || th.dataset.selectionCol==='1')return;
+    // Clear body cell selection so Edit toolbar can also style selected headers!
+    table.querySelectorAll('td.sheet-selected').forEach(x=>x.classList.remove('sheet-selected'));
+    selectedCell=null;
+    const wasSelected=th.classList.contains('sheet-head-selected');
+    if(!e.ctrlKey && !e.metaKey){
+      table.querySelectorAll('thead th.sheet-head-selected').forEach(x=>x.classList.remove('sheet-head-selected'));
+      if(!wasSelected) th.classList.add('sheet-head-selected');
+    }else{
+      th.classList.toggle('sheet-head-selected');
+    }
+    syncHeaderSelectionUI();
+  });
+
+  // Double-click any header to rename it directly inline!
+  table.tHead?.addEventListener('dblclick',e=>{
+    if(e.target.closest('.sheet-filter-menu,.sheet-filter-pop,input,button'))return;
+    const th=e.target.closest('th');
+    if(!th || th.dataset.selectionCol==='1' || th.dataset.editingHead==='1')return;
+    e.stopPropagation();
+    th.dataset.editingHead='1';
+    const curTitle=getHeaderLabelText(th);
+    const filterBtn=th.querySelector('.sheet-filter-menu');
+    const inp=document.createElement('input');
+    inp.type='text';
+    inp.className='th-inline-input';
+    inp.value=curTitle;
+    inp.onclick=ev=>ev.stopPropagation();
+    th.textContent='';
+    th.appendChild(inp);
+    if(filterBtn) th.appendChild(filterBtn);
+    inp.focus();
+    inp.select();
+    let committed=false;
+    const finish=(save)=>{
+      if(committed)return;
+      committed=true;
+      delete th.dataset.editingHead;
+      const nextVal=inp.value.trim() || th.dataset.origLabel || curTitle;
+      setHeaderLabelText(th, save ? nextVal : curTitle);
+      if(save && nextVal!==curTitle){
+        const cfg=getHeaderCfg();
+        const secId=table.closest('section')?.id||'bookings';
+        cfg[secId]=cfg[secId]||{};
+        cfg[secId].cols=cfg[secId].cols||{};
+        cfg[secId].cols[th.cellIndex]={...(cfg[secId].cols[th.cellIndex]||{}),title:nextVal};
+        setHeaderCfg(cfg);
+        fillSelects();
+        syncHeaderSelectionUI();
+        if(typeof showToast==='function')showToast(`Header renamed to "${nextVal}"`);
+      }
+    };
+    inp.onblur=()=>finish(true);
+    inp.onkeydown=ev=>{
+      if(ev.key==='Enter'){ev.preventDefault();inp.blur();}
+      else if(ev.key==='Escape'){ev.preventDefault();finish(false);}
+    };
+  });
+
+  if(saveHeadTitleBtn && headTitleInp){
+    const commitMenuRename=()=>{
+      const selThs=getSelectedHeaders();
+      if(selThs.length!==1)return;
+      const th=selThs[0];
+      const nextVal=headTitleInp.value.trim();
+      if(!nextVal)return;
+      setHeaderLabelText(th,nextVal);
+      const cfg=getHeaderCfg();
+      const secId=table.closest('section')?.id||'bookings';
+      cfg[secId]=cfg[secId]||{};
+      cfg[secId].cols=cfg[secId].cols||{};
+      cfg[secId].cols[th.cellIndex]={...(cfg[secId].cols[th.cellIndex]||{}),title:nextVal};
+      setHeaderCfg(cfg);
+      fillSelects();
+      syncHeaderSelectionUI();
+      if(typeof showToast==='function')showToast(`Header renamed to "${nextVal}"`);
+    };
+    saveHeadTitleBtn.onclick=commitMenuRename;
+    headTitleInp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commitMenuRename();}};
+  }
+
+  if(clearHeadSelBtn){
+    clearHeadSelBtn.onclick=()=>{
+      table.querySelectorAll('thead th.sheet-head-selected').forEach(x=>x.classList.remove('sheet-head-selected'));
+      syncHeaderSelectionUI();
+    };
+  }
+
+  if(headBgInp){
+    headBgInp.onchange=()=>{
+      const cfg=getHeaderCfg();
+      const secId=table.closest('section')?.id||'bookings';
+      cfg[secId]=cfg[secId]||{};
+      const selThs=getSelectedHeaders();
+      if(selThs.length>0){
+        cfg[secId].cols=cfg[secId].cols||{};
+        selThs.forEach(th=>{
+          cfg[secId].cols[th.cellIndex]={...(cfg[secId].cols[th.cellIndex]||{}),bg:headBgInp.value};
+        });
+      }else{
+        cfg[secId].bg=headBgInp.value;
+        if(cfg[secId].cols) Object.values(cfg[secId].cols).forEach(c=>delete c.bg);
+      }
+      setHeaderCfg(cfg);
+      window.applyAllTableHeaderConfig(table);
+      if(typeof showToast==='function')showToast(selThs.length?`Updated color for ${selThs.length} selected header(s)`:'All header colors updated');
+    };
+  }
+  if(headFgInp){
+    headFgInp.onchange=()=>{
+      const cfg=getHeaderCfg();
+      const secId=table.closest('section')?.id||'bookings';
+      cfg[secId]=cfg[secId]||{};
+      const selThs=getSelectedHeaders();
+      if(selThs.length>0){
+        cfg[secId].cols=cfg[secId].cols||{};
+        selThs.forEach(th=>{
+          cfg[secId].cols[th.cellIndex]={...(cfg[secId].cols[th.cellIndex]||{}),fg:headFgInp.value};
+        });
+      }else{
+        cfg[secId].fg=headFgInp.value;
+        if(cfg[secId].cols) Object.values(cfg[secId].cols).forEach(c=>delete c.fg);
+      }
+      setHeaderCfg(cfg);
+      window.applyAllTableHeaderConfig(table);
+      if(typeof showToast==='function')showToast(selThs.length?`Updated text color for ${selThs.length} selected header(s)`:'All header text colors updated');
+    };
+  }
+  if(resetHeadBtn){
+    resetHeadBtn.onclick=()=>{
+      const cfg=getHeaderCfg();
+      const secId=table.closest('section')?.id||'bookings';
+      const selThs=getSelectedHeaders();
+      if(selThs.length>0 && cfg[secId]?.cols){
+        selThs.forEach(th=>delete cfg[secId].cols[th.cellIndex]);
+      }else{
+        delete cfg[secId];
+        try{localStorage.removeItem('boattv-header-colors')}catch(e){}
+      }
+      setHeaderCfg(cfg);
+      if(headBgInp)headBgInp.value='#5b45c7';
+      if(headFgInp)headFgInp.value='#ffffff';
+      window.applyAllTableHeaderConfig(table);
+      fillSelects();
+      syncHeaderSelectionUI();
+      if(typeof showToast==='function')showToast(selThs.length?'Reset selected header(s) to default':'All headers reset to default');
+    };
+  }
   const find=bar.querySelector('.sheet-find');find.oninput=()=>{const q=find.value.trim().toLowerCase();[...table.tBodies].forEach(b=>[...b.rows].forEach(r=>{r.style.display=!q||r.innerText.toLowerCase().includes(q)?'':'none'}))};
   bar.querySelector('[data-act="clear"]').onclick=()=>{find.value='';find.dispatchEvent(new Event('input'))};
-  table.addEventListener('click',e=>{const td=e.target.closest('td');if(!td||td.classList.contains('row-select-cell'))return;selectSheetCell(td);applyFormat(td)});
+  table.addEventListener('click',e=>{const td=e.target.closest('td');if(!td||td.classList.contains('row-select-cell'))return;table.querySelectorAll('thead th.sheet-head-selected').forEach(x=>x.classList.remove('sheet-head-selected'));syncHeaderSelectionUI();selectSheetCell(td);applyFormat(td)});
  }
  function readCellValueForColumn(row,col){const cell=row.cells[col];if(!cell)return '';const control=cell.querySelector('select,input,textarea');return String(control?control.value:cell.innerText||'').trim()}
  function addColumnFilters(table){
@@ -2538,8 +2924,8 @@ init();
    };
   });
  }
- function scan(){sections.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;setupToolbar(sec);sec.querySelectorAll('.tablewrap table').forEach(t=>{addColumnFilters(t);t.querySelectorAll('tbody td').forEach(applyFormat)})})}
- const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;flex-direction:column;gap:10px;padding:10px 12px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px}.sheet-top-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%}.sheet-edit-trigger{background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;font-weight:750!important;padding:8px 15px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(118,86,216,.24)!important}.sheet-edit-trigger.active{background:linear-gradient(115deg,#4f36b8,#2783bd)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)!important}.sheet-quick-find{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sheet-edit-drawer{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(24,16,48,.07);animation:wsReveal .18s ease}.sheet-edit-drawer.hidden{display:none!important}.edit-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.edit-section-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:86px}.sheet-right-tools{display:flex;align-items:center;gap:8px;margin-left:auto}.sheet-refresh-btn{width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid var(--line)!important;font-size:17px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(73,49,132,.10)!important;transition:transform .2s,border-color .2s,background .2s!important}.sheet-refresh-btn:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--panel))!important;transform:rotate(35deg)!important}.sheet-refresh-btn.spinning{animation:crmSpin .75s linear infinite;pointer-events:none;opacity:.8}@keyframes crmSpin{to{transform:rotate(360deg)}}.sheet-data-dropdown{position:relative}.sheet-data-trigger{background:linear-gradient(115deg,#7656d8,#df5b9e)!important;color:#fff!important;font-weight:750!important;padding:8px 14px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(118,86,216,.24)!important}.sheet-data-menu{display:none;position:absolute;right:0;top:calc(100% + 7px);min-width:205px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(24,16,48,.18);padding:6px;z-index:120;flex-direction:column;gap:4px}.sheet-data-menu.open{display:flex}.sheet-data-menu button{width:100%!important;text-align:left!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important;padding:8px 11px!important;border-radius:8px!important;font-weight:650!important}.sheet-data-menu button:hover{background:var(--panel2)!important;color:var(--accent)!important;transform:none!important}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{display:inline-block!important;padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:fixed;z-index:99999;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-menu-sort,.sheet-menu-extra{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.sheet-menu-extra{align-items:center}.sheet-color-title{width:100%;font-size:11px;font-weight:700}.sheet-color-options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;padding:4px 0}.sheet-color-swatch{width:23px!important;height:23px!important;min-width:23px;padding:0!important;border:2px solid #888!important;border-radius:50%!important;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #fff!important}.sheet-color-clear{padding:4px 7px!important;font-size:10px!important}.sheet-menu-sort button,.sheet-menu-extra button{padding:5px 7px;font-size:10px}.sheet-values-title{font-size:12px;font-weight:800;margin:9px 0 5px;color:var(--text)}.sheet-values-search{display:block;width:100%!important;margin:5px 0 8px;padding:9px 10px!important}.sheet-filter-values{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;margin:8px 0;padding:4px;border:1px solid var(--line);border-radius:8px}.sheet-filter-values .sheet-value-group{font-size:12px;font-weight:800;color:var(--text);padding:8px 6px 3px;border-top:1px solid var(--line);margin-top:4px}.sheet-filter-values .sheet-value-group:first-child{border-top:0;margin-top:0}.sheet-filter-values label.sheet-value-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:5px 6px;margin:0!important;border-radius:5px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;line-height:1.35;color:var(--text)!important;cursor:pointer}.sheet-filter-values label.sheet-value-option:hover{background:var(--panel2)}.sheet-filter-values label.sheet-value-option input[type=checkbox]{display:inline-block!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;height:16px!important;margin:1px 0 0!important;padding:0!important;accent-color:var(--accent);appearance:auto!important}.sheet-filter-values label.sheet-value-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap{position:relative}`;
+ function scan(){sections.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;setupToolbar(sec);sec.querySelectorAll('.tablewrap table').forEach(t=>{addColumnFilters(t);if(typeof window.applyAllTableHeaderConfig==='function')window.applyAllTableHeaderConfig(t);t.querySelectorAll('tbody td').forEach(applyFormat)})})}
+ const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;flex-direction:column;gap:10px;padding:10px 12px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px}.sheet-top-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%}.sheet-edit-trigger{background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;font-weight:750!important;padding:8px 15px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(118,86,216,.24)!important}.sheet-view-trigger{background:linear-gradient(115deg,#0f766e,#0284c7)!important;color:#fff!important;font-weight:750!important;padding:8px 14px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(15,118,110,.22)!important}.sheet-view-trigger.active{box-shadow:0 0 0 3px color-mix(in srgb,#0284c7 26%,transparent)!important}.sheet-view-menu{display:none;position:absolute;left:0;top:calc(100% + 7px);min-width:265px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 42px rgba(24,16,48,.25);padding:12px;z-index:9999;flex-direction:column;gap:8px}.sheet-view-menu.open{display:flex;animation:wsReveal .16s ease}.sheet-view-menu select{width:100%!important}.sheet-ur-btn{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;font-weight:700!important;box-shadow:none!important}.sheet-ur-btn:hover{border-color:var(--accent)!important;color:var(--accent)!important}.sheet-edit-trigger.active{background:linear-gradient(115deg,#4f36b8,#2783bd)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)!important}.sheet-quick-find{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sheet-edit-drawer{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(24,16,48,.07);animation:wsReveal .18s ease}.sheet-edit-drawer.hidden{display:none!important}.edit-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.edit-section-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:86px}.sheet-right-tools{display:flex;align-items:center;gap:8px;margin-left:auto}.sheet-refresh-btn{width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid var(--line)!important;font-size:17px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(73,49,132,.10)!important;transition:transform .2s,border-color .2s,background .2s!important}.sheet-refresh-btn:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--panel))!important;transform:rotate(35deg)!important}.sheet-refresh-btn.spinning{animation:crmSpin .75s linear infinite;pointer-events:none;opacity:.8}@keyframes crmSpin{to{transform:rotate(360deg)}}.sheet-data-dropdown{position:relative}.sheet-data-trigger{background:linear-gradient(115deg,#7656d8,#df5b9e)!important;color:#fff!important;font-weight:750!important;padding:8px 14px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(118,86,216,.24)!important}.sheet-data-menu{display:none;position:absolute;right:0;top:calc(100% + 7px);min-width:205px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(24,16,48,.22);padding:6px;z-index:9999;flex-direction:column;gap:4px}.sheet-data-menu.open{display:flex}.sheet-data-menu button{width:100%!important;text-align:left!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important;padding:8px 11px!important;border-radius:8px!important;font-weight:650!important}.sheet-data-menu button:hover{background:var(--panel2)!important;color:var(--accent)!important;transform:none!important}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{display:inline-block!important;padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:fixed;z-index:99999;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-menu-sort,.sheet-menu-extra{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.sheet-menu-extra{align-items:center}.sheet-color-title{width:100%;font-size:11px;font-weight:700}.sheet-color-options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;padding:4px 0}.sheet-color-swatch{width:23px!important;height:23px!important;min-width:23px;padding:0!important;border:2px solid #888!important;border-radius:50%!important;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #fff!important}.sheet-color-clear{padding:4px 7px!important;font-size:10px!important}.sheet-menu-sort button,.sheet-menu-extra button{padding:5px 7px;font-size:10px}.sheet-values-title{font-size:12px;font-weight:800;margin:9px 0 5px;color:var(--text)}.sheet-values-search{display:block;width:100%!important;margin:5px 0 8px;padding:9px 10px!important}.sheet-filter-values{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;margin:8px 0;padding:4px;border:1px solid var(--line);border-radius:8px}.sheet-filter-values .sheet-value-group{font-size:12px;font-weight:800;color:var(--text);padding:8px 6px 3px;border-top:1px solid var(--line);margin-top:4px}.sheet-filter-values .sheet-value-group:first-child{border-top:0;margin-top:0}.sheet-filter-values label.sheet-value-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:5px 6px;margin:0!important;border-radius:5px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;line-height:1.35;color:var(--text)!important;cursor:pointer}.sheet-filter-values label.sheet-value-option:hover{background:var(--panel2)}.sheet-filter-values label.sheet-value-option input[type=checkbox]{display:inline-block!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;height:16px!important;margin:1px 0 0!important;padding:0!important;accent-color:var(--accent);appearance:auto!important}.sheet-filter-values label.sheet-value-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap th.sheet-head-selected{outline:2.5px solid #ffffff!important;outline-offset:-3px;box-shadow:0 0 0 2px #2563eb!important}.th-inline-input{width:calc(100% - 26px)!important;min-width:75px;padding:3px 6px!important;font-size:12px!important;font-weight:700!important;border:2px solid #2563eb!important;border-radius:5px!important;background:#fff!important;color:#111!important}.tablewrap{position:relative}`;
  document.head.appendChild(css);
  document.addEventListener('click',()=>{document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());document.querySelectorAll('.sheet-filter-menu').forEach(x=>x.setAttribute('aria-expanded','false'))});
  document.addEventListener('keydown', async e=>{
