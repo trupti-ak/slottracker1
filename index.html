@@ -193,6 +193,37 @@ tr.crm-row-closed td.dbl-edit:hover{outline:none}
 tr.crm-row-dark .fh-when{color:#f8fafc!important}
 tr.crm-row-dark .fh-text{color:#e2e8f0!important}
 tr.crm-row-dark .fh-item:not(:last-child):before{background:rgba(255,255,255,.35)!important}
+
+/* Select All / Unselect All Header Toggle & Bulk Edit Modal */
+.row-select-all.all-selected{background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;border-color:var(--accent)!important}
+.row-select-all.partial-selected{background:#dbeafe!important;color:#1d4ed8!important;border-color:#60a5fa!important}
+.bulk-modal-backdrop{position:fixed;inset:0;z-index:2500;background:rgba(15,23,42,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.bulk-modal-backdrop.hidden{display:none!important}
+.bulk-modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(540px,100%);max-height:88dvh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(15,23,42,.28)}
+.bulk-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.bulk-modal-head h3{margin:0;font-size:18px}
+.bulk-field-box{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.bulk-field-check{display:flex!important;align-items:center;gap:8px;margin:0 0 7px!important;font-size:12px!important;font-weight:750!important;text-transform:none!important;letter-spacing:0!important;color:var(--text)!important;cursor:pointer}
+.bulk-field-check input[type="checkbox"]{width:16px!important;min-width:16px!important;height:16px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
+.bulk-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bulk-field-box input:disabled,.bulk-field-box select:disabled,.bulk-field-box textarea:disabled{opacity:.5;cursor:not-allowed}
+
+
+.sheet-bulk-trigger{background:linear-gradient(115deg,#6d28d9,#db2777)!important;color:#fff!important;font-weight:750!important;padding:8px 14px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(109,40,217,.22)!important;display:inline-flex;align-items:center}
+.sheet-bulk-trigger.has-selection{box-shadow:0 0 0 3px color-mix(in srgb,#db2777 28%,transparent),0 8px 20px rgba(109,40,217,.28)!important}
+.sheet-bulk-menu{display:none;position:absolute;left:0;top:calc(100% + 7px);width:min(330px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 42px rgba(24,16,48,.22);padding:10px;z-index:160;flex-direction:column;gap:8px}
+.sheet-bulk-menu.open{display:flex;animation:wsReveal .16s ease}
+.bulk-menu-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:12px;color:var(--accent)}
+.bulk-menu-section{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.bulk-menu-section>button{width:100%;text-align:left;justify-content:flex-start}
+.bulk-menu-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+
+/* Lock row background color to Manage Statuses assignment only */
+.tablewrap tbody tr.crm-managed-row{background-color:var(--row-bg)!important}
+.tablewrap tbody tr.crm-managed-row>td:not(.row-select-cell){background-color:var(--row-bg)!important}
+.tablewrap tbody tr.crm-managed-row:hover>td:not(.row-select-cell){filter:brightness(0.97)}
+
 </style>
 <style id="crm-performance-patch">
 /* Lightweight table rendering: only 100 records are mounted per page */
@@ -259,18 +290,69 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 <div class="stat"><span class="muted small">Today's bookings</span><b id="sToday">0</b></div><div class="stat"><span class="muted small">Upcoming</span><b id="sUpcoming">0</b></div><div class="stat"><span class="muted small">Completed trials</span><b id="sDone">0</b></div><div class="stat"><span class="muted small">My bookings</span><b id="sMine">0</b></div>
 </div>
 <div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button><button data-tab="trialDone" onclick="tab('trialDone',this)">✓ Trial Done</button></div>
-<div id="bulkBar" class="bulkbar hidden" aria-live="polite"><b id="selectedCount">0 selected</b>
-<button type="button" class="secondary" onclick="copySelectedRows()">Copy Selected Rows</button><button type="button" class="secondary" onclick="exportSelectedRows('csv')">Export Selected CSV</button><button type="button" class="secondary" onclick="exportSelectedRows('xlsx')">Export Selected Excel</button>
-<select id="bulkStatus" aria-label="Bulk status"></select><button type="button" onclick="bulkUpdateStatus()">Bulk Edit Status</button>
-<select id="bulkAgent" aria-label="Assign agent"><option value="">Select agent</option></select><button type="button" onclick="bulkAssignAgent()">Assign Agent</button>
-<input id="bulkTrialDate" type="date" aria-label="New trial date"><button type="button" onclick="bulkRescheduleTrialDate()">Bulk Reschedule Trial Date</button>
-<button type="button" class="danger" onclick="bulkDeleteSelected()">Delete Selected Rows</button><button type="button" class="secondary" onclick="clearSelected()">Clear Selection</button></div>
-<section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="crmPage.bookings=1;renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="crmPage.bookings=1;renderBookings()"><option value="">All statuses</option></select></div></div><div class="right data-tools" style="justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:12px 0">
-<button type="button" class="admin-only" onclick="openStatusManager()">⚙ Manage Statuses</button><button type="button" onclick="exportBookings('csv')" style="background:linear-gradient(110deg,#159b70,#22b8a0)">⬇ Export CSV</button>
-<button type="button" onclick="exportBookings('xlsx')" style="background:linear-gradient(110deg,#168eaa,#438bdc)">⬇ Export Excel</button>
-<label for="importFile" style="margin:0;padding:10px 15px;border-radius:10px;color:white;background:linear-gradient(110deg,#7656d8,#df5b9e);cursor:pointer;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none">⬆ Import CSV / Excel</label>
-<input id="importFile" type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importBookingsFile(this)">
+<div class="hidden"><select id="bulkStatus"></select><select id="bulkAgent"></select><input id="bulkTrialDate" type="date"></div>
+<div id="bulkEditModal" class="bulk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bulkEditModalTitle" onclick="if(event.target===this)closeBulkEditModal()">
+  <div class="bulk-modal-card">
+    <div class="bulk-modal-head">
+      <div>
+        <h3 id="bulkEditModalTitle">✎ Bulk Edit Selected Rows</h3>
+        <p id="bulkEditModalSub" class="muted small" style="margin:4px 0 0">Check the fields you want to update across all selected rows.</p>
+      </div>
+      <button type="button" class="workspace-close" onclick="closeBulkEditModal()" aria-label="Close">×</button>
+    </div>
+
+    <div class="bulk-field-box">
+      <label class="bulk-field-check"><input type="checkbox" id="beChkStatus" onchange="toggleBulkModalInput('beStatus',this.checked)"> Status</label>
+      <select id="beStatus" disabled></select>
+    </div>
+
+    <div class="bulk-field-box">
+      <label class="bulk-field-check"><input type="checkbox" id="beChkTrialDoneBy" onchange="toggleBulkModalInput('beTrialDoneBy',this.checked)"> Trial Done By</label>
+      <select id="beTrialDoneBy" disabled>
+        <option value="">— (Clear)</option>
+        <option value="Cristine">Cristine</option>
+        <option value="Avinash">Avinash</option>
+      </select>
+    </div>
+
+    <div class="bulk-field-box" id="beAgentWrap">
+      <label class="bulk-field-check"><input type="checkbox" id="beChkAgent" onchange="toggleBulkModalInput('beAgent',this.checked)"> Agent</label>
+      <select id="beAgent" disabled></select>
+    </div>
+
+    <div class="bulk-field-box">
+      <label class="bulk-field-check"><input type="checkbox" id="beChkTrialDT" onchange="toggleBulkModalInput(['beTrialDate','beTrialTime'],this.checked)"> Trial Date &amp; Time (AU)</label>
+      <div class="bulk-field-grid">
+        <input type="date" id="beTrialDate" disabled>
+        <input type="time" id="beTrialTime" disabled>
+      </div>
+    </div>
+
+    <div class="bulk-field-box">
+      <label class="bulk-field-check"><input type="checkbox" id="beChkFollowDT" onchange="toggleBulkModalInput(['beFollowDate','beFollowTime'],this.checked)"> Followup Date &amp; Time (AU)</label>
+      <div class="bulk-field-grid">
+        <input type="date" id="beFollowDate" disabled>
+        <input type="time" id="beFollowTime" disabled>
+      </div>
+    </div>
+
+    <div class="bulk-field-box">
+      <label class="bulk-field-check"><input type="checkbox" id="beChkNotes" onchange="toggleBulkModalInput(['beNotes','beNotesMode'],this.checked)"> Notes</label>
+      <select id="beNotesMode" disabled style="margin-bottom:6px">
+        <option value="replace">Replace existing note</option>
+        <option value="append">Append to existing note</option>
+      </select>
+      <textarea id="beNotes" rows="2" placeholder="Enter note to apply to all selected rows..." disabled></textarea>
+    </div>
+
+    <div class="right" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" class="secondary" onclick="closeBulkEditModal()">Cancel</button>
+      <button type="button" id="beApplyBtn" onclick="applyBulkEditModal()">Apply to Selected Rows</button>
+    </div>
+  </div>
 </div>
+
+<section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="crmPage.bookings=1;renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="crmPage.bookings=1;renderBookings()"><option value="">All statuses</option></select></div></div><input id="importFile" type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importBookingsFile(this)">
 <p class="muted small" id="importExportMsg" aria-live="polite">Import CSV/Excel to add bookings. Export downloads the bookings currently visible to your account.</p>
 <div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="trialDone" class="card hidden">
@@ -331,14 +413,14 @@ function isClosedStage(status){
   return s==='sale' || s==='not interested';
 }
 function statusRowStyle(status){
-  const c=statusColors[status];
+  const c=statusColors[status] || DEFAULT_STATUS_COLORS[status] || '';
   const closed=isClosedStage(status);
   const dark=c ? isDarkHex(c) : false;
-  const cls=[dark?'crm-row-dark':'', closed?'crm-row-closed':''].filter(Boolean).join(' ');
-  const style=c ? ` style="background-color:${esc(c)};color:${dark?'#f8fafc':'#1e293b'}"` : '';
+  const cls=['crm-managed-row', dark?'crm-row-dark':'', closed?'crm-row-closed':''].filter(Boolean).join(' ');
+  const style=c ? ` style="background-color:${esc(c)};--row-bg:${esc(c)};color:${dark?'#f8fafc':'#1e293b'}"` : '';
   return `${cls?` class="${cls}"`:''}${style}`;
 }
-function openStatusManager(){if(profile?.role!=='admin'){showToast('Admin access required to manage statuses.','error');return}renderStatusManager();$('statusManager').classList.remove('hidden')}
+function openStatusManager(){if(profile?.role!=='admin'){showToast('Only Admin can change status colors in Manage Statuses.','error');return}renderStatusManager();$('statusManager').classList.remove('hidden')}
 function closeStatusManager(){$('statusManager').classList.add('hidden')}
 function renderStatusManager(){
  const rows=Object.entries(STATUS_GROUPS).flatMap(([group,list])=>list.map(status=>`<tr><td><input class="sm-name" value="${esc(status)}" data-old="${esc(status)}"></td><td><select class="sm-group">${Object.keys(STATUS_GROUPS).map(g=>`<option ${g===group?'selected':''}>${esc(g)}</option>`).join('')}</select></td><td><input class="sm-color" type="color" value="${esc(statusColors[status]||'#eeeeee')}" aria-label="Color for ${esc(status)}"></td><td><button class="secondary" type="button" onclick="removeManagedStatus(this)">Remove</button></td></tr>`)).join('');
@@ -455,16 +537,232 @@ function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0
 function setQuickFilter(k,btn){activeQuickFilter=k;document.querySelectorAll('#quickFilters button').forEach(x=>x.classList.toggle('active',x===btn));renderBookings()}
 function matchesQuickDate(b){if(activeQuickFilter==='all')return true;const d=new Date((b.trial_date||'')+'T00:00:00');if(isNaN(d))return false;const n=new Date();n.setHours(0,0,0,0);const t=new Date(n);t.setDate(t.getDate()+1);if(activeQuickFilter==='today')return dateKey(d)===dateKey(n);if(activeQuickFilter==='tomorrow')return dateKey(d)===dateKey(t);if(activeQuickFilter==='overdue')return d<n&&!['Sale','Not Interested','Trial Done'].includes(b.status);if(activeQuickFilter==='week'){const e=new Date(n);e.setDate(e.getDate()+7);return d>=n&&d<e}return true}
 function toggleBookingSelected(id,on){if(on)selectedBookingIds.add(String(id));else selectedBookingIds.delete(String(id));updateBulkBar();syncRowSelectionUI()}
-function updateBulkBar(){const bar=$('bulkBar');if(!bar)return;const admin=profile?.role==='admin';bar.classList.toggle('hidden',!admin||!selectedBookingIds.size);const c=$('selectedCount');if(c)c.textContent=selectedBookingIds.size+' selected';if($('bulkAgent')&&agents.length){const v=$('bulkAgent').value;$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('bulkAgent').value=v}}
+function closeAllBulkMenus(){
+  document.querySelectorAll('.sheet-bulk-menu.open').forEach(m=>m.classList.remove('open'));
+  document.querySelectorAll('.sheet-bulk-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function toggleSheetBulkMenu(e){
+  e.stopPropagation();
+  const wrap=e.currentTarget.closest('.sheet-bulk-dropdown');
+  const menu=wrap?.querySelector('.sheet-bulk-menu');
+  if(!menu)return;
+  const willOpen=!menu.classList.contains('open');
+  closeAllBulkMenus();
+  if(willOpen){
+    updateBulkBar();
+    menu.classList.add('open');
+    e.currentTarget.setAttribute('aria-expanded','true');
+  }
+}
+function syncBulkInputFromMenu(btn, selector, targetId){
+  const menu=btn.closest('.sheet-bulk-menu');
+  const src=menu?.querySelector(selector);
+  const dst=$(targetId);
+  if(src && dst) dst.value=src.value;
+  closeAllBulkMenus();
+}
+document.addEventListener('click', closeAllBulkMenus);
+
+function updateBulkBar(){
+  const admin=profile?.role==='admin';
+  const count=selectedBookingIds.size;
+  document.querySelectorAll('.bulk-count-pill').forEach(el=>el.textContent=String(count));
+  document.querySelectorAll('.sheet-bulk-trigger').forEach(btn=>btn.classList.toggle('has-selection',count>0));
+  document.querySelectorAll('.bulk-menu-count').forEach(el=>el.textContent=`${count} row${count===1?'':'s'} selected`);
+  document.querySelectorAll('.sheet-bulk-menu .admin-only').forEach(el=>el.classList.toggle('hidden',!admin));
+  const statusHtml=statusOptionsHtml();
+  document.querySelectorAll('.bulk-menu-status').forEach(sel=>{
+    const prev=sel.value;
+    sel.innerHTML=statusHtml;
+    if(prev) sel.value=prev;
+  });
+  if($('bulkStatus')) $('bulkStatus').innerHTML=statusHtml;
+  const agentOpts='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');
+  document.querySelectorAll('.bulk-menu-agent').forEach(sel=>{
+    const prev=sel.value;
+    sel.innerHTML=agentOpts;
+    if(prev) sel.value=prev;
+  });
+  if($('bulkAgent')) $('bulkAgent').innerHTML=agentOpts;
+}
 function clearSelected(){selectedBookingIds.clear();crmSelectionAnchor={section:null,index:null};syncRowSelectionUI();updateBulkBar()}
-function syncRowSelectionUI(){document.querySelectorAll('#bookings tbody tr[data-booking-id],#trialDone tbody tr[data-booking-id],#followups tbody tr[data-booking-id]').forEach(tr=>{const yes=selectedBookingIds.has(String(tr.dataset.bookingId));tr.classList.toggle('crm-row-selected',yes);const n=tr.querySelector('.row-number');if(n){n.setAttribute('aria-pressed',String(yes));n.textContent=yes?'✓':tr.dataset.rowNumber||''}})}
-function handleRowNumberClick(event,section,id,index){event.preventDefault();event.stopPropagation();id=String(id);const visible=crmFilteredRows[section]||[];if(event.shiftKey&&crmSelectionAnchor.section===section&&crmSelectionAnchor.index!==null){const a=Math.min(crmSelectionAnchor.index,index),z=Math.max(crmSelectionAnchor.index,index);for(let i=a;i<=z;i++){if(visible[i])selectedBookingIds.add(String(visible[i].id))}}else if(event.ctrlKey||event.metaKey){if(selectedBookingIds.has(id))selectedBookingIds.delete(id);else selectedBookingIds.add(id);crmSelectionAnchor={section,index}}else{selectedBookingIds.clear();selectedBookingIds.add(id);crmSelectionAnchor={section,index}}updateBulkBar();syncRowSelectionUI()}
-function selectAllRows(section){(crmFilteredRows[section]||[]).forEach(b=>selectedBookingIds.add(String(b.id)));updateBulkBar();syncRowSelectionUI()}
-function rowSelectHeader(section){return `<th class="row-select-head" data-selection-col="1"><button type="button" class="row-select-all" title="Select all filtered rows" aria-label="Select all filtered rows" onclick="selectAllRows('${section}')">☷</button></th>`}
+function updateSelectAllHeaderButtons(){
+  ['bookings','trialDone','followups'].forEach(section=>{
+    const secEl=$(section);
+    const btn=secEl?.querySelector('.row-select-all');
+    if(!btn)return;
+    const rows=crmFilteredRows[section]||[];
+    const allSelected=rows.length>0 && rows.every(b=>selectedBookingIds.has(String(b.id)));
+    const someSelected=rows.some(b=>selectedBookingIds.has(String(b.id)));
+    btn.classList.toggle('all-selected',allSelected);
+    btn.classList.toggle('partial-selected',!allSelected && someSelected);
+    btn.setAttribute('aria-pressed',String(allSelected));
+    if(allSelected){
+      btn.textContent='✓';
+      btn.title='Unselect all rows';
+      btn.setAttribute('aria-label','Unselect all rows');
+    }else if(someSelected){
+      btn.textContent='−';
+      btn.title='Select all rows';
+      btn.setAttribute('aria-label','Select all rows');
+    }else{
+      btn.textContent='☷';
+      btn.title='Select all rows';
+      btn.setAttribute('aria-label','Select all rows');
+    }
+  });
+}
+function syncRowSelectionUI(){
+  document.querySelectorAll('#bookings tbody tr[data-booking-id],#trialDone tbody tr[data-booking-id],#followups tbody tr[data-booking-id]').forEach(tr=>{
+    const yes=selectedBookingIds.has(String(tr.dataset.bookingId));
+    tr.classList.toggle('crm-row-selected',yes);
+    const n=tr.querySelector('.row-number');
+    if(n){n.setAttribute('aria-pressed',String(yes));n.textContent=yes?'✓':tr.dataset.rowNumber||''}
+  });
+  updateSelectAllHeaderButtons();
+}
+function handleRowNumberClick(event,section,id,index){
+  event.preventDefault();event.stopPropagation();id=String(id);
+  const visible=crmFilteredRows[section]||[];
+  if(event.shiftKey&&crmSelectionAnchor.section===section&&crmSelectionAnchor.index!==null){
+    const a=Math.min(crmSelectionAnchor.index,index),z=Math.max(crmSelectionAnchor.index,index);
+    for(let i=a;i<=z;i++){if(visible[i])selectedBookingIds.add(String(visible[i].id))}
+  }else if(event.ctrlKey||event.metaKey){
+    if(selectedBookingIds.has(id))selectedBookingIds.delete(id);
+    else selectedBookingIds.add(id);
+    crmSelectionAnchor={section,index};
+  }else{
+    if(selectedBookingIds.has(id)){selectedBookingIds.delete(id);}
+    else{selectedBookingIds.add(id);crmSelectionAnchor={section,index};}
+  }
+  updateBulkBar();syncRowSelectionUI();
+}
+function selectAllRows(section){
+  const rows=crmFilteredRows[section]||[];
+  if(!rows.length)return;
+  const allSelected=rows.every(b=>selectedBookingIds.has(String(b.id)));
+  if(allSelected){
+    rows.forEach(b=>selectedBookingIds.delete(String(b.id)));
+    crmSelectionAnchor={section:null,index:null};
+  }else{
+    rows.forEach(b=>selectedBookingIds.add(String(b.id)));
+    crmSelectionAnchor={section,index:0};
+  }
+  updateBulkBar();syncRowSelectionUI();
+}
+function rowSelectHeader(section){return `<th class="row-select-head" data-selection-col="1"><button type="button" class="row-select-all" title="Select all / Unselect all rows" aria-label="Select all or unselect all rows" onclick="selectAllRows('${section}')">☷</button></th>`}
+function toggleBulkModalInput(ids,enabled){
+  (Array.isArray(ids)?ids:[ids]).forEach(id=>{const el=$(id);if(el)el.disabled=!enabled});
+}
+function openBulkEditModal(){
+  const rows=selectedBookings();
+  if(!rows.length){showToast('Select at least one row first.','error');return}
+  const admin=profile?.role==='admin';
+  $('bulkEditModalSub').textContent=`Editing ${rows.length} selected row(s). Only checked fields will be updated.`;
+  $('beStatus').innerHTML=statusOptionsHtml('Trial Done');
+  $('beAgentWrap')?.classList.toggle('hidden',!admin);
+  if($('beAgent'))$('beAgent').innerHTML=agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');
+  ['beChkStatus','beChkTrialDoneBy','beChkAgent','beChkTrialDT','beChkFollowDT','beChkNotes'].forEach(id=>{if($(id))$(id).checked=false});
+  ['beStatus','beTrialDoneBy','beAgent','beTrialDate','beTrialTime','beFollowDate','beFollowTime','beNotes','beNotesMode'].forEach(id=>{if($(id))$(id).disabled=true});
+  $('beTrialDate').value='';$('beTrialTime').value='';$('beFollowDate').value='';$('beFollowTime').value='';$('beNotes').value='';
+  $('bulkEditModal').classList.remove('hidden');
+}
+function closeBulkEditModal(){$('bulkEditModal')?.classList.add('hidden')}
+async function applyBulkEditModal(){
+  const rows=selectedBookings();
+  if(!rows.length){showToast('No rows selected.','error');return}
+  const useStatus=$('beChkStatus')?.checked;
+  const useTDB=$('beChkTrialDoneBy')?.checked;
+  const useAgent=$('beChkAgent')?.checked && profile?.role==='admin';
+  const useTrialDT=$('beChkTrialDT')?.checked;
+  const useFollowDT=$('beChkFollowDT')?.checked;
+  const useNotes=$('beChkNotes')?.checked;
+
+  if(!useStatus && !useTDB && !useAgent && !useTrialDT && !useFollowDT && !useNotes){
+    showToast('Check at least one field to update.','error');
+    return;
+  }
+  const btn=$('beApplyBtn');
+  if(btn){btn.disabled=true;btn.textContent='Updating...';}
+  let updatedCount=0;
+  try{
+    for(const b of rows){
+      const patch={};
+      let nextStatus=b.status;
+      if(useStatus){
+        nextStatus=$('beStatus').value;
+        patch.status=nextStatus;
+        if(nextStatus==='Trial Done' && !b.follow_up_date && !useFollowDT){
+          const base=b.trial_date?new Date(b.trial_date+'T00:00:00'):new Date();
+          base.setDate(base.getDate()+1);
+          patch.follow_up_date=dateKey(base);
+          if(b.trial_time) patch.follow_up_time=String(b.trial_time).slice(0,5);
+        }
+      }
+      if(useTDB){
+        const tdbVal=$('beTrialDoneBy').value||'';
+        patch.trial_done_by=tdbVal||null;
+        if(tdbVal) localTrialDoneByMap[String(b.id)]=tdbVal;
+        else delete localTrialDoneByMap[String(b.id)];
+      }
+      if(useAgent && $('beAgent').value){
+        patch.agent_id=$('beAgent').value;
+      }
+      if(useTrialDT){
+        if($('beTrialDate').value) patch.trial_date=$('beTrialDate').value;
+        if($('beTrialTime').value) patch.trial_time=$('beTrialTime').value;
+      }
+      if(useFollowDT){
+        if($('beFollowDate').value) patch.follow_up_date=$('beFollowDate').value;
+        if($('beFollowTime').value) patch.follow_up_time=$('beFollowTime').value;
+      }
+      let baseNote=getCleanManualNote(b);
+      if(useNotes){
+        const typed=$('beNotes').value.trim();
+        const mode=$('beNotesMode').value;
+        baseNote = (mode==='append' && baseNote && typed) ? `${baseNote} | ${typed}` : typed;
+      }
+      if(nextStatus==='Sale' || nextStatus==='Not Interested'){
+        patch.notes=appendClosedNote(baseNote,nextStatus);
+      }else if(useNotes || isClosedStage(b.status)){
+        patch.notes=stripStatusDateTags(baseNote);
+      }
+
+      let {error}=await sb.from('bookings').update(patch).eq('id',b.id);
+      if(error && /trial_done_by/i.test(error.message||'')){
+        const fallbackPatch={...patch};
+        delete fallbackPatch.trial_done_by;
+        const retry=await sb.from('bookings').update(fallbackPatch).eq('id',b.id);
+        error=retry.error;
+      }
+      if(error){
+        showToast(`Failed on ${b.customer_name||b.phone}: ${error.message}`,'error');
+        break;
+      }
+      recordFollowupHistoryEntry(b.id,{
+        dateStr:patch.follow_up_date||patch.trial_date||b.follow_up_date||currentLocalDate(),
+        timeStr:patch.follow_up_time||patch.trial_time||String(b.follow_up_time||b.trial_time||'').slice(0,5),
+        note:patch.notes || (useTDB && patch.trial_done_by ? `Trial done by ${patch.trial_done_by}` : `Bulk updated (${nextStatus})`),
+        status:nextStatus
+      });
+      updatedCount++;
+    }
+    try{localStorage.setItem('boattv-trial-done-by',JSON.stringify(localTrialDoneByMap))}catch(e){}
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Apply to Selected Rows';}
+  }
+  closeBulkEditModal();
+  if(updatedCount>0){
+    showToast(`✨ Updated ${updatedCount} selected row(s) successfully!`);
+    await loadData();
+    syncRowSelectionUI();
+    updateBulkBar();
+  }
+}
 function rowSelectCell(section,b,index){return `<td class="row-select-cell" data-selection-col="1"><button type="button" class="row-number" data-row-number="1" data-row-number-value="${index+1}" data-booking-id="${esc(b.id)}" data-section="${section}" data-index="${index}" aria-label="Select row ${index+1}" aria-pressed="${selectedBookingIds.has(String(b.id))}" onclick="handleRowNumberClick(event,'${section}','${String(b.id).replace(/'/g,'')}',${index})">${selectedBookingIds.has(String(b.id))?'✓':index+1}</button></td>`}
 function attachRowSelection(section){const body=$(section==='bookings'?'bookingRows':section==='trialDone'?'trialDoneRows':'followupRows');if(!body)return;[...body.querySelectorAll('tr')].forEach(tr=>{const btn=tr.querySelector('[data-row-number]');if(!btn)return;tr.dataset.bookingId=btn.dataset.bookingId;tr.dataset.rowNumber=btn.dataset.rowNumberValue;tr.dataset.rowIndex=btn.dataset.index;tr.classList.toggle('crm-row-selected',selectedBookingIds.has(String(btn.dataset.bookingId)));});syncRowSelectionUI()}
 function selectedBookings(){const ids=new Set([...selectedBookingIds].map(String));return bookings.filter(b=>ids.has(String(b.id)))}
-function requireBulkAdmin(){if(profile?.role!=='admin'){showToast('Admin access required for bulk changes.','error');return false}if(!selectedBookingIds.size){showToast('Select at least one row first.','error');return false}return true}
+function requireBulkAdmin(adminOnly=false){if(adminOnly && profile?.role!=='admin'){showToast('Admin access required for this action.','error');return false}if(!selectedBookingIds.size){showToast('Select at least one row first.','error');return false}return true}
 async function bulkUpdateStatus(){
   if(!requireBulkAdmin())return;
   const rows=selectedBookings(),ids=rows.map(b=>b.id),status=$('bulkStatus')?.value;
@@ -482,9 +780,9 @@ async function bulkUpdateStatus(){
   }
   clearSelected();showToast('Selected booking statuses have been updated.');await loadData();
 }
-async function bulkAssignAgent(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id),agentId=$('bulkAgent')?.value;if(!agentId){showToast('Choose an agent first.','error');return}const name=agents.find(a=>String(a.id)===String(agentId))?.full_name||'the selected agent';if(!confirm(`Assign ${ids.length} selected booking(s) to ${name}?`))return;const {error}=await sb.from('bookings').update({agent_id:agentId}).in('id',ids);if(error){showToast('Could not assign selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected bookings assigned successfully.');await loadData()}
+async function bulkAssignAgent(){if(!requireBulkAdmin(true))return;const ids=selectedBookings().map(b=>b.id),agentId=$('bulkAgent')?.value;if(!agentId){showToast('Choose an agent first.','error');return}const name=agents.find(a=>String(a.id)===String(agentId))?.full_name||'the selected agent';if(!confirm(`Assign ${ids.length} selected booking(s) to ${name}?`))return;const {error}=await sb.from('bookings').update({agent_id:agentId}).in('id',ids);if(error){showToast('Could not assign selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected bookings assigned successfully.');await loadData()}
 async function bulkRescheduleTrialDate(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id),date=$('bulkTrialDate')?.value;if(!date){showToast('Choose a new trial date first.','error');return}if(!confirm(`Change the trial date to ${date} for ${ids.length} selected booking(s)?`))return;const {error}=await sb.from('bookings').update({trial_date:date}).in('id',ids);if(error){showToast('Could not reschedule selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected trial dates updated successfully.');await loadData()}
-async function bulkDeleteSelected(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id);if(!ids.length)return;if(!confirm(`Permanently delete ${ids.length} selected booking(s)? This cannot be undone. Press OK only if you explicitly want to delete these records.`))return;if(!confirm(`Final confirmation: delete exactly ${ids.length} selected record(s)?`))return;const {error}=await sb.from('bookings').delete().in('id',ids);if(error){showToast('Could not delete selected bookings: '+error.message,'error');return}clearSelected();showToast(`${ids.length} selected booking(s) deleted.`);await loadData()}
+async function bulkDeleteSelected(){if(!requireBulkAdmin(true))return;const ids=selectedBookings().map(b=>b.id);if(!ids.length)return;if(!confirm(`Permanently delete ${ids.length} selected booking(s)? This cannot be undone. Press OK only if you explicitly want to delete these records.`))return;if(!confirm(`Final confirmation: delete exactly ${ids.length} selected record(s)?`))return;const {error}=await sb.from('bookings').delete().in('id',ids);if(error){showToast('Could not delete selected bookings: '+error.message,'error');return}clearSelected();showToast(`${ids.length} selected booking(s) deleted.`);await loadData()}
 function selectedExportRows(){return selectedBookings().map(b=>({'Booking Date':(b.booking_date||b.created_at||'').slice(0,10),'Customer':b.customer_name||'','Phone':b.phone||'','Agent':b.profiles?.full_name||'','Trial Date (AU)':b.trial_date||'','Trial Time (AU)':String(b.trial_time||'').slice(0,5),'Status':b.status||'','Trial Done By':getTrialDoneBy(b),'Follow Up Date (AU)':b.follow_up_date||'','Follow Up Time (AU)':b.follow_up_time||'','Notes':b.notes||''}))}
 function exportSelectedRows(format){if(!selectedBookings().length){showToast('No selected records to export.','error');return}const rows=selectedExportRows();if(format==='xlsx'){if(!window.XLSX){showToast('Excel export library is unavailable.','error');return}const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Selected Bookings');XLSX.writeFile(wb,'BOATTV_Selected_Bookings.xlsx')}else{const keys=Object.keys(rows[0]),csv=[keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='BOATTV_Selected_Bookings.csv';a.click();URL.revokeObjectURL(a.href)}showToast('Selected rows exported.')}
 async function copySelectedRows(){const rows=selectedExportRows();if(!rows.length){showToast('No selected records to copy.','error');return}const keys=Object.keys(rows[0]),tsv=[keys.join('\t'),...rows.map(r=>keys.map(k=>String(r[k]??'').replace(/[\t\r\n]+/g,' ')).join('\t'))].join('\n');try{await navigator.clipboard.writeText(tsv);showToast(`${rows.length} selected row(s) copied.`)}catch(e){showToast('Clipboard access was blocked by the browser. Use Export Selected CSV instead.','error')}}
@@ -639,28 +937,66 @@ function normalizeImportHeader(value){
   return String(value??'').trim().toLowerCase().replace(/[\s_\-\/()]+/g,'').replace(/[^a-z0-9]/g,'');
 }
 function pickImportValue(row, aliases){
-  for(const alias of aliases){const key=normalizeImportHeader(alias);if(Object.prototype.hasOwnProperty.call(row,key)&&row[key]!==''&&row[key]!==null&&row[key]!==undefined)return row[key]}
+  const normAliases = aliases.map(a => normalizeImportHeader(a));
+  // 1. Exact normalized match
+  for(const na of normAliases){
+    if(Object.prototype.hasOwnProperty.call(row,na) && row[na]!=='' && row[na]!==null && row[na]!==undefined) return row[na];
+  }
+  // 2. Partial/fuzzy header match (e.g. "customer full name", "au trial time", "mobile no")
+  const keys = Object.keys(row);
+  for(const na of normAliases){
+    if(na.length < 3) continue;
+    const hit = keys.find(k => (k.includes(na) || na.includes(k)) && row[k]!=='' && row[k]!==null && row[k]!==undefined);
+    if(hit) return row[hit];
+  }
   return '';
 }
 function importDateValue(value){
   if(value===null||value===undefined||value==='')return '';
+  if(value instanceof Date && !isNaN(value))return dateKey(value);
   if(typeof value==='number'&&window.XLSX?.SSF){
     const d=XLSX.SSF.parse_date_code(value);
-    if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+    if(d && d.y)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
   }
   const raw=String(value).trim();
-  if(/^\d{4}-\d{2}-\d{2}/.test(raw))return raw.slice(0,10);
-  let m=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-  if(m){let a=+m[1],b=+m[2],y=m[3];let day,month;if(a>12){day=a;month=b}else if(b>12){month=a;day=b}else{day=a;month=b}return `${y}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+  if(/^(—|-|n\/?a|null|none|tbd|pending)$/i.test(raw))return '';
+  // ISO YYYY-MM-DD
+  const iso=raw.match(/\b(20\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/);
+  if(iso)return `${iso[1]}-${String(+iso[2]).padStart(2,'0')}-${String(+iso[3]).padStart(2,'0')}`;
+  // DD/MM/YYYY or MM/DD/YYYY
+  let m=raw.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/);
+  if(m){
+    let a=+m[1],b=+m[2],y=+m[3]; if(y<100)y+=2000;
+    let day,month;if(a>12){day=a;month=b}else if(b>12){month=a;day=b}else{day=a;month=b}
+    if(month>=1&&month<=12&&day>=1&&day<=31)return `${y}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  }
+  // Month name formats: "06 Dec 2026", "6-Dec", "Dec 6"
+  const months={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+  const yr=new Date().getFullYear();
+  m=raw.match(/\b(\d{1,2})(?:st|nd|rd|th)?[\s,-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*[\s,-]*(\d{2,4})?\b/i);
+  if(m){let y=m[3]?+m[3]:yr;if(y<100)y+=2000;return `${y}-${String(months[m[2].toLowerCase()]).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;}
+  m=raw.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*[\s,-]*(\d{1,2})(?:st|nd|rd|th)?(?:[\s,-]+(\d{2,4}))?\b/i);
+  if(m){let y=m[3]?+m[3]:yr;if(y<100)y+=2000;return `${y}-${String(months[m[1].toLowerCase()]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;}
   const d=new Date(raw);return isNaN(d)?'':dateKey(d);
 }
 function importTimeValue(value){
   if(value===null||value===undefined||value==='')return '';
-  if(typeof value==='number'){const mins=Math.round(value*1440);return `${String(Math.floor(mins/60)%24).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`}
+  if(value instanceof Date && !isNaN(value))return `${String(value.getHours()).padStart(2,'0')}:${String(value.getMinutes()).padStart(2,'0')}`;
+  if(typeof value==='number'){
+    const frac = value >= 1 ? (value % 1) : value;
+    const mins=Math.round(frac*1440);
+    return `${String(Math.floor(mins/60)%24).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
+  }
   const raw=String(value).trim();
-  const m=raw.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+  if(/^(—|-|n\/?a|null|none|tbd|pending)$/i.test(raw))return '';
+  // If cell contains both IST & AU like "03:30 am IST 09:00 AU", prefer AU time or first valid time
+  const auMatch=raw.match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?\s*AU\b/i);
+  const m=auMatch || raw.match(/(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(AM|PM)?/i) || raw.match(/\b(\d{1,2})\s*(AM|PM)\b/i);
   if(!m)return '';
-  let h=+m[1],mi=+m[2];if(m[3]){const ap=m[3].toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0}
+  let h=+m[1],mi=m[2]&&/^\d+$/.test(m[2])?+m[2]:0;
+  const apStr=(m[3]||(m[2]&&!/^\d+$/.test(m[2])?m[2]:'')).toUpperCase();
+  if(apStr==='PM'&&h<12)h+=12;
+  if(apStr==='AM'&&h===12)h=0;
   if(h>23||mi>59)return '';
   return `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`;
 }
@@ -668,57 +1004,149 @@ function importStatusValue(value){
   const v=String(value||'Upcoming Trial').trim();
   return BOOKING_STATUSES.find(x=>x.toLowerCase()===v.toLowerCase())||'Upcoming Trial';
 }
+function detectSheetHeaderRow(matrix){
+  // Scan top 15 rows to find the actual header row (handles title/banner rows above headers)
+  const keywords=['name','customer','cx','phone','mobile','contact','number','no','trial','date','time','agent','status','notes','region'];
+  let bestIdx=0, bestScore=-1;
+  const limit=Math.min(matrix.length,15);
+  for(let i=0;i<limit;i++){
+    const row=matrix[i]||[];
+    let score=0;
+    row.forEach(cell=>{
+      const norm=normalizeImportHeader(cell);
+      if(norm && keywords.some(k=>norm.includes(k))) score++;
+    });
+    if(score>bestScore){bestScore=score;bestIdx=i;}
+  }
+  return bestScore>=1 ? bestIdx : 0;
+}
+function smartInferRowValues(rawCells){
+  // Content-based auto-detection when headers are missing, renamed, or Column1/Column2
+  let phone='', name='', date='', time='', email='', region='';
+  for(const cell of rawCells){
+    const s=String(cell??'').trim();
+    if(!s || /^(—|-|n\/?a|null|none|true|false)$/i.test(s)) continue;
+    if(!email && /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(s)){ email=s; continue; }
+    if(!region){
+      const rc=typeof summaryRegion==='function'?summaryRegion(s):'';
+      if(rc && s.length<=20){ region=rc; continue; }
+    }
+    const digits=s.replace(/\D/g,'');
+    if(!phone && digits.length>=7 && digits.length<=15 && !/^20\d{6}$/.test(digits) && !/[-\/]/.test(s)){
+      phone=s.replace(/[^\d+]/g,'');
+      continue;
+    }
+    if(!date && (typeof cell==='number' && cell>35000 && cell<70000 || /\b(20\d{2}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}|\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\b/i.test(s))){
+      const d=importDateValue(cell);
+      if(d){ date=d; continue; }
+    }
+    if(!time && ((typeof cell==='number' && cell>0 && cell<1) || /\b\d{1,2}[:.]\d{2}\s*(?:am|pm|au|ist)?\b/i.test(s))){
+      const t=importTimeValue(cell);
+      if(t){ time=t; continue; }
+    }
+    if(!name && digits.length===0 && s.length>=2 && s.length<=45 && !BOOKING_STATUSES.some(st=>st.toLowerCase()===s.toLowerCase())){
+      name=s;
+    }
+  }
+  return { phone, name, date, time, email, region };
+}
 async function importBookingsFile(input){
   const msg=$('importExportMsg'),file=input.files?.[0];if(!file)return;
   try{
     if(!window.XLSX)throw new Error('CSV/Excel reader library could not load. Check internet and refresh.');
-    msg.textContent='Reading file...';
+    msg.textContent='Auto-mapping columns and reading sheet...';
     const data=await file.arrayBuffer();
     const workbook=XLSX.read(data,{type:'array',cellDates:false});
     const sheet=workbook.Sheets[workbook.SheetNames[0]];
-    const rawRows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true});
-    if(!rawRows.length)throw new Error('No data rows found in the first sheet.');
-    const rows=rawRows.map(source=>{
-      const normalized={};Object.entries(source).forEach(([k,v])=>normalized[normalizeImportHeader(k)]=v);
-      const name=pickImportValue(normalized,['customer_name','customer name','customer','name','cx name']);
-      const phone=String(pickImportValue(normalized,['phone','phone number','mobile','mobile number','cx phone'])||'').trim();
-      const date=importDateValue(pickImportValue(normalized,['trial_date','trial date','date','booking date','au date']));
-      const time=importTimeValue(pickImportValue(normalized,['trial_time','trial time','time','booking time','au time']));
-      const region=String(pickImportValue(normalized,['region','state'])||'NSW').trim().toUpperCase();
-      const followDate=importDateValue(pickImportValue(normalized,['follow_up_date','follow up date','followup date','need to connect on this date']));
-      const followTime=importTimeValue(pickImportValue(normalized,['follow_up_time','follow up time','followup time']));
-      const agentName=String(pickImportValue(normalized,['agent','agent name','owner'])||'').trim().toLowerCase();
-      const agentMatch=agents.find(a=>String(a.full_name||'').trim().toLowerCase()===agentName||String(a.email||'').trim().toLowerCase()===agentName);
+    const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true});
+    if(!matrix.length)throw new Error('The uploaded sheet is completely empty.');
+
+    const headerIdx=detectSheetHeaderRow(matrix);
+    const headers=(matrix[headerIdx]||[]).map((h,idx)=>String(h??'').trim() || `col_${idx}`);
+    const dataMatrix=matrix.slice(headerIdx+1).filter(r=>Array.isArray(r) && r.some(c=>String(c??'').trim()!==''));
+    if(!dataMatrix.length)throw new Error('No data rows found in the uploaded sheet.');
+
+    const todayStr=currentLocalDate();
+    const rows=dataMatrix.map(cells=>{
+      const normalized={};
+      headers.forEach((h,idx)=>{ normalized[normalizeImportHeader(h)]=cells[idx]; });
+      const inferred=smartInferRowValues(cells);
+
+      let name=String(pickImportValue(normalized,['customer_name','customer name','customer','cx name','client name','full name','name','cx','lead name','user'])||inferred.name||'').trim();
+      if(!name || /^(—|-|null|undefined)$/i.test(name)) name='Unknown';
+
+      let rawPhone=pickImportValue(normalized,['phone','phone number','mobile','mobile number','cx phone','contact','contact number','ph','no','num','cell','whatsapp']);
+      if(typeof rawPhone==='number') rawPhone=String(Math.trunc(rawPhone));
+      let phone=String(rawPhone||inferred.phone||'').trim().replace(/[^\d+]/g,'');
+
+      let bookingDate=importDateValue(pickImportValue(normalized,['booking_date','booking date','created_at','entry date']));
+      let date=importDateValue(pickImportValue(normalized,['trial_date','trial date','au date','scheduled date','slot date','date'])) || bookingDate || inferred.date || todayStr;
+      let time=importTimeValue(pickImportValue(normalized,['trial_time','trial time','au time','scheduled time','slot time','time'])) || inferred.time || '18:00';
+
+      let rawRegion=String(pickImportValue(normalized,['region','state','city','location','area'])||inferred.region||'NSW').trim();
+      const mappedRegion=(typeof summaryRegion==='function'?summaryRegion(rawRegion):'') || rawRegion.toUpperCase();
+      const region=['NSW','VIC','WA','SA','QLD','ACT','TAS','NT','Other'].includes(mappedRegion)?mappedRegion:'NSW';
+
+      const followDate=importDateValue(pickImportValue(normalized,['follow_up_date','follow up date','followup date','need to connect','next follow up','callback date']));
+      const followTime=importTimeValue(pickImportValue(normalized,['follow_up_time','follow up time','followup time','callback time']));
+      const agentName=String(pickImportValue(normalized,['agent','agent name','owner','assigned to','rep','staff'])||'').trim().toLowerCase();
+      const agentMatch=agents.find(a=>String(a.full_name||'').trim().toLowerCase()===agentName||String(a.email||'').trim().toLowerCase()===agentName||String(a.full_name||'').trim().toLowerCase().includes(agentName)&&agentName.length>=3);
+
+      const tdbRaw=String(pickImportValue(normalized,['trial_done_by','trial done by','done by','completed by'])||'').trim();
+      const trialDoneBy=['Cristine','Avinash'].find(x=>x.toLowerCase()===tdbRaw.toLowerCase()) || null;
+
       return {
-        customer_name:String(name||'').trim(),phone,trial_date:date,trial_time:time,
-        region:['NSW','VIC','WA','SA','QLD','ACT','TAS','NT'].includes(region)?region:'NSW',
-        device:String(pickImportValue(normalized,['device','tv device','tv','device model'])||'').trim(),
-        usage:String(pickImportValue(normalized,['usage','package','usage package'])||'').trim(),
-        email:String(pickImportValue(normalized,['email','customer email'])||'').trim(),
-        whatsapp:String(pickImportValue(normalized,['whatsapp','whatsapp number'])||'').trim(),
-        notes:String(pickImportValue(normalized,['notes','note','comments'])||'').trim(),
-        follow_up_date:followDate||null,follow_up_time:followTime||null,
-        status:importStatusValue(pickImportValue(normalized,['status'])),
-        agent_id:profile.role==='admin'?(agentMatch?.id||currentUser.id):currentUser.id,
-        created_by:currentUser.id
+        booking_date: bookingDate || todayStr,
+        customer_name: name,
+        phone,
+        trial_date: date,
+        trial_time: time,
+        region,
+        device: String(pickImportValue(normalized,['device','tv device','tv','tv model','device model','box'])||'').trim(),
+        usage: String(pickImportValue(normalized,['usage','package','usage package','plan','channels'])||'').trim(),
+        email: String(pickImportValue(normalized,['email','customer email','mail'])||inferred.email||'').trim(),
+        whatsapp: String(pickImportValue(normalized,['whatsapp','wa','whatsapp number'])||phone||'').trim(),
+        notes: String(pickImportValue(normalized,['notes','note','comments','comment','remark','remarks','feedback'])||'').trim(),
+        follow_up_date: followDate||null,
+        follow_up_time: followTime||null,
+        status: importStatusValue(pickImportValue(normalized,['status','stage','booking status'])),
+        trial_done_by: trialDoneBy,
+        agent_id: profile.role==='admin'?(agentMatch?.id||currentUser.id):currentUser.id,
+        created_by: currentUser.id
       };
     });
-    const valid=rows.filter(r=>r.customer_name&&r.phone&&r.trial_date&&r.trial_time);
-    const invalid=rows.length-valid.length;
-    if(!valid.length)throw new Error('No valid rows. Required columns: Customer/Name, Phone, Trial Date and Trial Time.');
-    const duplicatePhones=valid.filter((r,i)=>valid.findIndex(x=>normPhone(x.phone)===normPhone(r.phone))!==i||bookings.some(b=>normPhone(b.phone)===normPhone(r.phone))).length;
-    const confirmText=`Import ${valid.length} booking(s) into Supabase?${invalid?`\\n${invalid} row(s) will be skipped because required fields are missing or invalid.`:''}${duplicatePhones?`\\n${duplicatePhones} row(s) have phone numbers already present in this file or tracker.`:''}\\n${profile.role==='admin'?'Admin imports will be assigned to matching agent names when found; unmatched names go to your account.':'All imported bookings will be assigned to your agent account.'}`;
-    if(!confirm(confirmText)){msg.textContent='Import cancelled.';return}
+
+    // Keep every row that has at least a Phone number OR a real Customer Name
+    const valid=rows.filter(r=>(r.phone && r.phone.replace(/\D/g,'').length>=5) || (r.customer_name && r.customer_name!=='Unknown'));
+    valid.forEach(r=>{ if(!r.phone) r.phone='N/A'; });
+    const skipped=rows.length-valid.length;
+
+    if(!valid.length)throw new Error('Could not detect any customer phone numbers or names in this sheet.');
+
+    const duplicatePhones=valid.filter((r,i)=>r.phone!=='N/A' && (valid.findIndex(x=>normPhone(x.phone)===normPhone(r.phone))!==i||bookings.some(b=>normPhone(b.phone)===normPhone(r.phone)))).length;
+    const confirmText=`Auto-mapped ${valid.length} booking(s) from "${file.name}"!${skipped?`\n${skipped} empty/blank row(s) skipped.`:''}${duplicatePhones?`\n${duplicatePhones} row(s) already exist by phone number.`:''}\n\nProceed with import?`;
+    if(!confirm(confirmText)){msg.textContent='Import cancelled.';input.value='';return}
+
     let inserted=0;
     for(let i=0;i<valid.length;i+=100){
       const batch=valid.slice(i,i+100);
-      const {error}=await sb.from('bookings').insert(batch);
+      let {error}=await sb.from('bookings').insert(batch);
+      if(error && /trial_done_by/i.test(error.message||'')){
+        const cleanBatch=batch.map(({trial_done_by,...rest})=>rest);
+        const retry=await sb.from('bookings').insert(cleanBatch);
+        error=retry.error;
+      }
       if(error)throw new Error(`Import stopped after ${inserted} row(s): ${error.message}`);
       inserted+=batch.length;
     }
-    msg.textContent=`Successfully imported ${inserted} booking(s). ${invalid} invalid row(s) skipped.`;notifyAction('importCompleted');
+    msg.textContent=`✅ Auto-mapped & imported ${inserted} booking(s)!${skipped?` (${skipped} blank row(s) skipped)`:''}`;
+    notifyAction('importCompleted');
     input.value='';await loadData();
-  }catch(err){msg.textContent='Import failed: '+(err?.message||err);showToast('Import failed: '+(err?.message||'Please check the file and try again.'),'error');input.value=''}
+  }catch(err){
+    msg.textContent='Import notice: '+(err?.message||err);
+    showToast('Import notice: '+(err?.message||'Please check the sheet.'),'error');
+    input.value='';
+  }
 }
 function exportBookings(format){
   try{
@@ -1822,7 +2250,7 @@ init();
  }
  const fmt=JSON.parse(localStorage.getItem('boattv-sheet-format')||'{}');
  function key(td){const t=td.closest('table'),r=td.parentElement;return (t.closest('section')?.id||'')+'|'+(r.dataset.bookingId||r.rowIndex)+'|'+td.cellIndex}
- function applyFormat(td){const f=fmt[key(td)]||{};td.style.fontWeight=f.bold?'700':'';td.style.fontStyle=f.italic?'italic':'';td.style.textDecoration=[f.underline?'underline':'',f.strike?'line-through':''].filter(Boolean).join(' ');if(f.color)td.style.color=f.color;if(f.fill)td.style.backgroundColor=f.fill}
+ function applyFormat(td){const f=fmt[key(td)]||{};if(f.fill){delete f.fill;saveFmt();}td.style.fontWeight=f.bold?'700':'';td.style.fontStyle=f.italic?'italic':'';td.style.textDecoration=[f.underline?'underline':'',f.strike?'line-through':''].filter(Boolean).join(' ');td.style.fontFamily=f.fontFamily||'';td.style.fontSize=f.fontSize||'';td.style.textAlign=f.align||'';td.style.textTransform=f.textTransform||'';if(f.wrap){td.style.whiteSpace='normal';td.style.wordBreak='break-word';}else{td.style.whiteSpace='';td.style.wordBreak='';}td.style.color=f.color||'';}
  function saveFmt(){localStorage.setItem('boattv-sheet-format',JSON.stringify(fmt))}
  function selectSheetCell(td){
   if(!td)return;
@@ -1836,20 +2264,226 @@ init();
  function setupToolbar(sec){
   if(sec.querySelector('.sheet-toolbar'))return;
   const bar=document.createElement('div');bar.className='sheet-toolbar';
-  bar.innerHTML=`<button data-f="bold"><b>B</b></button><button data-f="italic"><i>I</i></button><button data-f="underline"><u>U</u></button><button data-f="strike"><s>S</s></button>
-  <label>Text <input type="color" data-color="color" value="#242638"></label><label>Fill <input type="color" data-color="fill" value="#fff2a8"></label>
-  <button data-act="undo">↶ Undo</button><button data-act="redo">↷ Redo</button>
-  <select data-density><option value="compact">Compact</option><option value="normal" selected>Normal</option><option value="comfortable">Comfortable</option></select>
-  <select data-width><option value="narrow">Narrow</option><option value="normal" selected>Normal</option><option value="wide">Wide</option></select>
-  <label class="freeze-label"><input type="checkbox" data-headfreeze> Freeze header</label>
-  <select data-freezecol aria-label="Freeze through column"><option value="0">Freeze columns: Off</option></select>
-  <input class="sheet-find" placeholder="Find in sheet (Ctrl+F)"><button data-act="clear">Clear</button>`;
+  const isAdmin=typeof profile!=='undefined' && profile?.role==='admin';
+  bar.innerHTML=`<div class="sheet-top-actions">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="sheet-edit-trigger" aria-expanded="false">✎ Edit ▾</button>
+      <div class="sheet-bulk-dropdown" style="position:relative">
+        <button type="button" class="sheet-bulk-trigger" aria-expanded="false" onclick="toggleSheetBulkMenu(event)">⚡ Bulk Actions <span class="bulk-count-pill" style="background:rgba(255,255,255,.25);padding:1px 7px;border-radius:999px;margin-left:4px;font-size:11px">0</span> ▾</button>
+        <div class="sheet-bulk-menu" onclick="event.stopPropagation()">
+          <div class="bulk-menu-header"><b class="bulk-menu-count">0 rows selected</b><button type="button" class="secondary" style="padding:3px 8px;font-size:11px" onclick="clearSelected()">Clear</button></div>
+          <div class="bulk-menu-section">
+            <button type="button" onclick="closeAllBulkMenus();openBulkEditModal()">✎ Bulk Edit Selected (All Fields)</button>
+            <button type="button" class="secondary" onclick="closeAllBulkMenus();copySelectedRows()">📋 Copy Selected Rows</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <button type="button" class="secondary" onclick="closeAllBulkMenus();exportSelectedRows('csv')">⬇ Export CSV</button>
+              <button type="button" class="secondary" onclick="closeAllBulkMenus();exportSelectedRows('xlsx')">⬇ Export Excel</button>
+            </div>
+          </div>
+          <div class="bulk-menu-section">
+            <span class="bulk-menu-label">Quick Status Change</span>
+            <div style="display:flex;gap:6px">
+              <select class="bulk-menu-status" aria-label="Bulk status" style="flex:1;min-width:0"></select>
+              <button type="button" onclick="syncBulkInputFromMenu(this,'.bulk-menu-status','bulkStatus');bulkUpdateStatus()">Apply</button>
+            </div>
+          </div>
+          <div class="bulk-menu-section admin-only">
+            <span class="bulk-menu-label">Assign Agent</span>
+            <div style="display:flex;gap:6px">
+              <select class="bulk-menu-agent" aria-label="Assign agent" style="flex:1;min-width:0"><option value="">Select agent</option></select>
+              <button type="button" onclick="syncBulkInputFromMenu(this,'.bulk-menu-agent','bulkAgent');bulkAssignAgent()">Assign</button>
+            </div>
+          </div>
+          <div class="bulk-menu-section">
+            <span class="bulk-menu-label">Reschedule Trial Date (AU)</span>
+            <div style="display:flex;gap:6px">
+              <input class="bulk-menu-date" type="date" aria-label="New trial date" style="flex:1;min-width:0">
+              <button type="button" onclick="syncBulkInputFromMenu(this,'.bulk-menu-date','bulkTrialDate');bulkRescheduleTrialDate()">Update</button>
+            </div>
+          </div>
+          <div class="bulk-menu-section admin-only" style="border-bottom:0;padding-bottom:2px">
+            <button type="button" class="danger" style="width:100%" onclick="closeAllBulkMenus();bulkDeleteSelected()">🗑 Delete Selected Rows</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-quick-find">
+      <input class="sheet-find" placeholder="Find in sheet (Ctrl+F)">
+      <button type="button" data-act="clear" title="Clear search">Clear</button>
+    </div>
+    <div class="sheet-right-tools">
+      <button type="button" class="sheet-refresh-btn" data-act="refresh" title="Refresh data (sync latest records)" aria-label="Refresh data">↻</button>
+      ${sec.id==='bookings' ? `<div class="sheet-data-dropdown">
+        <button type="button" class="sheet-data-trigger" aria-expanded="false">Data &amp; Status ▾</button>
+        <div class="sheet-data-menu">
+          <button type="button" class="admin-only ${isAdmin?'':'hidden'}" onclick="openStatusManager()">⚙ Manage Statuses</button>
+          <button type="button" onclick="document.getElementById('importFile').click()">⬆ Import CSV / Excel</button>
+          <button type="button" onclick="exportBookings('csv')">⬇ Export CSV</button>
+          <button type="button" onclick="exportBookings('xlsx')">⬇ Export Excel</button>
+        </div>
+      </div>` : ''}
+    </div>
+  </div>
+  <div class="sheet-edit-drawer hidden" role="group" aria-label="Edit Options">
+    <div class="edit-row">
+      <span class="edit-section-tag">Text &amp; Font</span>
+      <button type="button" data-f="bold" title="Bold"><b>B</b></button>
+      <button type="button" data-f="italic" title="Italic"><i>I</i></button>
+      <button type="button" data-f="underline" title="Underline"><u>U</u></button>
+      <button type="button" data-f="strike" title="Strikethrough"><s>S</s></button>
+      <select data-font aria-label="Font Family" title="Font Family">
+        <option value="">Font: Default</option>
+        <option value="Inter, Arial, sans-serif">Sans (Inter)</option>
+        <option value="ui-monospace, SFMono-Regular, monospace">Monospace</option>
+        <option value="Georgia, serif">Serif</option>
+        <option value="'Poppins', sans-serif">Poppins</option>
+        <option value="'Courier New', monospace">Courier</option>
+      </select>
+      <select data-fontsize aria-label="Font Size" title="Font Size">
+        <option value="">Size: Default</option>
+        <option value="11px">11px</option>
+        <option value="12px">12px</option>
+        <option value="13px">13px</option>
+        <option value="14px">14px</option>
+        <option value="16px">16px</option>
+        <option value="18px">18px</option>
+        <option value="20px">20px</option>
+      </select>
+      <select data-case aria-label="Text Case" title="Change Text Case">
+        <option value="">Case: Normal</option>
+        <option value="uppercase">UPPERCASE</option>
+        <option value="lowercase">lowercase</option>
+        <option value="capitalize">Capitalize Each Word</option>
+      </select>
+      <label title="Text Color">Text <input type="color" data-color="color" value="#242638"></label>
+      
+    </div>
+    <div class="edit-row">
+      <span class="edit-section-tag">Cell &amp; Layout</span>
+      <select data-align aria-label="Text Alignment" title="Text Alignment">
+        <option value="">Align: Default</option>
+        <option value="left">Align: Left</option>
+        <option value="center">Align: Center</option>
+        <option value="right">Align: Right</option>
+      </select>
+      <button type="button" data-f="wrap" title="Wrap / Clip Long Text">Wrap Text</button>
+      <button type="button" data-act="copycell" title="Copy Selected Cell">📋 Copy Cell</button>
+      <button type="button" data-act="editcell" title="Edit Selected Cell">✏ Edit Cell</button>
+      <button type="button" data-act="clearfmt" title="Reset Cell Style">🧹 Clear Style</button>
+      <button type="button" data-act="undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button type="button" data-act="redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+    </div>
+    <div class="edit-row">
+      <span class="edit-section-tag">Sheet View</span>
+      <select data-density title="Row Density"><option value="compact">Density: Compact</option><option value="normal" selected>Density: Normal</option><option value="comfortable">Density: Comfortable</option></select>
+      <select data-width title="Column Width"><option value="narrow">Width: Narrow</option><option value="normal" selected>Width: Normal</option><option value="wide">Width: Wide</option></select>
+      <label class="freeze-label"><input type="checkbox" data-headfreeze> Freeze header</label>
+      <select data-freezecol aria-label="Freeze through column"><option value="0">Freeze columns: Off</option></select>
+    </div>
+  </div>`;
   sec.insertBefore(bar,sec.querySelector('.tablewrap'));
   const table=sec.querySelector('.tablewrap table');
-  bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!selectedCell)return;const k=key(selectedCell);const before=fmt[k]?{...fmt[k]}:null;fmt[k]=fmt[k]||{};fmt[k][b.dataset.f]=!fmt[k][b.dataset.f];applyFormat(selectedCell);saveFmt();window.pushSheetUndo({type:'fmt',key:k,before,after:{...fmt[k]}})});
-  bar.querySelectorAll('[data-color]').forEach(i=>i.onchange=()=>{if(!selectedCell)return;const k=key(selectedCell);const before=fmt[k]?{...fmt[k]}:null;fmt[k]=fmt[k]||{};fmt[k][i.dataset.color]=i.value;applyFormat(selectedCell);saveFmt();window.pushSheetUndo({type:'fmt',key:k,before,after:{...fmt[k]}})});
+
+  // Toggle Edit Drawer open/close when clicking Edit button
+  const editTrigger=bar.querySelector('.sheet-edit-trigger');
+  const editDrawer=bar.querySelector('.sheet-edit-drawer');
+  editTrigger.onclick=e=>{
+    e.stopPropagation();
+    const isHidden=editDrawer.classList.toggle('hidden');
+    editTrigger.setAttribute('aria-expanded',String(!isHidden));
+    editTrigger.classList.toggle('active',!isHidden);
+    editTrigger.textContent=isHidden?'✎ Edit ▾':'✎ Edit ▴';
+  };
+
+  const updateCellFmt=(mutator)=>{
+    const selectedTrs=[...table.querySelectorAll('tbody tr.crm-row-selected')];
+    if(selectedTrs.length>0){
+      selectedTrs.forEach(tr=>{
+        [...tr.cells].forEach((td,ci)=>{
+          if(ci===0 || ci===tr.cells.length-1)return;
+          const k=key(td);
+          fmt[k]=fmt[k]||{};
+          mutator(fmt[k]);
+          applyFormat(td);
+        });
+      });
+      saveFmt();
+      if(typeof showToast==='function')showToast(`Applied formatting to ${selectedTrs.length} selected row(s)`);
+      return;
+    }
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select row(s) or click any cell in the table first to apply edit options.','error');return;}
+    const k=key(selectedCell);
+    const before=fmt[k]?{...fmt[k]}:null;
+    fmt[k]=fmt[k]||{};
+    mutator(fmt[k]);
+    applyFormat(selectedCell);
+    saveFmt();
+    window.pushSheetUndo({type:'fmt',key:k,before,after:{...fmt[k]}});
+  };
+
+  bar.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>updateCellFmt(obj=>{obj[b.dataset.f]=!obj[b.dataset.f]}));
+  bar.querySelectorAll('[data-color]').forEach(i=>i.onchange=()=>updateCellFmt(obj=>{obj[i.dataset.color]=i.value}));
+  bar.querySelector('[data-font]').onchange=e=>updateCellFmt(obj=>{obj.fontFamily=e.target.value});
+  bar.querySelector('[data-fontsize]').onchange=e=>updateCellFmt(obj=>{obj.fontSize=e.target.value});
+  bar.querySelector('[data-case]').onchange=e=>updateCellFmt(obj=>{obj.textTransform=e.target.value});
+  bar.querySelector('[data-align]').onchange=e=>updateCellFmt(obj=>{obj.align=e.target.value});
+
+  bar.querySelector('[data-act="copycell"]').onclick=async()=>{
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select a cell first to copy.','error');return;}
+    const sel=selectedCell.querySelector('select');
+    const val=sel?sel.value:selectedCell.innerText.replace(/\s+/g,' ').trim();
+    try{await navigator.clipboard.writeText(val);if(typeof showToast==='function')showToast('Copied: '+val);}catch(err){}
+  };
+
+  bar.querySelector('[data-act="editcell"]').onclick=()=>{
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select an editable cell first.','error');return;}
+    if(selectedCell.classList.contains('dbl-edit')){
+      selectedCell.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+    }else{
+      const sel=selectedCell.querySelector('select');
+      if(sel)sel.focus();
+      else if(typeof showToast==='function')showToast('This column is not directly text-editable.','error');
+    }
+  };
+
+  bar.querySelector('[data-act="clearfmt"]').onclick=()=>{
+    if(!selectedCell){if(typeof showToast==='function')showToast('Select a cell first to clear its style.','error');return;}
+    const k=key(selectedCell);
+    const before=fmt[k]?{...fmt[k]}:null;
+    delete fmt[k];
+    applyFormat(selectedCell);
+    saveFmt();
+    window.pushSheetUndo({type:'fmt',key:k,before,after:null});
+    if(typeof showToast==='function')showToast('Cell style cleared');
+  };
+
   bar.querySelector('[data-act="undo"]').onclick=runSheetUndo;
   bar.querySelector('[data-act="redo"]').onclick=runSheetRedo;
+  const refreshBtn=bar.querySelector('[data-act="refresh"]');
+  if(refreshBtn){
+    refreshBtn.onclick=async()=>{
+      if(refreshBtn.dataset.loading==='1')return;
+      refreshBtn.dataset.loading='1';
+      refreshBtn.classList.add('spinning');
+      try{
+        if(typeof loadData==='function'){
+          await loadData();
+          if(typeof showToast==='function')showToast('↻ Latest CRM data synced!');
+        }
+      }catch(err){
+        if(typeof showToast==='function')showToast('Refresh failed: '+(err?.message||err),'error');
+      }finally{
+        delete refreshBtn.dataset.loading;
+        refreshBtn.classList.remove('spinning');
+      }
+    };
+  }
+
+  const dataBtn=bar.querySelector('.sheet-data-trigger'), dataMenu=bar.querySelector('.sheet-data-menu');
+  if(dataBtn && dataMenu){
+    dataBtn.onclick=e=>{e.stopPropagation();const open=dataMenu.classList.toggle('open');dataBtn.setAttribute('aria-expanded',String(open))};
+    document.addEventListener('click',()=>{dataMenu.classList.remove('open');dataBtn.setAttribute('aria-expanded','false')});
+  }
   bar.querySelector('[data-density]').onchange=e=>{table.classList.remove('sheet-compact','sheet-normal','sheet-comfortable');table.classList.add('sheet-'+e.target.value)};
   bar.querySelector('[data-width]').onchange=e=>{table.classList.remove('sheet-width-narrow','sheet-width-normal','sheet-width-wide');table.classList.add('sheet-width-'+e.target.value)};
   bar.querySelector('[data-headfreeze]').onchange=e=>table.classList.toggle('sheet-head-freeze',e.target.checked);
@@ -1905,7 +2539,7 @@ init();
   });
  }
  function scan(){sections.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;setupToolbar(sec);sec.querySelectorAll('.tablewrap table').forEach(t=>{addColumnFilters(t);t.querySelectorAll('tbody td').forEach(applyFormat)})})}
- const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:13px}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{display:inline-block!important;padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:fixed;z-index:99999;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-menu-sort,.sheet-menu-extra{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.sheet-menu-extra{align-items:center}.sheet-color-title{width:100%;font-size:11px;font-weight:700}.sheet-color-options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;padding:4px 0}.sheet-color-swatch{width:23px!important;height:23px!important;min-width:23px;padding:0!important;border:2px solid #888!important;border-radius:50%!important;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #fff!important}.sheet-color-clear{padding:4px 7px!important;font-size:10px!important}.sheet-menu-sort button,.sheet-menu-extra button{padding:5px 7px;font-size:10px}.sheet-values-title{font-size:12px;font-weight:800;margin:9px 0 5px;color:var(--text)}.sheet-values-search{display:block;width:100%!important;margin:5px 0 8px;padding:9px 10px!important}.sheet-filter-values{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;margin:8px 0;padding:4px;border:1px solid var(--line);border-radius:8px}.sheet-filter-values .sheet-value-group{font-size:12px;font-weight:800;color:var(--text);padding:8px 6px 3px;border-top:1px solid var(--line);margin-top:4px}.sheet-filter-values .sheet-value-group:first-child{border-top:0;margin-top:0}.sheet-filter-values label.sheet-value-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:5px 6px;margin:0!important;border-radius:5px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;line-height:1.35;color:var(--text)!important;cursor:pointer}.sheet-filter-values label.sheet-value-option:hover{background:var(--panel2)}.sheet-filter-values label.sheet-value-option input[type=checkbox]{display:inline-block!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;height:16px!important;margin:1px 0 0!important;padding:0!important;accent-color:var(--accent);appearance:auto!important}.sheet-filter-values label.sheet-value-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap{position:relative}`;
+ const css=document.createElement('style');css.textContent=`.sheet-toolbar{display:flex;flex-direction:column;gap:10px;padding:10px 12px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px}.sheet-top-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%}.sheet-edit-trigger{background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;font-weight:750!important;padding:8px 15px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(118,86,216,.24)!important}.sheet-edit-trigger.active{background:linear-gradient(115deg,#4f36b8,#2783bd)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)!important}.sheet-quick-find{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sheet-edit-drawer{display:flex;flex-direction:column;gap:8px;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(24,16,48,.07);animation:wsReveal .18s ease}.sheet-edit-drawer.hidden{display:none!important}.edit-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.edit-section-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:86px}.sheet-right-tools{display:flex;align-items:center;gap:8px;margin-left:auto}.sheet-refresh-btn{width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid var(--line)!important;font-size:17px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(73,49,132,.10)!important;transition:transform .2s,border-color .2s,background .2s!important}.sheet-refresh-btn:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--panel))!important;transform:rotate(35deg)!important}.sheet-refresh-btn.spinning{animation:crmSpin .75s linear infinite;pointer-events:none;opacity:.8}@keyframes crmSpin{to{transform:rotate(360deg)}}.sheet-data-dropdown{position:relative}.sheet-data-trigger{background:linear-gradient(115deg,#7656d8,#df5b9e)!important;color:#fff!important;font-weight:750!important;padding:8px 14px!important;border-radius:11px!important;box-shadow:0 6px 16px rgba(118,86,216,.24)!important}.sheet-data-menu{display:none;position:absolute;right:0;top:calc(100% + 7px);min-width:205px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(24,16,48,.18);padding:6px;z-index:120;flex-direction:column;gap:4px}.sheet-data-menu.open{display:flex}.sheet-data-menu button{width:100%!important;text-align:left!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important;padding:8px 11px!important;border-radius:8px!important;font-weight:650!important}.sheet-data-menu button:hover{background:var(--panel2)!important;color:var(--accent)!important;transform:none!important}.sheet-toolbar button,.sheet-toolbar select,.sheet-toolbar input{width:auto;padding:7px 9px;font-size:12px}.sheet-toolbar label{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;letter-spacing:0}.sheet-toolbar input[type=color]{width:30px;height:30px;padding:2px}.sheet-toolbar input[type=checkbox]{width:auto}.sheet-find{min-width:180px}.sheet-filter-menu{display:inline-block!important;padding:2px 6px!important;margin-left:5px;background:transparent!important;color:inherit!important;box-shadow:none!important}.sheet-filter-pop{position:fixed;z-index:99999;min-width:230px;max-width:300px;padding:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;white-space:normal;color:var(--text)}.sheet-menu-sort,.sheet-menu-extra{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 7px}.sheet-menu-extra{align-items:center}.sheet-color-title{width:100%;font-size:11px;font-weight:700}.sheet-color-options{display:flex;gap:7px;align-items:center;flex-wrap:wrap;width:100%;padding:4px 0}.sheet-color-swatch{width:23px!important;height:23px!important;min-width:23px;padding:0!important;border:2px solid #888!important;border-radius:50%!important;background:var(--swatch)!important;box-shadow:inset 0 0 0 1px #fff!important}.sheet-color-clear{padding:4px 7px!important;font-size:10px!important}.sheet-menu-sort button,.sheet-menu-extra button{padding:5px 7px;font-size:10px}.sheet-values-title{font-size:12px;font-weight:800;margin:9px 0 5px;color:var(--text)}.sheet-values-search{display:block;width:100%!important;margin:5px 0 8px;padding:9px 10px!important}.sheet-filter-values{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;margin:8px 0;padding:4px;border:1px solid var(--line);border-radius:8px}.sheet-filter-values .sheet-value-group{font-size:12px;font-weight:800;color:var(--text);padding:8px 6px 3px;border-top:1px solid var(--line);margin-top:4px}.sheet-filter-values .sheet-value-group:first-child{border-top:0;margin-top:0}.sheet-filter-values label.sheet-value-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;width:100%;padding:5px 6px;margin:0!important;border-radius:5px;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;line-height:1.35;color:var(--text)!important;cursor:pointer}.sheet-filter-values label.sheet-value-option:hover{background:var(--panel2)}.sheet-filter-values label.sheet-value-option input[type=checkbox]{display:inline-block!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;height:16px!important;margin:1px 0 0!important;padding:0!important;accent-color:var(--accent);appearance:auto!important}.sheet-filter-values label.sheet-value-option span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.sheet-filter-actions{display:flex;gap:5px}.sheet-filter-actions button{padding:5px 8px;font-size:11px}.sheet-head-freeze thead th{position:sticky!important;top:0;z-index:8}.sheet-compact td{padding:3px 7px!important}.sheet-comfortable td{padding:14px!important}.sheet-width-narrow{table-layout:fixed}.sheet-width-narrow td,.sheet-width-narrow th{max-width:110px;overflow:hidden}.sheet-width-wide td,.sheet-width-wide th{min-width:190px}.sheet-selected{outline:2px solid var(--accent);outline-offset:-2px}.tablewrap{position:relative}`;
  document.head.appendChild(css);
  document.addEventListener('click',()=>{document.querySelectorAll('.sheet-filter-pop').forEach(x=>x.remove());document.querySelectorAll('.sheet-filter-menu').forEach(x=>x.setAttribute('aria-expanded','false'))});
  document.addEventListener('keydown', async e=>{
