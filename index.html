@@ -224,6 +224,97 @@ tr.crm-row-dark .fh-item:not(:last-child):before{background:rgba(255,255,255,.35
 .tablewrap tbody tr.crm-managed-row>td:not(.row-select-cell){background-color:var(--row-bg)!important}
 .tablewrap tbody tr.crm-managed-row:hover>td:not(.row-select-cell){filter:brightness(0.97)}
 
+
+/* Phase 1: User-Friendly Categorized Admin Sidebar (No Squishing, Searchable, Clean Scroll) */
+.workspace-sidebar{width:min(360px,92vw)!important;padding:16px 14px!important;overflow:hidden!important}
+.workspace-head{flex-shrink:0!important;padding:2px 4px 12px!important}
+.ws-search-wrap{flex-shrink:0;padding:10px 0 8px}
+.ws-search-input{width:100%!important;padding:8px 12px!important;font-size:12.5px!important;border-radius:11px!important;background:var(--panel2)!important;border:1px solid var(--line)!important}
+.workspace-nav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:4px 2px 24px 0!important;display:block!important}
+.workspace-nav>.workspace-item{flex-shrink:0;margin-bottom:8px!important;border:1px solid var(--line);background:var(--panel2)!important}
+.ws-cat-group{display:block!important;flex-shrink:0!important;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel2) 60%,var(--panel));overflow:visible!important;margin-bottom:8px!important}
+.ws-cat-header{width:100%!important;min-height:42px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;padding:10px 12px!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important;border-radius:12px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:.05em!important;text-transform:uppercase;line-height:1.3!important}
+.ws-cat-group.open .ws-cat-header{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;background:color-mix(in srgb,var(--accent) 8%,var(--panel2))!important;color:var(--accent)!important}
+.ws-cat-header:hover{background:var(--panel2)!important;color:var(--accent)!important;transform:none!important}
+.ws-cat-left{display:flex;align-items:center;gap:9px;min-width:0}
+.ws-cat-left span:last-child{white-space:normal;text-align:left;line-height:1.25}
+.ws-cat-badge{width:26px;height:26px;flex-shrink:0;display:inline-grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent);font-size:13px}
+.ws-chevron{transition:transform .2s ease;display:inline-block;flex-shrink:0}
+.ws-cat-group.open .ws-chevron{transform:rotate(180deg);color:var(--accent)}
+.ws-cat-list{display:none;flex-direction:column;gap:3px;padding:6px 8px 8px 12px;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);background:var(--panel);border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+.ws-cat-group.open .ws-cat-list{display:flex!important;animation:wsReveal .16s ease}
+.ws-sub-btn{width:100%!important;min-height:34px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;padding:7px 10px!important;border-radius:8px!important;background:transparent!important;color:var(--text)!important;box-shadow:none!important;font-size:12.5px!important;font-weight:600!important;text-align:left;line-height:1.3!important}
+.ws-sub-btn:hover{background:var(--panel2)!important;color:var(--accent)!important;transform:translateX(2px)!important}
+.ws-soon-pill{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;border:1px solid #fcd34d;white-space:nowrap;flex-shrink:0}
+.workspace-foot{flex-shrink:0!important;padding:10px 4px 2px!important}
+html[data-theme=dark] .ws-soon-pill{background:#422006;color:#fde68a;border-color:#92400e}
+
+/* Month-wise filter & summary bar */
+.month-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;margin:10px 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.month-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.month-bar input[type="month"],.month-bar select{width:auto!important;min-width:135px;padding:6px 10px!important;font-size:12px!important;border-radius:9px!important}
+.month-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;font-weight:700}
+.m-pill{padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.m-pill b{color:var(--accent)}
+
+/* Roles & Permissions Matrix Modal */
+.perm-modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;width:min(820px,100%);max-height:90dvh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.32)}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.perm-card{border:1px solid var(--line);background:var(--panel2);border-radius:13px;padding:11px 13px}
+.perm-card h4{margin:0 0 8px;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+.perm-check{display:flex!important;align-items:center;gap:8px;margin:5px 0!important;font-size:12.5px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;color:var(--text)!important;cursor:pointer}
+.perm-check input[type="checkbox"]{width:16px!important;min-width:16px!important;height:16px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
+
+
+/* Dedicated Dashboard Overview Page (Sidebar -> Overview -> Dashboard) */
+.dash-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dash-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dash-controls input[type="month"],.dash-controls select{width:auto!important;min-width:140px;padding:7px 11px!important;font-size:12.5px!important;border-radius:10px!important}
+/* Who Logged In Pill + Admin (CEO View) & Agent View Enhancements */
+.who-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(8px);color:#fff;font-size:12.5px;font-weight:700}
+.who-avatar{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:#fff;color:#5c45d6;font-size:11.5px;font-weight:900;text-transform:uppercase}
+.who-role-tag{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.who-role-admin{background:#fde68a;color:#78350f}
+.who-role-agent{background:#bae6fd;color:#0c4a6e}
+.dash-role-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-left:8px;vertical-align:middle}
+.dash-role-badge.ceo{background:linear-gradient(115deg,#654bd0,#df5b9e);color:#fff}
+.dash-role-badge.agent{background:color-mix(in srgb,var(--sky) 18%,var(--panel2));color:var(--accent);border:1px solid var(--line)}
+.dash-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.stat:nth-child(5):before{background:var(--sky)}
+.stat:nth-child(5){background:linear-gradient(145deg,var(--panel),color-mix(in srgb,#36a8e8 13%,var(--panel)))}
+.conv-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--green) 16%,var(--panel));color:var(--green)}
+.conv-pill.zero{background:var(--panel2);color:var(--muted)}
+@media(max-width:1050px){.dash-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.dash-subcard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px 17px}
+.dash-subcard h3{margin:0 0 10px;font-size:15px;letter-spacing:-.02em}
+.dash-bar-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.dash-bar-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.dash-bar-track{height:8px;border-radius:999px;background:color-mix(in srgb,var(--line) 80%,var(--panel));overflow:hidden}
+.dash-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--sky));transition:width .3s ease}
+@media(max-width:900px){.dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-two-col{grid-template-columns:1fr}}
+@media(max-width:520px){.dash-kpi-grid{grid-template-columns:1fr}}
+
+
+/* Live CRM Notifications Bell & Activity Feed */
+.notif-bell-btn{position:relative;width:42px;height:42px;padding:0!important;display:inline-grid;place-items:center;border-radius:50%!important;background:#ffffff25!important;border:1px solid #ffffff75!important;color:#fff!important;font-size:19px;box-shadow:0 5px 16px #30145a25!important}
+.notif-bell-btn:hover{transform:scale(1.06)!important;background:#ffffff38!important}
+.notif-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff3b5c;color:#fff;font-size:10.5px;font-weight:900;display:inline-grid;place-items:center;border:2px solid #654bd0;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.notif-badge.hidden{display:none!important}
+.notif-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.notif-filters button{padding:5px 11px;font-size:11.5px;border-radius:999px;background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.notif-filters button.active{background:linear-gradient(115deg,var(--accent),var(--sky));color:#fff;border-color:transparent}
+.notif-feed{display:flex;flex-direction:column;gap:8px;max-height:58dvh;overflow-y:auto;padding-right:2px}
+.notif-item{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);transition:background .15s,border-color .15s}
+.notif-item.unread{background:color-mix(in srgb,var(--accent) 9%,var(--panel));border-left:4px solid var(--accent)}
+.notif-icon-box{width:32px;height:32px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;font-size:15px;background:var(--panel);border:1px solid var(--line)}
+.notif-body{flex:1;min-width:0}
+.notif-title{font-size:12.5px;font-weight:750;color:var(--text);line-height:1.35}
+.notif-desc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;word-break:break-word}
+.notif-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.notif-actor-pill{padding:1.5px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--accent)}
+
 </style>
 <style id="crm-performance-patch">
 /* Lightweight table rendering: only 100 records are mounted per page */
@@ -247,36 +338,28 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 </style>
 </head>
 <body><div class="wrap">
-<header class="top"><div class="brand">📺 BOATTV <span>TEAM HUB ✦</span></div><div class="top-tools"><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><div id="userbar" class="right hidden"><span id="who" class="muted small"></span><button class="secondary" onclick="logout()">Logout</button></div></div></header>
+<header class="top"><div class="brand">📺 BOATTV <span>TEAM HUB ✦</span></div><div class="top-tools"><button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><button id="notifBellBtn" class="notif-bell-btn hidden" type="button" onclick="openNotificationsModal()" aria-label="CRM Notifications" title="CRM Activity & Notifications"><span aria-hidden="true">🔔</span><span id="notifUnreadBadge" class="notif-badge hidden">0</span></button><div id="userbar" class="right hidden">
+  <div class="who-pill" title="Currently logged in user">
+    <span id="whoAvatar" class="who-avatar">U</span>
+    <span id="whoName">User</span>
+    <span id="whoRoleBadge" class="who-role-tag who-role-agent">Agent</span>
+  </div>
+  <button class="secondary" onclick="logout()">Logout</button>
+</div></div></header>
 <section id="login" class="card login"><h2>Welcome back</h2><p class="muted">Sign in with your team account.</p><label>Email</label><input id="email" type="email" placeholder="agent@company.com"><label>Password</label><input id="password" type="password" placeholder="Password"><button style="width:100%;margin-top:16px" onclick="login()">Login</button><p id="loginMsg" class="small error"></p></section>
 
 <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Workspace navigation" aria-hidden="true">
   <div class="workspace-head">
-    <div><span class="workspace-kicker">BOATTV WORKSPACE</span><h2>Quick access</h2></div>
+    <div><span class="workspace-kicker">BOATTV WORKSPACE</span><h2 id="wsSidebarTitle">Workspace</h2></div>
     <button class="workspace-close" type="button" onclick="toggleWorkspace(false)" aria-label="Close workspace menu">×</button>
   </div>
-  <nav class="workspace-nav">
-    <button class="workspace-item" type="button" onclick="openWorkspacePanel('profile')"><span class="ws-icon">♙</span><span>My Profile</span><span class="ws-chevron">›</span></button>
-    <div id="agentSettingsGroup" class="workspace-group">
-      <button class="workspace-item" type="button" onclick="toggleWorkspaceSubmenu('agentSettingsSub')"><span class="ws-icon">⚙</span><span>Agent Settings</span><span class="ws-chevron">⌄</span></button>
-      <div id="agentSettingsSub" class="workspace-submenu"><button type="button" onclick="openWorkspacePanel('profile')">Account details</button></div>
-    </div>
-    <div id="adminSettingsGroup" class="workspace-group admin-only">
-      <button class="workspace-item" type="button" onclick="toggleWorkspaceSubmenu('adminSettingsSub')"><span class="ws-icon">✧</span><span>Admin Settings</span><span class="ws-chevron">⌄</span></button>
-      <div id="adminSettingsSub" class="workspace-submenu"><button type="button" onclick="openWorkspacePanel('admin')">Admin account</button></div>
-    </div>
-    <div id="reportsGroup" class="workspace-group admin-only">
-      <button class="workspace-item" type="button" onclick="toggleWorkspaceSubmenu('reportsSub')"><span class="ws-icon">▥</span><span>Reports &amp; Analytics</span><span class="ws-chevron">⌄</span></button>
-      <div id="reportsSub" class="workspace-submenu"><button type="button" onclick="openWorkspacePanel('reports')">Booking overview</button></div>
-    </div>
-    <div class="workspace-group">
-      <button class="workspace-item" type="button" onclick="toggleWorkspaceSubmenu('dataManagementSub')"><span class="ws-icon">⇅</span><span>Data Management</span><span class="ws-chevron">⌄</span></button>
-      <div id="dataManagementSub" class="workspace-submenu"><button type="button" onclick="workspaceGo('bookings')">Import / Export bookings</button></div>
-    </div>
-  </nav>
-  <div class="workspace-foot">Your access is based on your BOATTV account role.</div>
+  <div class="ws-search-wrap">
+    <input type="search" id="wsMenuSearch" class="ws-search-input" placeholder="🔍 Quick search menu..." oninput="filterWorkspaceMenu(this.value)">
+  </div>
+  <nav id="workspaceNav" class="workspace-nav"></nav>
+  <div class="workspace-foot" id="wsSidebarFoot">Access controlled by BOATTV Role &amp; Permissions.</div>
 </aside>
-<button id="workspaceToggle" class="workspace-toggle" type="button" onclick="toggleWorkspace()" aria-label="Open workspace menu" title="Workspace menu"><span aria-hidden="true">☰</span></button>
+<button id="workspaceToggle" class="workspace-toggle hidden" type="button" onclick="toggleWorkspace()" aria-label="Open workspace menu" title="Workspace menu"><span aria-hidden="true">☰</span></button>
 <div id="workspaceBackdrop" class="workspace-backdrop" onclick="toggleWorkspace(false)" aria-hidden="true"></div>
 <div id="workspacePanel" class="workspace-panel hidden" role="dialog" aria-modal="false" aria-labelledby="workspacePanelTitle">
   <div class="workspace-panel-head"><h3 id="workspacePanelTitle">Workspace</h3><button type="button" class="workspace-close" onclick="closeWorkspacePanel()" aria-label="Close panel">×</button></div>
@@ -285,11 +368,50 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
 <div id="statusManager" class="workspace-panel hidden" role="dialog" aria-modal="true" style="position:fixed;z-index:1600;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:min(850px,calc(100vw - 24px));max-height:90dvh;overflow:auto"><div class="workspace-panel-head"><div><h3>Manage Statuses &amp; Colors</h3><p class="muted small">Add, rename, group and recolor CRM statuses. Existing booking values are not rewritten.</p></div><button class="workspace-close" onclick="closeStatusManager()" type="button">×</button></div><div class="tablewrap" style="margin-top:12px"><table style="min-width:560px"><thead><tr><th>Status</th><th>Category</th><th>Row color</th><th></th></tr></thead><tbody id="statusManagerRows"></tbody></table></div><div class="right" style="margin-top:12px"><button type="button" class="secondary" onclick="addManagedStatus()">＋ Add status</button><button type="button" onclick="saveStatusManager()">Save status settings</button></div></div>
-<main id="app" class="hidden">
-<div class="grid">
-<div class="stat"><span class="muted small">Today's bookings</span><b id="sToday">0</b></div><div class="stat"><span class="muted small">Upcoming</span><b id="sUpcoming">0</b></div><div class="stat"><span class="muted small">Completed trials</span><b id="sDone">0</b></div><div class="stat"><span class="muted small">My bookings</span><b id="sMine">0</b></div>
+
+<div id="rolesPermModal" class="bulk-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeRolesPermModal()">
+  <div class="perm-modal-card">
+    <div class="bulk-modal-head">
+      <div>
+        <h3>🔐 Roles &amp; Permissions Control</h3>
+        <p class="muted small" style="margin:4px 0 0">Admin decides which modules and actions each team member can access.</p>
+      </div>
+      <button type="button" class="workspace-close" onclick="closeRolesPermModal()" aria-label="Close">×</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <div>
+        <label style="margin-top:0">Select Team Member / Agent</label>
+        <select id="permAgentSelect" onchange="renderAgentPermissionForm(this.value)"></select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <button type="button" class="secondary" onclick="applyPermPreset('default')">Default Agent</button>
+        <button type="button" class="secondary" onclick="applyPermPreset('senior')">Senior / TL</button>
+        <button type="button" class="secondary" onclick="applyPermPreset('minimal')">Minimal</button>
+      </div>
+    </div>
+    <div id="permMatrixBody"></div>
+    <div class="right" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" class="secondary" onclick="closeRolesPermModal()">Cancel</button>
+      <button type="button" onclick="saveAgentPermissions()">Save Agent Access</button>
+    </div>
+  </div>
 </div>
-<div class="tabs" style="margin-top:18px"><button class="active" data-tab="bookings" onclick="tab('bookings',this)">Bookings</button><button data-tab="calendar" onclick="tab('calendar',this)">Live calendar</button><button data-tab="new" onclick="tab('new',this)">＋ New booking</button></div>
+
+<div id="crmModuleModal" class="bulk-modal-backdrop hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCrmModuleModal()">
+  <div class="perm-modal-card" style="width:min(760px,100%)">
+    <div class="bulk-modal-head">
+      <div>
+        <h3 id="crmModuleTitle">Module</h3>
+        <p id="crmModuleSub" class="muted small" style="margin:4px 0 0"></p>
+      </div>
+      <button type="button" class="workspace-close" onclick="closeCrmModuleModal()" aria-label="Close">×</button>
+    </div>
+    <div id="crmModuleBody"></div>
+  </div>
+</div>
+
+<main id="app" class="hidden">
+
 <div class="hidden"><select id="bulkStatus"></select><select id="bulkAgent"></select><input id="bulkTrialDate" type="date"></div>
 <div id="bulkEditModal" class="bulk-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bulkEditModalTitle" onclick="if(event.target===this)closeBulkEditModal()">
   <div class="bulk-modal-card">
@@ -356,9 +478,63 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 <p class="muted small" id="importExportMsg" aria-live="polite">Import CSV/Excel to add bookings. Export downloads the bookings currently visible to your account.</p>
 <div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 </section>
-<section id="calendar" class="card hidden"><h2>Live trial calendar</h2><div class="row"><div><label>Month</label><input id="monthPick" type="month" onchange="renderCalendar()"></div><div><label>View</label><select id="calendarFilter" onchange="renderCalendar()"><option value="">All agents</option></select></div></div><div id="calendarGrid" class="calendar"></div></section>
 
-<section id="new" class="card hidden"><h2 id="bookingFormTitle">Create trial booking</h2>
+<section id="dashboardPage" class="card hidden">
+  <div class="dash-header">
+    <div>
+      <h2><span id="dashTitleText">📊 Dashboard Overview</span><span id="dashRoleBadge" class="dash-role-badge ceo">Admin View</span></h2>
+      <p id="dashSubtitleText" class="muted small">Full team performance, sales count, conversion rate &amp; agent summary</p>
+    </div>
+    <div class="dash-controls">
+      <button type="button" class="secondary" style="padding:7px 12px;font-size:12px" onclick="tab('bookings')">← Back to Bookings</button>
+    </div>
+  </div>
+
+  <!-- 1. Role-Aware KPI Cards (My bookings removed; Sales & Conversion Rate added) -->
+  <div class="dash-kpi-grid">
+    <div class="stat"><span class="muted small" id="lblToday">Today's bookings</span><b id="sToday">0</b></div>
+    <div class="stat"><span class="muted small" id="lblUpcoming">Upcoming trials</span><b id="sUpcoming">0</b></div>
+    <div class="stat"><span class="muted small" id="lblDone">Completed trials</span><b id="sDone">0</b></div>
+    <div class="stat"><span class="muted small" id="lblSales">Total Sales</span><b id="sSales">0</b></div>
+    <div class="stat"><span class="muted small" id="lblConv">Conversion Rate</span><b id="sConv">0%</b></div>
+  </div>
+
+  <!-- 2. Month View & Summary Bar -->
+  <div class="month-bar" id="monthFilterBar">
+    <div class="month-bar-left">
+      <span class="muted small" style="font-weight:800;letter-spacing:.05em">MONTH VIEW:</span>
+      <input type="month" id="bookingMonthPick" aria-label="Filter by month" onchange="renderDashboardPage();crmPage.bookings=1;renderBookings()">
+      <select id="bookingMonthField" aria-label="Month date type" onchange="renderDashboardPage();crmPage.bookings=1;renderBookings()">
+        <option value="trial_date">By Trial Date</option>
+        <option value="booking_date">By Booking Date</option>
+      </select>
+      <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="setCurrentBookingMonth()">This Month</button>
+      <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="clearBookingMonth()">All Months</button>
+    </div>
+    <div class="month-pills" id="monthSummaryPills"></div>
+  </div>
+
+  <!-- 3. Clean Visual Breakdown Cards (Status Pipeline & Agent Summary) -->
+  <div class="dash-two-col">
+    <div class="dash-subcard">
+      <h3 id="dashPipelineTitle">📌 Status Pipeline Breakdown</h3>
+      <div id="dashStatusBars"></div>
+    </div>
+    <div class="dash-subcard">
+      <h3 id="dashAgentTableTitle">👥 All Agents Summary</h3>
+      <div class="tablewrap">
+        <table style="min-width:100%;width:100%">
+          <thead><tr><th>Agent</th><th>Bookings</th><th>Trial Done</th><th>Sales</th><th>Conv. %</th></tr></thead>
+          <tbody id="dashAgentRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="calendar" class="card hidden"><div class="row" style="margin-bottom:10px"><div><h2>Live trial calendar</h2></div><div style="text-align:right"><button type="button" class="secondary admin-only" style="padding:7px 12px;font-size:12px" onclick="tab('dashboardPage')">← Dashboard</button></div></div><div class="row"><div><label>Month</label><input id="monthPick" type="month" onchange="renderCalendar()"></div><div><label>View</label><select id="calendarFilter" onchange="renderCalendar()"><option value="">All agents</option></select></div></div><div id="calendarGrid" class="calendar"></div></section>
+
+<section id="new" class="card hidden"><div class="row" style="margin-bottom:6px"><div><h2 id="bookingFormTitle">Create trial booking</h2></div><div style="text-align:right"><button type="button" class="secondary admin-only" style="padding:7px 12px;font-size:12px" onclick="tab('dashboardPage')">← Dashboard</button></div></div>
 <div id="bookingModeBar"><span class="mode-label">BOOKING MODE</span><button type="button" id="manualModeBtn" onclick="setBookingMode('manual')">Manual booking</button><button type="button" id="autoModeBtn" class="secondary" onclick="setBookingMode('automatic')">Automatic booking</button><span class="small muted">Paste a summary to fill fields, then review and save.</span></div>
 <div id="autoBookingPanel"><label for="bookingSummaryInput">Paste Trial Summary / Upcoming Trial text</label><textarea id="bookingSummaryInput" rows="4" placeholder="Upcoming trial:
 - Usage: Netflix and prime
@@ -489,10 +665,666 @@ function showToast(message,type='success'){
   window.setTimeout(()=>{item.classList.add('leaving');window.setTimeout(()=>item.remove(),240)},3600);
 }
 function notifyAction(key){if(TOAST_MESSAGES[key])showToast(TOAST_MESSAGES[key],'success')}
+// ====== ADMIN-CONTROLLED ROLE & PERMISSION SYSTEM + SIDEBAR NAVIGATION ======
+const WORKSPACE_MODULES = [
+  {
+    id: 'overview', label: 'OVERVIEW', icon: '◈',
+    items: [
+      { key: 'ov_dashboard', label: 'Dashboard', action: 'dashboard', defaultAgent: true },
+      { key: 'ov_notifications', label: 'Notifications', action: 'notifications', defaultAgent: true }
+    ]
+  },
+  {
+    id: 'booking_mgmt', label: 'BOOKING MANAGEMENT', icon: '📅',
+    items: [
+      { key: 'bm_live_cal', label: 'Live Calendar', action: 'calendar', defaultAgent: true },
+      { key: 'bm_new', label: 'New Bookings', action: 'new_booking', defaultAgent: true },
+      { key: 'bm_bookings', label: 'Bookings', action: 'bookings', defaultAgent: true }
+    ]
+  },
+  {
+    id: 'hr_emp', label: 'HR & EMPLOYEES', icon: '👥',
+    items: [
+      { key: 'hr_directory', label: 'Employee Directory', action: 'directory', defaultAgent: true },
+      { key: 'hr_attendance', label: 'Attendance', action: 'attendance', defaultAgent: true },
+      { key: 'hr_leave', label: 'Leave Management', action: 'leave', defaultAgent: true },
+      { key: 'hr_shift', label: 'Shift Management', action: 'shift', defaultAgent: true },
+      { key: 'hr_break', label: 'Break Management', action: 'break', defaultAgent: true }
+    ]
+  },
+  {
+    id: 'perf_sales', label: 'PERFORMANCE & SALES', icon: '📈',
+    items: [
+      { key: 'ps_kpi', label: 'KPI Dashboard', action: 'kpi', defaultAgent: true },
+      { key: 'ps_targets', label: 'Targets & Achievements', action: 'targets', defaultAgent: true },
+      { key: 'ps_leaderboard', label: 'Leaderboard', action: 'leaderboard', defaultAgent: true },
+      { key: 'ps_incentives', label: 'Incentives & Commission', action: 'incentives', defaultAgent: false },
+      { key: 'ps_team_perf', label: 'Team Performance (Daily/Weekly/Monthly)', action: 'team_perf', defaultAgent: false }
+    ]
+  },
+  {
+    id: 'operations', label: 'OPERATIONS', icon: '⚙',
+    items: [
+      { key: 'op_tasks', label: 'Task Management', action: 'tasks', defaultAgent: true },
+      { key: 'op_announcements', label: 'Announcements', action: 'announcements', defaultAgent: true },
+      { key: 'op_docs', label: 'Document Center', action: 'docs', defaultAgent: true },
+      { key: 'op_assets', label: 'Asset Management', action: 'assets', defaultAgent: false },
+      { key: 'op_support', label: 'Support & Issues', action: 'support', defaultAgent: true },
+      { key: 'op_sop', label: 'SOP Management', action: 'soon', soon: true, defaultAgent: false }
+    ]
+  },
+  {
+    id: 'quality', label: 'QUALITY & TRAINING', icon: '🎓',
+    items: [
+      { key: 'qt_soon', label: 'Quality & Training Hub', action: 'soon', soon: true, defaultAgent: false }
+    ]
+  },
+  {
+    id: 'finance', label: 'FINANCE & REPORTS', icon: '💳',
+    items: [
+      { key: 'fn_payroll', label: 'Payroll Management', action: 'soon', soon: true, defaultAgent: false },
+      { key: 'fn_expense', label: 'Expense Management', action: 'soon', soon: true, defaultAgent: false },
+      { key: 'fn_salary', label: 'Salary Slips', action: 'soon', soon: true, defaultAgent: false },
+      { key: 'fn_reports', label: 'Reports & Analytics', action: 'reports', defaultAgent: false },
+      { key: 'fn_export_center', label: 'Export Center', action: 'soon', soon: true, defaultAgent: false }
+    ]
+  },
+  {
+    id: 'automation', label: 'AUTOMATION & AI', icon: '✦',
+    items: [
+      { key: 'ai_workflow', label: 'Workflow Builder', action: 'soon', soon: true, defaultAgent: false },
+      { key: 'ai_followups', label: 'Automated Follow-ups', action: 'soon', soon: true, defaultAgent: false },
+      { key: 'ai_notif', label: 'Smart Notifications', action: 'soon', soon: true, defaultAgent: false },
+      { key: 'ai_insights', label: 'AI Insights', action: 'soon', soon: true, defaultAgent: false }
+    ]
+  },
+  {
+    id: 'admin_sec', label: 'ADMINISTRATION', icon: '🛡', adminOnly: true,
+    items: [
+      { key: 'ad_users', label: 'User Management (Add Agents)', action: 'user_mgmt', defaultAgent: false },
+      { key: 'ad_roles', label: 'Roles & Permissions', action: 'roles_perm', defaultAgent: false },
+      { key: 'ad_logs', label: 'Activity Logs', action: 'activity_logs', defaultAgent: false },
+      { key: 'ad_settings', label: 'System Settings', action: 'status_mgr', defaultAgent: false },
+      { key: 'ad_backup', label: 'Backup & Recovery', action: 'soon', soon: true, defaultAgent: false }
+    ]
+  }
+];
+
+let agentPermissionsMap = {};
+try { agentPermissionsMap = JSON.parse(localStorage.getItem('boattv-agent-permissions-v1') || '{}'); } catch(e) {}
+
+function defaultPermsForAgent(){
+  const p = {};
+  WORKSPACE_MODULES.forEach(mod => {
+    if (mod.adminOnly) return;
+    mod.items.forEach(it => { p[it.key] = !!it.defaultAgent; });
+  });
+  return p;
+}
+function getUserPermissions(userId, role){
+  if (role === 'admin') {
+    const all = {};
+    WORKSPACE_MODULES.forEach(m => m.items.forEach(it => { all[it.key] = true; }));
+    return all;
+  }
+  const base = defaultPermsForAgent();
+  const saved = agentPermissionsMap[String(userId)] || {};
+  return { ...base, ...saved };
+}
+function hasPerm(permKey){
+  if (!profile) return false;
+  if (profile.role === 'admin') return true;
+  const p = getUserPermissions(currentUser?.id, profile.role);
+  return !!p[permKey];
+}
+async function loadAgentPermissionsConfig(){
+  try {
+    const { data, error } = await sb.from('crm_status_settings').select('config').eq('id', 2).maybeSingle();
+    if (!error && data?.config?.agentPermissions) {
+      agentPermissionsMap = data.config.agentPermissions;
+      try { localStorage.setItem('boattv-agent-permissions-v1', JSON.stringify(agentPermissionsMap)); } catch(e) {}
+    }
+  } catch(e) {}
+}
+
+function renderWorkspaceSidebar(){
+  const nav = $('workspaceNav');
+  if (!nav || !profile) return;
+  const isAdmin = profile.role === 'admin';
+  const perms = getUserPermissions(currentUser?.id, profile.role);
+  if ($('wsSidebarTitle')) $('wsSidebarTitle').textContent = isAdmin ? 'Admin Control Center' : 'My Workspace';
+  if ($('wsSidebarFoot')) $('wsSidebarFoot').textContent = isAdmin
+    ? 'Admin View: Full access + Agent Permission Control'
+    : 'Your modules are managed by your Admin.';
+
+  let html = `<button class="workspace-item" type="button" onclick="openWorkspacePanel('profile')" style="margin-bottom:6px"><span class="ws-icon">♙</span><span>My Profile (${esc(profile.full_name||'User')})</span><span class="ws-chevron">›</span></button>`;
+
+  WORKSPACE_MODULES.forEach((mod, idx) => {
+    if (mod.adminOnly && !isAdmin) return;
+    const visibleItems = mod.items.filter(it => isAdmin || perms[it.key]);
+    if (!visibleItems.length) return;
+    const openByDefault = idx < 2 ? ' open' : '';
+    html += `<div class="ws-cat-group${openByDefault}">
+      <button class="ws-cat-header" type="button" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ws-cat-left"><span class="ws-cat-badge">${mod.icon}</span><span>${esc(mod.label)}</span></span>
+        <span class="ws-chevron">⌄</span>
+      </button>
+      <div class="ws-cat-list">
+        ${visibleItems.map(it => `
+          <button class="ws-sub-btn" type="button" onclick="handleWorkspaceAction('${esc(it.action)}','${esc(it.label)}')">
+            <span>${esc(it.label)}</span>
+            ${it.soon ? '<span class="ws-soon-pill">Soon</span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+    </div>`;
+  });
+
+  nav.innerHTML = html;
+}
+
+function handleWorkspaceAction(action, label){
+  toggleWorkspace(false);
+  if (action === 'dashboard') {
+    if (!hasPerm('ov_dashboard')) { showToast('Dashboard access is not enabled for your account.', 'error'); return; }
+    tab('dashboardPage');
+    return;
+  }
+  if (action === 'bookings') {
+    if (!hasPerm('bm_bookings')) { showToast('Bookings access is not enabled for your account.', 'error'); return; }
+    tab('bookings');
+    return;
+  }
+  if (action === 'calendar') {
+    if (!hasPerm('bm_live_cal') && !hasPerm('ov_calendar')) { showToast('Calendar access is not enabled for your account.', 'error'); return; }
+    tab('calendar');
+    return;
+  }
+  if (action === 'new_booking') {
+    if (!hasPerm('bm_new')) { showToast('New Booking access is not enabled for your account.', 'error'); return; }
+    tab('new');
+    return;
+  }
+  if (action === 'import_export') {
+    if (!hasPerm('bm_export')) { showToast('Import/Export access is not enabled for your account.', 'error'); return; }
+    tab('bookings');
+    document.querySelector('.sheet-data-trigger')?.click();
+    return;
+  }
+  if (action === 'notifications') {
+    openNotificationsModal();
+    return;
+  }
+  if (action === 'reports') {
+    openWorkspacePanel('reports');
+    return;
+  }
+  if (action === 'roles_perm') {
+    openRolesPermModal();
+    return;
+  }
+  if (action === 'status_mgr') {
+    openStatusManager();
+    return;
+  }
+  if (action === 'team_perf' || action === 'kpi' || action === 'leaderboard' || action === 'targets') {
+    openPerformanceModule(action, label);
+    return;
+  }
+  if (action === 'directory') {
+    openDirectoryModule();
+    return;
+  }
+  if (action === 'user_mgmt') {
+    openUserMgmtModule();
+    return;
+  }
+  if (action === 'soon') {
+    showToast(`🚀 "${label}" module will be added soon in the next phase!`);
+    return;
+  }
+  // Clean Phase-1 preview modal for upcoming HR / Operations / Logs modules
+  $('crmModuleTitle').textContent = label;
+  $('crmModuleSub').textContent = 'Phase-by-phase rollout • Module structure ready';
+  $('crmModuleBody').innerHTML = `<div class="notice"><b>${esc(label)}</b> is enabled in your navigation and will be connected to live data in the next rollout step.</div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+
+// ====== LIVE CRM NOTIFICATIONS & ACTIVITY TRACKER ======
+let crmNotifications = [];
+let activeNotifFilter = 'all';
+let lastBookingsSnapshot = null;
+
+try {
+  crmNotifications = JSON.parse(localStorage.getItem('boattv-crm-notifications-v1') || '[]');
+} catch(e) { crmNotifications = []; }
+
+function saveCrmNotificationsLocal(){
+  try {
+    localStorage.setItem('boattv-crm-notifications-v1', JSON.stringify(crmNotifications.slice(0, 250)));
+  } catch(e) {}
+}
+
+function getNotifReadIds(){
+  try {
+    return new Set(JSON.parse(localStorage.getItem('boattv-notif-read-' + (currentUser?.id || 'guest')) || '[]'));
+  } catch(e) { return new Set(); }
+}
+
+function saveNotifReadIds(setObj){
+  try {
+    localStorage.setItem('boattv-notif-read-' + (currentUser?.id || 'guest'), JSON.stringify([...setObj].slice(-400)));
+  } catch(e) {}
+}
+
+function getScopedNotifications(){
+  if (!profile || !currentUser) return [];
+  if (profile.role === 'admin') return crmNotifications;
+  const uid = String(currentUser.id);
+  return crmNotifications.filter(n =>
+    String(n.agentId || '') === uid ||
+    String(n.actorId || '') === uid ||
+    n.broadcast === true
+  );
+}
+
+function updateNotifBadge(){
+  const badge = $('notifUnreadBadge');
+  if (!badge) return;
+  const scoped = getScopedNotifications();
+  const readSet = getNotifReadIds();
+  const unread = scoped.filter(n => !readSet.has(String(n.id))).length;
+  badge.textContent = unread > 99 ? '99+' : String(unread);
+  badge.classList.toggle('hidden', unread === 0);
+}
+
+async function logCrmNotification({ type = 'update', icon = '🔔', title, detail = '', agentId = null, broadcast = false }){
+  if (!title) return;
+  const entry = {
+    id: 'ntf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    type,
+    icon,
+    title,
+    detail,
+    actorId: currentUser?.id || '',
+    actorName: profile?.full_name || profile?.email || currentUser?.email || 'Team Member',
+    actorRole: profile?.role || 'agent',
+    agentId: agentId ? String(agentId) : (currentUser?.id ? String(currentUser.id) : ''),
+    broadcast,
+    createdAt: new Date().toISOString()
+  };
+  crmNotifications.unshift(entry);
+  if (crmNotifications.length > 250) crmNotifications.length = 250;
+  saveCrmNotificationsLocal();
+  updateNotifBadge();
+
+  // Also persist shared activity feed in Supabase crm_status_settings (id: 3) so Admin sees all team updates across browsers
+  try {
+    if (sb && currentUser) {
+      await sb.from('crm_status_settings').upsert({
+        id: 3,
+        config: { notifications: crmNotifications.slice(0, 150) },
+        updated_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+    }
+  } catch(e) {}
+}
+
+async function loadSharedNotifications(){
+  try {
+    if (!sb) return;
+    const { data, error } = await sb.from('crm_status_settings').select('config').eq('id', 3).maybeSingle();
+    if (!error && Array.isArray(data?.config?.notifications)) {
+      const mergedMap = new Map();
+      [...data.config.notifications, ...crmNotifications].forEach(item => {
+        if (item && item.id && !mergedMap.has(item.id)) mergedMap.set(item.id, item);
+      });
+      crmNotifications = [...mergedMap.values()]
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+        .slice(0, 250);
+      saveCrmNotificationsLocal();
+    }
+  } catch(e) {}
+  updateNotifBadge();
+}
+
+function detectExternalBookingDiffs(latestBookings){
+  if (!Array.isArray(latestBookings)) return;
+  const nextSnap = new Map();
+  latestBookings.forEach(b => {
+    nextSnap.set(String(b.id), {
+      customer_name: b.customer_name || 'Unknown',
+      phone: b.phone || '',
+      status: b.status || '',
+      trial_date: b.trial_date || '',
+      trial_time: String(b.trial_time || '').slice(0, 5),
+      follow_up_date: b.follow_up_date || '',
+      follow_up_time: String(b.follow_up_time || '').slice(0, 5),
+      notes: getCleanManualNote(b),
+      agent_id: String(b.agent_id || ''),
+      agent_name: b.profiles?.full_name || 'Agent'
+    });
+  });
+
+  if (lastBookingsSnapshot) {
+    let added = 0, changed = 0;
+    for (const [id, cur] of nextSnap.entries()) {
+      const prev = lastBookingsSnapshot.get(id);
+      if (!prev) {
+        added++;
+        if (added <= 3) {
+          crmNotifications.unshift({
+            id: 'sync_add_' + id + '_' + Date.now(),
+            type: 'booking',
+            icon: '🆕',
+            title: `New booking synced: ${cur.customer_name} (${cur.phone})`,
+            detail: `Agent: ${cur.agent_name} • Trial: ${cur.trial_date || '—'} ${cur.trial_time || ''}`,
+            actorId: cur.agent_id,
+            actorName: cur.agent_name,
+            agentId: cur.agent_id,
+            broadcast: false,
+            createdAt: new Date().toISOString()
+          });
+        }
+      } else if (
+        prev.status !== cur.status ||
+        prev.trial_date !== cur.trial_date ||
+        prev.trial_time !== cur.trial_time ||
+        prev.follow_up_date !== cur.follow_up_date ||
+        prev.notes !== cur.notes ||
+        prev.agent_id !== cur.agent_id
+      ) {
+        changed++;
+        if (changed <= 3) {
+          const what = prev.status !== cur.status
+            ? `Status: ${prev.status} → ${cur.status}`
+            : prev.agent_id !== cur.agent_id
+              ? `Reassigned to ${cur.agent_name}`
+              : 'Booking details / follow-up updated';
+          crmNotifications.unshift({
+            id: 'sync_upd_' + id + '_' + Date.now(),
+            type: prev.status !== cur.status ? 'status' : 'update',
+            icon: cur.status === 'Sale' ? '💰' : '🔄',
+            title: `Updated: ${cur.customer_name} (${cur.phone})`,
+            detail: `${what} • Agent: ${cur.agent_name}`,
+            actorId: cur.agent_id,
+            actorName: cur.agent_name,
+            agentId: cur.agent_id,
+            broadcast: false,
+            createdAt: new Date().toISOString()
+          });
+        }
+      }
+    }
+    if (added > 0 || changed > 0) {
+      saveCrmNotificationsLocal();
+      updateNotifBadge();
+    }
+  }
+  lastBookingsSnapshot = nextSnap;
+}
+
+function formatNotifTime(iso){
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+function setNotifFilter(f, btn){
+  activeNotifFilter = f;
+  renderNotificationsList();
+}
+
+function markAllNotificationsRead(){
+  const scoped = getScopedNotifications();
+  const readSet = getNotifReadIds();
+  scoped.forEach(n => readSet.add(String(n.id)));
+  saveNotifReadIds(readSet);
+  updateNotifBadge();
+  renderNotificationsList();
+  showToast('All notifications marked as read.');
+}
+
+function clearLocalNotifications(){
+  if (!confirm('Clear notification history from this list?')) return;
+  crmNotifications = [];
+  saveCrmNotificationsLocal();
+  updateNotifBadge();
+  renderNotificationsList();
+}
+
+function openNotificationsModal(){
+  const isAdmin = profile?.role === 'admin';
+  $('crmModuleTitle').textContent = isAdmin ? '🔔 All CRM Notifications (Admin Feed)' : '🔔 My CRM Notifications';
+  $('crmModuleSub').textContent = isAdmin
+    ? 'Real-time log of every booking, status change, sale, edit, import & delete across the team'
+    : 'Real-time updates for your bookings, status changes, assignments & team announcements';
+  renderNotificationsList();
+  $('crmModuleModal').classList.remove('hidden');
+
+  // Automatically mark visible notifications as read after opening
+  const scoped = getScopedNotifications();
+  const readSet = getNotifReadIds();
+  scoped.forEach(n => readSet.add(String(n.id)));
+  saveNotifReadIds(readSet);
+  updateNotifBadge();
+}
+
+function renderNotificationsList(){
+  const body = $('crmModuleBody');
+  if (!body) return;
+  const scoped = getScopedNotifications();
+  const readSet = getNotifReadIds();
+  const filtered = scoped.filter(n => {
+    if (activeNotifFilter === 'all') return true;
+    if (activeNotifFilter === 'sales') return n.type === 'sale' || /sale/i.test(n.title + ' ' + n.detail);
+    if (activeNotifFilter === 'booking') return n.type === 'booking' || n.type === 'import';
+    if (activeNotifFilter === 'status') return n.type === 'status';
+    if (activeNotifFilter === 'edit') return n.type === 'update' || n.type === 'bulk' || n.type === 'delete';
+    return true;
+  });
+
+  const filters = [
+    ['all', `All (${scoped.length})`],
+    ['booking', 'New / Imported'],
+    ['status', 'Status Changes'],
+    ['sales', 'Sales 🎉'],
+    ['edit', 'Edits & Bulk']
+  ];
+
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="notif-filters">
+        ${filters.map(([k, lbl]) => `<button type="button" class="${activeNotifFilter===k?'active':''}" onclick="setNotifFilter('${k}',this)">${lbl}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="secondary" style="padding:5px 10px;font-size:11.5px" onclick="markAllNotificationsRead()">✓ Mark all read</button>
+        <button type="button" class="secondary" style="padding:5px 10px;font-size:11.5px" onclick="clearLocalNotifications()">Clear</button>
+      </div>
+    </div>
+    <div class="notif-feed">
+      ${filtered.length ? filtered.map(n => `
+        <div class="notif-item ${!readSet.has(String(n.id)) ? 'unread' : ''}">
+          <div class="notif-icon-box">${esc(n.icon || '🔔')}</div>
+          <div class="notif-body">
+            <div class="notif-title">${esc(n.title)}</div>
+            ${n.detail ? `<div class="notif-desc">${esc(n.detail)}</div>` : ''}
+            <div class="notif-meta">
+              <span class="notif-actor-pill">${esc(n.actorName || 'System')}</span>
+              <span>• ${esc(formatNotifTime(n.createdAt))}</span>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="notice">No notifications recorded yet. Any new booking, status change, cell edit, bulk update, import, or delete in the CRM will appear here automatically!</div>'}
+    </div>
+  `;
+}
+
+function closeCrmModuleModal(){ $('crmModuleModal')?.classList.add('hidden'); }
+
+function openPerformanceModule(kind, title){
+  const isAdmin = profile?.role === 'admin';
+  const rows = agents.map(a => {
+    const mine = bookings.filter(b => String(b.agent_id) === String(a.id));
+    const done = mine.filter(b => b.status === 'Trial Done').length;
+    const sales = mine.filter(b => b.status === 'Sale').length;
+    const conv = mine.length ? Math.round((sales / mine.length) * 100) : 0;
+    return { name: a.full_name || a.email || 'Agent', total: mine.length, done, sales, conv };
+  }).sort((x, y) => y.sales - x.sales || y.done - x.done);
+
+  $('crmModuleTitle').textContent = `📈 ${title}`;
+  $('crmModuleSub').textContent = isAdmin ? 'Live team performance calculated from current CRM bookings' : 'Your live performance summary';
+  $('crmModuleBody').innerHTML = `
+    <div class="tablewrap">
+      <table style="min-width:480px">
+        <thead><tr><th>Agent</th><th>Total Trials</th><th>Trial Done</th><th>Sales</th><th>Conversion %</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${r.total}</td><td>${r.done}</td><td>${r.sales}</td><td><b>${r.conv}%</b></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No records yet.</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+function openDirectoryModule(){
+  $('crmModuleTitle').textContent = '👥 Employee Directory';
+  $('crmModuleSub').textContent = `Active team members (${agents.length})`;
+  $('crmModuleBody').innerHTML = `
+    <div class="tablewrap">
+      <table style="min-width:460px">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody>
+          ${agents.map(a => `<tr><td><b>${esc(a.full_name||'—')}</b></td><td>${esc(a.email||'—')}</td><td>${esc(a.role||'agent')}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+function openUserMgmtModule(){
+  if (profile?.role !== 'admin') { showToast('Only Admin can manage users.', 'error'); return; }
+  $('crmModuleTitle').textContent = '🛡 User Management';
+  $('crmModuleSub').textContent = 'Manage team accounts and assign module access';
+  $('crmModuleBody').innerHTML = `
+    <p class="small muted">Currently active team accounts in Supabase:</p>
+    <div class="tablewrap" style="margin-bottom:12px">
+      <table style="min-width:480px">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Permissions</th></tr></thead>
+        <tbody>
+          ${agents.map(a => `<tr>
+            <td><b>${esc(a.full_name||'—')}</b></td>
+            <td>${esc(a.email||'—')}</td>
+            <td>${esc(a.role||'agent')}</td>
+            <td><button type="button" class="secondary small" onclick="closeCrmModuleModal();openRolesPermModal('${esc(a.id)}')">Edit Access</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="notice small">Note: Creating brand-new login IDs directly from the browser requires a Supabase Admin Edge Function (so your current Admin session does not get logged out). We can wire that up in the User Management phase!</div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+function openRolesPermModal(preselectAgentId){
+  if (profile?.role !== 'admin') { showToast('Only Admin can edit Roles & Permissions.', 'error'); return; }
+  const nonAdmins = agents.filter(a => a.role !== 'admin');
+  const list = nonAdmins.length ? nonAdmins : agents;
+  const sel = $('permAgentSelect');
+  sel.innerHTML = list.map(a => `<option value="${esc(a.id)}">${esc(a.full_name || a.email || a.id)} (${esc(a.role || 'agent')})</option>`).join('');
+  if (preselectAgentId && list.some(a => String(a.id) === String(preselectAgentId))) {
+    sel.value = preselectAgentId;
+  }
+  renderAgentPermissionForm(sel.value);
+  $('rolesPermModal').classList.remove('hidden');
+}
+function closeRolesPermModal(){ $('rolesPermModal')?.classList.add('hidden'); }
+
+function renderAgentPermissionForm(agentId){
+  const body = $('permMatrixBody');
+  if (!body || !agentId) return;
+  const target = agents.find(a => String(a.id) === String(agentId));
+  const perms = getUserPermissions(agentId, target?.role || 'agent');
+  body.innerHTML = `<div class="perm-grid">${WORKSPACE_MODULES.filter(m => !m.adminOnly).map(mod => `
+    <div class="perm-card">
+      <h4>${mod.icon} ${esc(mod.label)}</h4>
+      ${mod.items.map(it => `
+        <label class="perm-check">
+          <input type="checkbox" data-perm-key="${esc(it.key)}" ${perms[it.key] ? 'checked' : ''}>
+          <span>${esc(it.label)}${it.soon ? ' <small class="muted">(Soon)</small>' : ''}</span>
+        </label>
+      `).join('')}
+    </div>
+  `).join('')}</div>`;
+}
+
+function applyPermPreset(mode){
+  const body = $('permMatrixBody');
+  if (!body) return;
+  body.querySelectorAll('input[data-perm-key]').forEach(cb => {
+    const k = cb.dataset.permKey;
+    if (mode === 'minimal') {
+      cb.checked = ['ov_dashboard', 'bm_live_cal', 'bm_new', 'bm_bookings'].includes(k);
+    } else if (mode === 'senior') {
+      cb.checked = !k.includes('soon') && k !== 'bm_delete';
+    } else {
+      const item = WORKSPACE_MODULES.flatMap(m => m.items).find(x => x.key === k);
+      cb.checked = !!item?.defaultAgent;
+    }
+  });
+}
+
+async function saveAgentPermissions(){
+  if (profile?.role !== 'admin') return;
+  const agentId = $('permAgentSelect')?.value;
+  if (!agentId) return;
+  const next = {};
+  $('permMatrixBody').querySelectorAll('input[data-perm-key]').forEach(cb => {
+    next[cb.dataset.permKey] = cb.checked;
+  });
+  agentPermissionsMap[String(agentId)] = next;
+  try { localStorage.setItem('boattv-agent-permissions-v1', JSON.stringify(agentPermissionsMap)); } catch(e) {}
+  const { error } = await sb.from('crm_status_settings').upsert({
+    id: 2,
+    config: { agentPermissions: agentPermissionsMap },
+    updated_by: currentUser.id,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'id' });
+  if (error) {
+    showToast('Saved on this browser (Supabase shared sync note: ' + error.message + ')', 'error');
+  } else {
+    showToast('✨ Agent access permissions saved!');
+  }
+  closeRolesPermModal();
+  renderWorkspaceSidebar();
+}
+
+function filterWorkspaceMenu(query){
+  const q=String(query||'').trim().toLowerCase();
+  const nav=$('workspaceNav');
+  if(!nav)return;
+  nav.querySelectorAll('.ws-cat-group').forEach(grp=>{
+    const headerTxt=(grp.querySelector('.ws-cat-header')?.innerText||'').toLowerCase();
+    const btns=[...grp.querySelectorAll('.ws-sub-btn')];
+    let anyMatch=false;
+    btns.forEach(btn=>{
+      const match=!q || headerTxt.includes(q) || btn.innerText.toLowerCase().includes(q);
+      btn.style.display=match?'flex':'none';
+      if(match) anyMatch=true;
+    });
+    grp.style.display=anyMatch?'block':'none';
+    if(q && anyMatch) grp.classList.add('open');
+  });
+}
 function toggleWorkspace(force){
   const side=$('workspaceSidebar'),back=$('workspaceBackdrop'),btn=$('workspaceToggle');
   if(!side)return;
   const open=typeof force==='boolean'?force:!side.classList.contains('open');
+  if(open){
+    if($('wsMenuSearch')) $('wsMenuSearch').value='';
+    renderWorkspaceSidebar();
+  }
   side.classList.toggle('open',open);back.classList.toggle('show',open);
   side.setAttribute('aria-hidden',String(!open));btn?.setAttribute('aria-expanded',String(open));
 }
@@ -516,7 +1348,7 @@ function openWorkspacePanel(kind){
     title.textContent=kind==='admin'?'Admin account':'My Profile';
     content=`<div class="workspace-metric"><span class="muted small">Name</span><b>${esc(profile.full_name||'—')}</b></div><div class="workspace-metric" style="margin-top:9px"><span class="muted small">Email</span><div>${esc(profile.email||currentUser?.email||'—')}</div></div><div class="workspace-metric" style="margin-top:9px"><span class="muted small">Role</span><div>${esc(profile.role||'Agent')}</div></div>`;
   }else if(kind==='reports'){
-    if(profile.role!=='admin'){showToast('Admin access is required for reports.','error');return}
+    if(!hasPerm('fn_reports')){showToast('Reports access is not enabled for your account.','error');return}
     const total=bookings.length,done=bookings.filter(b=>b.status==='Trial Done').length,upcoming=bookings.filter(b=>b.status==='Upcoming Trial').length,agentsCount=agents.length;
     title.textContent='Reports & Analytics';
     content=`<p class="muted small">Live overview calculated from the bookings currently available to your account.</p><div class="workspace-metrics"><div class="workspace-metric"><span class="muted small">Total bookings</span><b>${total}</b></div><div class="workspace-metric"><span class="muted small">Completed trials</span><b>${done}</b></div><div class="workspace-metric"><span class="muted small">Upcoming trials</span><b>${upcoming}</b></div><div class="workspace-metric"><span class="muted small">Team members</span><b>${agentsCount}</b></div></div>`;
@@ -526,13 +1358,131 @@ function openWorkspacePanel(kind){
 function syncWorkspacePermissions(){
   const admin=profile?.role==='admin';
   document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!admin));
-  ['adminWorkspaceGroup','adminSettingsGroup','reportsGroup'].forEach(id=>$(id)?.classList.toggle('hidden',!admin));
-  $('agentSettingsGroup')?.classList.toggle('hidden',admin);
+  // Enforce top-tab visibility based on Admin-assigned permissions
+  const calTab=document.querySelector('[data-tab="calendar"]');
+  const newTab=document.querySelector('[data-tab="new"]');
+  if(calTab) calTab.classList.toggle('hidden', !admin && !hasPerm('bm_live_cal') && !hasPerm('ov_calendar'));
+  if(newTab) newTab.classList.toggle('hidden', !admin && !hasPerm('bm_new'));
+  renderWorkspaceSidebar();
 }
 
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function setQuickFilter(k,btn){activeQuickFilter=k;document.querySelectorAll('#quickFilters button').forEach(x=>x.classList.toggle('active',x===btn));renderBookings()}
-function matchesQuickDate(b){if(activeQuickFilter==='all')return true;const d=new Date((b.trial_date||'')+'T00:00:00');if(isNaN(d))return false;const n=new Date();n.setHours(0,0,0,0);const t=new Date(n);t.setDate(t.getDate()+1);if(activeQuickFilter==='today')return dateKey(d)===dateKey(n);if(activeQuickFilter==='tomorrow')return dateKey(d)===dateKey(t);if(activeQuickFilter==='overdue')return d<n&&!['Sale','Not Interested','Trial Done'].includes(b.status);if(activeQuickFilter==='week'){const e=new Date(n);e.setDate(e.getDate()+7);return d>=n&&d<e}return true}
+function setCurrentBookingMonth(){
+  const inp=$('bookingMonthPick');
+  if(inp){ inp.value=currentLocalDate().slice(0,7); renderDashboardPage(); crmPage.bookings=1; renderBookings(); }
+}
+function clearBookingMonth(){
+  const inp=$('bookingMonthPick');
+  if(inp){ inp.value=''; renderDashboardPage(); crmPage.bookings=1; renderBookings(); }
+}
+function getScopedDashboardBookings(){
+  if(!profile || !currentUser) return [];
+  if(profile.role === 'admin') return bookings;
+  return bookings.filter(b => String(b.agent_id) === String(currentUser.id));
+}
+function calcConversionRate(salesCount, trialDoneCount, totalCount){
+  const denom = trialDoneCount > 0 ? trialDoneCount : totalCount;
+  if(!denom) return 0;
+  return Math.round((salesCount / denom) * 100);
+}
+function renderDashboardPage(){
+  const isAdmin = profile?.role === 'admin';
+  const scopedAll = getScopedDashboardBookings();
+  const monthRows = scopedAll.filter(b => matchesMonthFilter(b));
+  const today = currentLocalDate();
+
+  // Update Role Headers & Labels
+  if($('dashTitleText')) $('dashTitleText').textContent = isAdmin ? '📊 Admin Dashboard Overview' : '📊 My Performance Dashboard';
+  if($('dashRoleBadge')){
+    $('dashRoleBadge').textContent = isAdmin ? 'Admin View' : 'Agent View';
+    $('dashRoleBadge').className = 'dash-role-badge ' + (isAdmin ? 'ceo' : 'agent');
+  }
+  if($('dashSubtitleText')){
+    $('dashSubtitleText').textContent = isAdmin
+      ? 'Full team data, sales count, conversion rate & individual agent breakdown'
+      : `Showing only your own bookings, trials, sales & conversion (${profile?.full_name || 'Agent'})`;
+  }
+  if($('lblToday')) $('lblToday').textContent = isAdmin ? "Team Today's Bookings" : "My Today's Bookings";
+  if($('lblUpcoming')) $('lblUpcoming').textContent = isAdmin ? 'Team Upcoming' : 'My Upcoming';
+  if($('lblDone')) $('lblDone').textContent = isAdmin ? 'Completed Trials' : 'My Completed Trials';
+  if($('lblSales')) $('lblSales').textContent = isAdmin ? 'Total Team Sales' : 'My Sales';
+  if($('lblConv')) $('lblConv').textContent = isAdmin ? 'Team Conversion %' : 'My Conversion %';
+  if($('dashPipelineTitle')) $('dashPipelineTitle').textContent = isAdmin ? '📌 Team Status Pipeline' : '📌 My Status Pipeline';
+  if($('dashAgentTableTitle')) $('dashAgentTableTitle').textContent = isAdmin ? '👥 All Agents Summary' : '👤 My Summary';
+
+  // KPI calculations (respects selected Month View when chosen, or overall for Today)
+  const kpiSource = ($('bookingMonthPick')?.value) ? monthRows : scopedAll;
+  const todayCount = scopedAll.filter(b => b.trial_date === today).length;
+  const upcomingCount = kpiSource.filter(b => b.trial_date >= today && ['Upcoming Trial','Pending Trial','Upcoming'].includes(b.status)).length;
+  const doneCount = kpiSource.filter(b => b.status === 'Trial Done' || b.status === 'Sale').length;
+  const salesCount = kpiSource.filter(b => b.status === 'Sale').length;
+  const convRate = calcConversionRate(salesCount, doneCount, kpiSource.length);
+
+  if($('sToday')) $('sToday').textContent = todayCount;
+  if($('sUpcoming')) $('sUpcoming').textContent = upcomingCount;
+  if($('sDone')) $('sDone').textContent = doneCount;
+  if($('sSales')) $('sSales').textContent = salesCount;
+  if($('sConv')) $('sConv').textContent = convRate + '%';
+
+  updateMonthSummaryPills(monthRows);
+
+  // Status breakdown bars for the selected month
+  const statusBox = $('dashStatusBars');
+  if(statusBox){
+    const counts = new Map();
+    monthRows.forEach(b => { const s = b.status || 'Upcoming Trial'; counts.set(s, (counts.get(s) || 0) + 1); });
+    const sorted = [...counts.entries()].sort((a,b) => b[1] - a[1]).slice(0, 7);
+    const maxVal = sorted[0]?.[1] || 1;
+    statusBox.innerHTML = sorted.map(([st, cnt]) => {
+      const pct = Math.max(6, Math.round((cnt / maxVal) * 100));
+      return `<div class="dash-bar-row"><div class="dash-bar-top"><span>${esc(st)}</span><span>${cnt}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('') || '<p class="muted small">No bookings in this period.</p>';
+  }
+
+  // Team / Agent summary table (CEO sees all agents sorted by Sales & Trials; Agent sees only self)
+  const agentBody = $('dashAgentRows');
+  if(agentBody){
+    const list = isAdmin ? agents : agents.filter(a => String(a.id) === String(currentUser?.id));
+    const summaryRows = list.map(a => {
+      const mine = monthRows.filter(b => String(b.agent_id) === String(a.id));
+      const done = mine.filter(b => b.status === 'Trial Done' || b.status === 'Sale').length;
+      const sales = mine.filter(b => b.status === 'Sale').length;
+      const conv = calcConversionRate(sales, done, mine.length);
+      return { name: a.full_name || a.email || 'Agent', total: mine.length, done, sales, conv };
+    });
+    if(isAdmin){
+      summaryRows.sort((a,b) => b.sales - a.sales || b.done - a.done || b.total - a.total);
+    }
+    agentBody.innerHTML = summaryRows.map(r => `<tr>
+      <td><b>${esc(r.name)}</b></td>
+      <td>${r.total}</td>
+      <td>${r.done}</td>
+      <td><b>${r.sales}</b></td>
+      <td><span class="conv-pill ${r.conv===0?'zero':''}">${r.conv}%</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="muted">No records found.</td></tr>';
+  }
+}
+function matchesMonthFilter(b){
+  const m=$('bookingMonthPick')?.value||'';
+  if(!m)return true;
+  const field=$('bookingMonthField')?.value||'trial_date';
+  const raw = field==='booking_date' ? (b.booking_date||b.created_at||'') : (b.trial_date||'');
+  return String(raw).slice(0,7)===m;
+}
+function updateMonthSummaryPills(rows){
+  const box=$('monthSummaryPills');
+  if(!box)return;
+  const m=$('bookingMonthPick')?.value||'';
+  const label=m ? m : 'All Months';
+  const total=rows.length;
+  const done=rows.filter(b=>b.status==='Trial Done'||b.status==='Sale').length;
+  const sales=rows.filter(b=>b.status==='Sale').length;
+  const conv=calcConversionRate(sales,done,total);
+  const upcoming=rows.filter(b=>['Upcoming Trial','Pending Trial','Upcoming'].includes(b.status)).length;
+  box.innerHTML=`<span class="m-pill">${esc(label)}: <b>${total}</b></span><span class="m-pill">Upcoming: <b>${upcoming}</b></span><span class="m-pill">Trial Done: <b>${done}</b></span><span class="m-pill">Sales: <b>${sales}</b></span><span class="m-pill">Conversion: <b>${conv}%</b></span>`;
+}
+function matchesQuickDate(b){if(!matchesMonthFilter(b))return false;if(activeQuickFilter==='all')return true;const d=new Date((b.trial_date||'')+'T00:00:00');if(isNaN(d))return false;const n=new Date();n.setHours(0,0,0,0);const t=new Date(n);t.setDate(t.getDate()+1);if(activeQuickFilter==='today')return dateKey(d)===dateKey(n);if(activeQuickFilter==='tomorrow')return dateKey(d)===dateKey(t);if(activeQuickFilter==='overdue')return d<n&&!['Sale','Not Interested','Trial Done'].includes(b.status);if(activeQuickFilter==='week'){const e=new Date(n);e.setDate(e.getDate()+7);return d>=n&&d<e}return true}
 function toggleBookingSelected(id,on){if(on)selectedBookingIds.add(String(id));else selectedBookingIds.delete(String(id));updateBulkBar();syncRowSelectionUI()}
 function closeAllBulkMenus(){
   document.querySelectorAll('.sheet-bulk-menu.open').forEach(m=>m.classList.remove('open'));
@@ -751,6 +1701,13 @@ async function applyBulkEditModal(){
   closeBulkEditModal();
   if(updatedCount>0){
     showToast(`✨ Updated ${updatedCount} selected row(s) successfully!`);
+    await logCrmNotification({
+      type: 'bulk',
+      icon: '⚡',
+      title: `Bulk edited ${updatedCount} booking(s)`,
+      detail: `Updated across ${updatedCount} selected rows`,
+      broadcast: true
+    });
     await loadData();
     syncRowSelectionUI();
     updateBulkBar();
@@ -775,11 +1732,17 @@ async function bulkUpdateStatus(){
     const {error}=await sb.from('bookings').update({status}).in('id',ids);
     if(error){showToast('Could not update selected bookings: '+error.message,'error');return}
   }
-  clearSelected();showToast('Selected booking statuses have been updated.');await loadData();
+  clearSelected();showToast('Selected booking statuses have been updated.');
+  await logCrmNotification({ type: status === 'Sale' ? 'sale' : 'status', icon: '⚡', title: `Bulk status update: ${ids.length} booking(s) → ${status}`, broadcast: true });
+  await loadData();
 }
-async function bulkAssignAgent(){if(!requireBulkAdmin(true))return;const ids=selectedBookings().map(b=>b.id),agentId=$('bulkAgent')?.value;if(!agentId){showToast('Choose an agent first.','error');return}const name=agents.find(a=>String(a.id)===String(agentId))?.full_name||'the selected agent';if(!confirm(`Assign ${ids.length} selected booking(s) to ${name}?`))return;const {error}=await sb.from('bookings').update({agent_id:agentId}).in('id',ids);if(error){showToast('Could not assign selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected bookings assigned successfully.');await loadData()}
+async function bulkAssignAgent(){if(!requireBulkAdmin(true))return;const ids=selectedBookings().map(b=>b.id),agentId=$('bulkAgent')?.value;if(!agentId){showToast('Choose an agent first.','error');return}const name=agents.find(a=>String(a.id)===String(agentId))?.full_name||'the selected agent';if(!confirm(`Assign ${ids.length} selected booking(s) to ${name}?`))return;const {error}=await sb.from('bookings').update({agent_id:agentId}).in('id',ids);if(error){showToast('Could not assign selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected bookings assigned successfully.');
+await logCrmNotification({ type: 'bulk', icon: '👥', title: `Bulk assigned ${ids.length} booking(s) to ${name}`, agentId: agentId, broadcast: true });
+await loadData()}
 async function bulkRescheduleTrialDate(){if(!requireBulkAdmin())return;const ids=selectedBookings().map(b=>b.id),date=$('bulkTrialDate')?.value;if(!date){showToast('Choose a new trial date first.','error');return}if(!confirm(`Change the trial date to ${date} for ${ids.length} selected booking(s)?`))return;const {error}=await sb.from('bookings').update({trial_date:date}).in('id',ids);if(error){showToast('Could not reschedule selected bookings: '+error.message,'error');return}clearSelected();showToast('Selected trial dates updated successfully.');await loadData()}
-async function bulkDeleteSelected(){if(!requireBulkAdmin(true))return;const ids=selectedBookings().map(b=>b.id);if(!ids.length)return;if(!confirm(`Permanently delete ${ids.length} selected booking(s)? This cannot be undone. Press OK only if you explicitly want to delete these records.`))return;if(!confirm(`Final confirmation: delete exactly ${ids.length} selected record(s)?`))return;const {error}=await sb.from('bookings').delete().in('id',ids);if(error){showToast('Could not delete selected bookings: '+error.message,'error');return}clearSelected();showToast(`${ids.length} selected booking(s) deleted.`);await loadData()}
+async function bulkDeleteSelected(){if(!requireBulkAdmin(true))return;const ids=selectedBookings().map(b=>b.id);if(!ids.length)return;if(!confirm(`Permanently delete ${ids.length} selected booking(s)? This cannot be undone. Press OK only if you explicitly want to delete these records.`))return;if(!confirm(`Final confirmation: delete exactly ${ids.length} selected record(s)?`))return;const {error}=await sb.from('bookings').delete().in('id',ids);if(error){showToast('Could not delete selected bookings: '+error.message,'error');return}clearSelected();showToast(`${ids.length} selected booking(s) deleted.`);
+await logCrmNotification({ type: 'delete', icon: '🗑️', title: `Bulk deleted ${ids.length} booking(s)`, broadcast: true });
+await loadData()}
 function selectedExportRows(){return selectedBookings().map(b=>({'Booking Date':(b.booking_date||b.created_at||'').slice(0,10),'Customer':b.customer_name||'','Phone':b.phone||'','Agent':b.profiles?.full_name||'','Trial Date (AU)':b.trial_date||'','Trial Time (AU)':String(b.trial_time||'').slice(0,5),'Status':b.status||'','Trial Done By':getTrialDoneBy(b),'Follow Up Date (AU)':b.follow_up_date||'','Follow Up Time (AU)':b.follow_up_time||'','Notes':b.notes||''}))}
 function exportSelectedRows(format){if(!selectedBookings().length){showToast('No selected records to export.','error');return}const rows=selectedExportRows();if(format==='xlsx'){if(!window.XLSX){showToast('Excel export library is unavailable.','error');return}const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Selected Bookings');XLSX.writeFile(wb,'BOATTV_Selected_Bookings.xlsx')}else{const keys=Object.keys(rows[0]),csv=[keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='BOATTV_Selected_Bookings.csv';a.click();URL.revokeObjectURL(a.href)}showToast('Selected rows exported.')}
 async function copySelectedRows(){const rows=selectedExportRows();if(!rows.length){showToast('No selected records to copy.','error');return}const keys=Object.keys(rows[0]),tsv=[keys.join('\t'),...rows.map(r=>keys.map(k=>String(r[k]??'').replace(/[\t\r\n]+/g,' ')).join('\t'))].join('\n');try{await navigator.clipboard.writeText(tsv);showToast(`${rows.length} selected row(s) copied.`)}catch(e){showToast('Clipboard access was blocked by the browser. Use Export Selected CSV instead.','error')}}
@@ -885,7 +1848,27 @@ function init() {
 }async function connect(u,k){try{sb=window.supabase.createClient(u,k);if ($('setup')) $('setup').classList.add('hidden');let {data:{session}}=await sb.auth.getSession();if(session)await startApp(session.user);else $('login').classList.remove('hidden');sb.auth.onAuthStateChange(async(_e,s)=>{if(s&&!currentUser)await startApp(s.user)})}catch(e){$('globalMsg').textContent=e.message}}
 async function login(){let {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}await startApp(data.user)}
 async function logout(){await sb.auth.signOut();location.reload()}
-async function startApp(user){currentUser=user;let {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!data){$('loginMsg').textContent='Profile not found. Ask admin to create your team account.';return}profile=data;syncWorkspacePermissions();$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbar').classList.remove('hidden');$('who').textContent=data.full_name+' · '+data.role;await loadData()}
+async function startApp(user){
+  currentUser=user;
+  let {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(error||!data){$('loginMsg').textContent='Profile not found. Ask admin to create your team account.';return}
+  profile=data;
+  syncWorkspacePermissions();
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('userbar').classList.remove('hidden');$('notifBellBtn')?.classList.remove('hidden');$('workspaceToggle')?.classList.remove('hidden');
+  const displayName = data.full_name || data.email || user.email || 'User';
+  const isAdminRole = data.role === 'admin';
+  if($('whoAvatar')) $('whoAvatar').textContent = displayName.trim().charAt(0).toUpperCase();
+  if($('whoName')) $('whoName').textContent = displayName;
+  if($('whoRoleBadge')){
+    $('whoRoleBadge').textContent = isAdminRole ? 'Admin' : 'Agent';
+    $('whoRoleBadge').className = 'who-role-tag ' + (isAdminRole ? 'who-role-admin' : 'who-role-agent');
+  }
+  // Land on Dashboard Overview so both Admin (CEO View) and Agent (My Performance View) see their dashboard right away
+  tab('dashboardPage');
+  await loadData();
+}
 async function refreshCRMData(){
  const btn=$('refreshDataBtn');if(!sb||!currentUser){location.reload();return}
  if(btn){btn.disabled=true;btn.textContent='↻ Refreshing…'}
@@ -894,6 +1877,7 @@ async function refreshCRMData(){
 }
 async function loadData(){
   await loadStatusConfig();
+  await loadAgentPermissionsConfig();
   // Admin gets all booking details through an admin-only RPC.
   // Agents get their own customer details, while the shared calendar gets
   // timing-only records for every agent through a restricted RPC.
@@ -921,13 +1905,15 @@ async function loadData(){
   bookings=bookings.map(b=>({...b,profiles:{full_name:agentNames.get(b.agent_id)||'Unknown agent'}}));
   await loadFollowupHistory();
 
+  await loadSharedNotifications();
+  detectExternalBookingDiffs(bookings);
   const slots=await sb.rpc('get_shared_trial_slots');
   if(slots.error){$('globalMsg').textContent='Could not load shared calendar slots: '+slots.error.message;return}
   calendarSlots=slots.data||[];
   renderAll();
 }
-function renderAll(){let today=new Date().toISOString().slice(0,10);$('sToday').textContent=bookings.filter(b=>b.trial_date===today).length;$('sUpcoming').textContent=bookings.filter(b=>b.trial_date>=today&&b.status==='Upcoming Trial').length;$('sDone').textContent=bookings.filter(b=>b.status==='Trial Done').length;$('sMine').textContent=bookings.filter(b=>b.agent_id===currentUser.id).length;
-populateStatusFilter();if($('bulkStatus'))$('bulkStatus').innerHTML=statusOptionsHtml();if($('cxStatus'))$('cxStatus').innerHTML=statusOptionsHtml($('cxStatus').value||'Upcoming Trial');if($('bulkAgent'))$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('cxAgent').innerHTML=agents.map(a=>`<option value="${a.id}" ${a.id===currentUser.id?'selected':''}>${esc(a.full_name)}</option>`).join('');$('cxAgent').disabled=profile.role!=='admin';$('calendarFilter').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${a.id}">${esc(a.full_name)}</option>`).join('');renderBookings();renderFollowups();$('monthPick').value=new Date().toISOString().slice(0,7);renderCalendar()}
+function renderAll(){
+populateStatusFilter();if($('bulkStatus'))$('bulkStatus').innerHTML=statusOptionsHtml();if($('cxStatus'))$('cxStatus').innerHTML=statusOptionsHtml($('cxStatus').value||'Upcoming Trial');if($('bulkAgent'))$('bulkAgent').innerHTML='<option value="">Select agent</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');$('cxAgent').innerHTML=agents.map(a=>`<option value="${a.id}" ${a.id===currentUser.id?'selected':''}>${esc(a.full_name)}</option>`).join('');$('cxAgent').disabled=profile.role!=='admin';$('calendarFilter').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${a.id}">${esc(a.full_name)}</option>`).join('');renderBookings();renderDashboardPage();renderFollowups();$('monthPick').value=new Date().toISOString().slice(0,7);renderCalendar()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function normalizeImportHeader(value){
@@ -1183,7 +2169,16 @@ async function importBookingsFile(input){
       slotConflictSkipped ? `${slotConflictSkipped} already-booked slot(s) skipped` : ''
     ].filter(Boolean).join(', ');
     msg.textContent=`✅ Imported ${inserted} booking(s)!${extraNotes?` (${extraNotes})`:''}`;
-    if (inserted > 0) notifyAction('importCompleted');
+    if (inserted > 0) {
+      notifyAction('importCompleted');
+      await logCrmNotification({
+        type: 'import',
+        icon: '📥',
+        title: `Imported ${inserted} booking(s) from "${file.name}"`,
+        detail: extraNotes || 'Bulk sheet import completed',
+        broadcast: true
+      });
+    }
     else showToast(`0 rows imported (${slotConflictSkipped} row(s) had already-booked trial slots).`, 'error');
     input.value='';await loadData();
   }catch(err){
@@ -1398,6 +2393,13 @@ async function updateTrialDoneBy(id, val){
     window.pushSheetUndo({type:'data',id:b.id,before:{trial_done_by:prevTdbVal},after:{trial_done_by:cleanVal||null}});
   }
   showToast(cleanVal ? `Trial Done By set to ${cleanVal}` : 'Trial Done By cleared');
+  await logCrmNotification({
+    type: 'update',
+    icon: '👤',
+    title: `Trial Done By updated: ${b.customer_name || 'Customer'} (${b.phone || '—'})`,
+    detail: cleanVal ? `Marked as Trial Done By: ${cleanVal}` : 'Cleared Trial Done By',
+    agentId: b.agent_id
+  });
   await loadData();
 }
 function isTrialCompletedStage(b){
@@ -1507,6 +2509,14 @@ async function inlineEditCell(td, id, field){
     }
     delete td.dataset.editing;
     showToast(successMsg || 'Updated!');
+    const changedSummary = Object.entries(patch).map(([k,v]) => `${k}: ${v ?? '—'}`).join(', ');
+    await logCrmNotification({
+      type: 'update',
+      icon: '📝',
+      title: `Cell updated for ${b.customer_name || 'Customer'} (${b.phone || '—'})`,
+      detail: changedSummary,
+      agentId: patch.agent_id || b.agent_id
+    });
     await loadData();
   };
 
@@ -1668,10 +2678,10 @@ async function inlineEditCell(td, id, field){
 
 function renderBookings(){
  const q=($('search').value||'').toLowerCase().trim(),st=$('filterStatus').value;
- const rows=bookings.filter(b=>{const fs=[...document.querySelectorAll('#bookings .col-filter')];const vals={bookingDate:(b.booking_date||b.created_at||'').slice(0,10),customer_name:b.customer_name,phone:b.phone,agent:b.profiles?.full_name,status:b.status,notes:b.notes};if(fs.some(f=>f.value.trim()&&!String(vals[f.dataset.col]||'').toLowerCase().includes(f.value.trim().toLowerCase())))return false;const hay=[b.customer_name,b.phone,b.profiles?.full_name,b.region,b.device,b.status,b.notes,b.email,b.follow_up_date,b.follow_up_time].join(' ').toLowerCase();return (!st||b.status===st)&&hay.includes(q)&&matchesQuickDate(b)});
+ const baseBookings = profile?.role==='admin' ? bookings : bookings.filter(b=>String(b.agent_id)===String(currentUser?.id)); const rows=baseBookings.filter(b=>{const fs=[...document.querySelectorAll('#bookings .col-filter')];const vals={bookingDate:(b.booking_date||b.created_at||'').slice(0,10),customer_name:b.customer_name,phone:b.phone,agent:b.profiles?.full_name,status:b.status,notes:b.notes};if(fs.some(f=>f.value.trim()&&!String(vals[f.dataset.col]||'').toLowerCase().includes(f.value.trim().toLowerCase())))return false;const hay=[b.customer_name,b.phone,b.profiles?.full_name,b.region,b.device,b.status,b.notes,b.email,b.follow_up_date,b.follow_up_time].join(' ').toLowerCase();return (!st||b.status===st)&&hay.includes(q)&&matchesQuickDate(b)});
  const isAdmin=profile?.role==='admin';const head=document.querySelector('#bookings thead tr');
  if(head)head.innerHTML=rowSelectHeader('bookings')+'<th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th>';
- crmPage.bookings=Math.min(crmPage.bookings,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));crmFilteredRows.bookings=rows;renderCrmPager('bookings',rows.length);$('bookingRows').innerHTML=rows.slice((crmPage.bookings-1)*CRM_PAGE_SIZE,crmPage.bookings*CRM_PAGE_SIZE).map((b,i)=>`<tr${statusRowStyle(b.status)}>${rowSelectCell('bookings',b,(crmPage.bookings-1)*CRM_PAGE_SIZE+i)}<td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','booking_date')">${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
+ updateMonthSummaryPills(rows);crmPage.bookings=Math.min(crmPage.bookings,Math.max(1,Math.ceil(rows.length/CRM_PAGE_SIZE)));crmFilteredRows.bookings=rows;renderCrmPager('bookings',rows.length);$('bookingRows').innerHTML=rows.slice((crmPage.bookings-1)*CRM_PAGE_SIZE,crmPage.bookings*CRM_PAGE_SIZE).map((b,i)=>`<tr${statusRowStyle(b.status)}>${rowSelectCell('bookings',b,(crmPage.bookings-1)*CRM_PAGE_SIZE+i)}<td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','booking_date')">${esc((b.booking_date||b.created_at||'').slice(0,10))}</td>
  <td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','customer_name')"><b>${esc(b.customer_name)}</b></td><td class="dbl-edit" title="Double-click to edit" ondblclick="inlineEditCell(this,'${b.id}','phone')">${esc(b.phone)}</td><td class="${isAdmin?'dbl-edit':''}" ${isAdmin?`title="Double-click to change agent" ondblclick="inlineEditCell(this,'${b.id}','agent_id')"`:''}>${esc(b.profiles?.full_name||'')}</td>
  <td><select aria-label="Status for ${esc(b.customer_name)}" onchange="updateStatus('${b.id}',this.value)">${statusOptionsHtml(b.status)}</select></td>
  <td><select aria-label="Trial done by for ${esc(b.customer_name)}" onchange="updateTrialDoneBy('${b.id}',this.value)" ${isClosedStage(b.status)?'disabled':''}>${trialDoneByOptionsHtml(getTrialDoneBy(b))}</select></td>
@@ -1939,6 +2949,16 @@ async function createBooking(){
     return;
   }
   $('bookingMsg').textContent=editingId?'Booking updated successfully!':'Booking saved!';notifyAction(editingId?'bookingUpdated':'bookingSaved');
+  const assignedAgentName = agents.find(a=>String(a.id)===String(payload.agent_id))?.full_name || 'Agent';
+  await logCrmNotification({
+    type: editingId ? 'update' : (chosenStatus === 'Sale' ? 'sale' : 'booking'),
+    icon: editingId ? '✏️' : (chosenStatus === 'Sale' ? '💰' : '➕'),
+    title: editingId
+      ? `Booking edited: ${cleanName} (${phone})`
+      : `New trial booked: ${cleanName} (${phone})`,
+    detail: `Status: ${chosenStatus} • Trial: ${date || '—'} ${time || ''} (${payload.region}) • Agent: ${assignedAgentName}`,
+    agentId: payload.agent_id
+  });
   resetBookingForm();
   await loadData();
   tab('bookings',document.querySelector('[data-tab="bookings"]'));
@@ -2213,11 +3233,36 @@ async function updateStatus(id,status){
     if(status==='Trial Done') showToast('🎉 Trial Done! Follow-up date is now active.');
     else if(status==='Sale' || status==='Not Interested') showToast(`Marked as ${status} & date added to Notes.`);
     else showToast('Booking status updated successfully.');
+    await logCrmNotification({
+      type: status === 'Sale' ? 'sale' : 'status',
+      icon: status === 'Sale' ? '💰' : (status === 'Trial Done' ? '✅' : '🏷️'),
+      title: `${existing?.customer_name || 'Customer'} (${existing?.phone || '—'}) → ${status}`,
+      detail: `Previous: ${existing?.status || '—'} • Agent: ${existing?.profiles?.full_name || 'Agent'}`,
+      agentId: existing?.agent_id
+    });
     await loadData();
   }
 }
-async function deleteBooking(id){if(!confirm('Delete this booking?'))return;let {error}=await sb.from('bookings').delete().eq('id',id);if(error)showToast('Could not delete booking: '+error.message,'error');else {showToast('Booking deleted successfully.');await loadData()}}
-function tab(id,btn){['bookings','calendar','new','followups'].forEach(x=>$(x).classList.toggle('hidden',x!==id));const active=$(id);if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='trialDone')if(id==='followups')renderFollowups()}
+async function deleteBooking(id){if(profile?.role!=='admin'){showToast('Only Admin can delete bookings.','error');return}if(!confirm('Delete this booking?'))return;let {error}=await sb.from('bookings').delete().eq('id',id);if(error)showToast('Could not delete booking: '+error.message,'error');else {
+  const delTarget = bookings.find(x => String(x.id) === String(id));
+  showToast('Booking deleted successfully.');
+  await logCrmNotification({
+    type: 'delete',
+    icon: '🗑️',
+    title: `Booking deleted: ${delTarget?.customer_name || 'Customer'} (${delTarget?.phone || '—'})`,
+    detail: `Status was: ${delTarget?.status || '—'} • Agent: ${delTarget?.profiles?.full_name || 'Agent'}`,
+    agentId: delTarget?.agent_id
+  });
+  await loadData();
+}}
+function tab(id){
+  const allViews = ['dashboardPage','bookings','calendar','new'];
+  allViews.forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==id)});
+  const active=$(id);
+  if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}
+  if(id==='dashboardPage') renderDashboardPage();
+  if(id==='calendar') renderCalendar();
+}
 function renderCalendar(){
   let m=$('monthPick').value;if(!m)return;
   let [y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate(),start=new Date(y,mo-1,1).getDay(),filter=$('calendarFilter').value;
@@ -2248,18 +3293,33 @@ init();
 </script>
 
 <style>
-/* Spreadsheet mode across every CRM table - Smooth & Crisp */
-.tablewrap{overflow:auto!important;border-radius:6px!important;border:1px solid #b8b8b8!important;box-shadow:none!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
-.tablewrap table{border-collapse:separate;border-spacing:0;table-layout:auto;min-width:max-content;background:#fff;color:#222;font-family:Arial,sans-serif;font-size:12px}
-.tablewrap th{position:sticky;top:0;z-index:5;background:#e8e8e8!important;color:#222!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;border-right:1px solid #c6c6c6!important;border-bottom:1px solid #c6c6c6!important;padding:6px 8px!important;white-space:nowrap;resize:none;min-width:95px;overflow:hidden}
+/* Spreadsheet mode across every CRM table - Light & Dark Mode Contrast Fix */
+.tablewrap{overflow:auto!important;border-radius:10px!important;border:1px solid var(--line)!important;box-shadow:none!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.tablewrap table{border-collapse:separate;border-spacing:0;table-layout:auto;min-width:max-content;background:var(--panel);color:var(--text);font-family:Arial,sans-serif;font-size:12px}
+.tablewrap th{position:sticky;top:0;z-index:5;background:#e8e8e8!important;color:#1e293b!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:700!important;border-right:1px solid #c6c6c6!important;border-bottom:1px solid #c6c6c6!important;padding:6px 8px!important;white-space:nowrap;resize:none;min-width:95px;overflow:hidden;cursor:pointer}
 .tablewrap th .sheet-filter{display:none!important}
-.tablewrap td{border-right:1px solid #d6d6d6!important;border-bottom:1px solid #d6d6d6!important;padding:7px 10px!important;font-size:12px!important;line-height:1.4;white-space:nowrap;vertical-align:middle}
-.tablewrap tbody tr{height:30px;transition:none!important}
-.tablewrap tbody tr:nth-child(even){background:#fafafa}
+.tablewrap td{border-right:1px solid #d6d6d6!important;border-bottom:1px solid #d6d6d6!important;padding:7px 10px!important;font-size:12px!important;line-height:1.4;white-space:nowrap;vertical-align:middle;color:#1e293b}
+.tablewrap tbody tr{height:30px;background:#ffffff;transition:none!important}
+.tablewrap tbody tr:nth-child(even){background:#f8fafc}
 .tablewrap tbody tr:hover{background:#eaf2ff!important}
 .tablewrap td input,.tablewrap td select{padding:3px 6px!important;border-radius:4px!important;font-size:12px!important}
-.tablewrap th{cursor:pointer}
-.tablewrap th .sheet-filter{display:none!important}
+
+/* Dark mode clean high-contrast styling */
+html[data-theme=dark] .tablewrap{border-color:#3a3552!important}
+html[data-theme=dark] .tablewrap table{background:#1c192b!important;color:#f3f0ff!important}
+html[data-theme=dark] .tablewrap th{background:#2c2642!important;color:#f8fafc!important;border-right:1px solid #3f385c!important;border-bottom:1px solid #3f385c!important}
+html[data-theme=dark] .tablewrap tbody tr{background:#1c192b!important}
+html[data-theme=dark] .tablewrap tbody tr:nth-child(even){background:#231f36!important}
+html[data-theme=dark] .tablewrap tbody tr:hover{background:#2f2947!important}
+html[data-theme=dark] .tablewrap td{color:#f1f5f9!important;border-right:1px solid #332d4a!important;border-bottom:1px solid #332d4a!important}
+html[data-theme=dark] .tablewrap td b{color:#ffffff!important}
+html[data-theme=dark] .conv-pill.zero{background:#2d2744!important;color:#cbd5e1!important}
+html[data-theme=dark] .conv-pill:not(.zero){background:rgba(66,213,165,.22)!important;color:#6ee7b7!important}
+html[data-theme=dark] .dash-subcard{background:#181524!important;border-color:#352f4d!important}
+html[data-theme=dark] .tablewrap tbody tr.crm-managed-row td{color:#1e293b!important}
+html[data-theme=dark] .tablewrap tbody tr.crm-managed-row.crm-row-dark td{color:#f8fafc!important}
+html[data-theme=dark] .tablewrap td select{background:#26213b!important;color:#f8fafc!important;border:1px solid #473f66!important}
+html[data-theme=dark] .tablewrap tbody tr.crm-managed-row td select{background:#ffffff!important;color:#1e293b!important;border:1px solid #cbd5e1!important}
 </style>
 <script>
 
