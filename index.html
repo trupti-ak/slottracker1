@@ -3,7 +3,7 @@
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BOATTV • Trial Booking Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com/"><link href="./IPTV Trial Slot Tracker – Team Edition_files/css2" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -122,6 +122,29 @@ button:focus-visible,.workspace-item:focus-visible{outline:3px solid color-mix(i
 #bookingAutoPreview{margin-top:9px;padding:9px 11px;border-radius:9px;background:var(--panel2);font-size:12px;color:var(--text);white-space:pre-wrap}
 #bookingAutoMessage{font-size:12px;margin:7px 0 0;color:var(--muted)}
 #new #cxIST,#new #cxFollowIST{background:var(--panel2)!important;color:var(--green)!important;border-color:var(--line)!important;font-weight:650}
+.auto-filled-field{border-color:#16a34a!important;box-shadow:0 0 0 2px rgba(22,163,74,.16)!important}
+.low-conf-field{border-color:#d97706!important;background:rgba(245,158,11,.08)!important;box-shadow:0 0 0 2px rgba(217,119,6,.18)!important}
+.missing-req-field{border-color:#dc2626!important;background:rgba(220,38,38,.08)!important;box-shadow:0 0 0 2px rgba(220,38,38,.18)!important}
+.parse-status-list{margin:8px 0 0;padding-left:18px;font-size:12px}
+.parse-status-list li.flag-warn{color:#b45309;font-weight:600}
+.parse-status-list li.flag-err{color:#b91c1c;font-weight:700}
+.parse-status-list li.flag-ok{color:#15803d}
+#autoReminderBox{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,var(--panel2))}
+#autoReminderText{margin-top:8px;min-height:126px;font-size:12.5px;line-height:1.45;background:var(--panel)!important}
+.tech-section-wrap{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.tech-top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tech-compact-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.tech-chip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:13px 15px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:650;box-shadow:none;text-align:left;min-height:68px}
+.tech-chip.active{background:linear-gradient(115deg,var(--accent),var(--sky));color:#fff;border-color:transparent}
+.tech-chip b{font-weight:850;font-size:16px}
+.tech-square-stat{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:13px 15px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:650;min-height:68px}
+.tech-square-stat b{font-weight:850;font-size:15px;color:var(--accent)}
+@media(max-width:760px){.tech-compact-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tech-report-box{width:100%;min-height:132px;font-size:12.5px;line-height:1.5;background:var(--panel)!important;margin-top:4px;border-radius:12px}
+.tech-details-toggle{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px 14px}
+.tech-details-toggle summary{cursor:pointer;font-weight:750;font-size:13px;color:var(--accent);list-style:none;display:flex;align-items:center;justify-content:space-between}
+.tech-details-toggle summary::-webkit-details-marker{display:none}
+.tech-details-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 @media(max-width:760px){#new .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#new.card{padding:13px}}
 @media(max-width:480px){#new .grid{grid-template-columns:1fr!important}#new .grid>div[style*="grid-column:1/-1"]{grid-column:auto!important}}
 
@@ -287,6 +310,7 @@ html[data-theme=dark] .ws-soon-pill{background:#422006;color:#fde68a;border-colo
 @media(max-width:1050px){.dash-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dash-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.dash-subcard.is-expanded{grid-column:1 / -1}
 .dash-subcard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px 17px}
 .dash-subcard h3{margin:0 0 10px;font-size:15px;letter-spacing:-.02em}
 .dash-bar-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
@@ -314,6 +338,54 @@ html[data-theme=dark] .ws-soon-pill{background:#422006;color:#fde68a;border-colo
 .notif-desc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;word-break:break-word}
 .notif-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--muted)}
 .notif-actor-pill{padding:1.5px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--accent)}
+
+
+/* Dashboard Summary tables: Compact side-by-side by default, Full-width all-statuses when expanded */
+#dashboardPage .dash-subcard .tablewrap { overflow: visible !important; max-height: none !important; }
+#dashboardPage .dash-subcard .tablewrap table { min-width: 0 !important; width: 100% !important; font-size: 12px !important; }
+#dashboardPage .dash-subcard .tablewrap th, #dashboardPage .dash-subcard .tablewrap td { padding: 7px 8px !important; min-width: 0 !important; white-space: nowrap; }
+#dashboardPage .dash-subcard.is-expanded .tablewrap table { table-layout: fixed !important; font-size: 10.5px !important; }
+#dashboardPage .dash-subcard.is-expanded .tablewrap th, #dashboardPage .dash-subcard.is-expanded .tablewrap td { padding: 5px 3px !important; white-space: normal !important; word-break: break-word !important; overflow-wrap: anywhere !important; text-align: center !important; line-height: 1.2 !important; }
+#dashboardPage .dash-subcard.is-expanded .tablewrap th:first-child, #dashboardPage .dash-subcard.is-expanded .tablewrap td:first-child { text-align: left !important; width: 10.5% !important; padding-left: 7px !important; }
+#dashboardPage .dash-subcard.is-expanded .tablewrap th:last-child, #dashboardPage .dash-subcard.is-expanded .tablewrap td:last-child { width: 4.8% !important; }
+#dashboardPage .dash-subcard .tablewrap tr.summary-total-row td { background: color-mix(in srgb, var(--accent) 13%, var(--panel)) !important; font-weight: 850 !important; border-top: 2px solid var(--accent) !important; color: var(--text) !important; }
+html[data-theme=dark] #dashboardPage .dash-subcard .tablewrap tr.summary-total-row td { background: #2d2547 !important; color: #ffffff !important; }
+
+.dash-period-btns{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dash-period-btn{padding:6px 11px!important;font-size:12px!important;border-radius:9px!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-weight:700!important}
+.dash-period-btn:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+.dash-period-btn.active{background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 12px rgba(118,85,232,.22)!important}
+.tech-period-btn{padding:4px 8px!important;font-size:11px!important;border-radius:7px!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-weight:700!important}
+.tech-period-btn.active{background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;border-color:transparent!important}
+
+/* Summary View Modal (Data Basis, All Status Counts, Low-Performer Focus Areas) */
+.sv-basis-box{background:color-mix(in srgb,var(--accent) 8%,var(--panel2));border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;line-height:1.55}
+.sv-basis-box b{color:var(--accent)}
+.sv-section-title{font-size:13px;font-weight:800;margin:14px 0 8px;color:var(--text);display:flex;align-items:center;gap:6px}
+.sv-status-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-bottom:14px}
+.sv-status-group{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sv-status-group h4{margin:0 0 7px;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.sv-status-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;font-size:12px;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.sv-status-row:last-child{border-bottom:0}
+.sv-status-pill{display:inline-flex;align-items:center;gap:6px}
+.sv-dot{width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex-shrink:0}
+.sv-count-badge{min-width:24px;text-align:center;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.sv-count-badge.has-val{background:var(--accent);color:#fff;border-color:transparent}
+.sv-focus-list{display:flex;flex-direction:column;gap:8px}
+.sv-focus-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px}
+.sv-focus-card.low{border-left:4px solid var(--red)}
+.sv-focus-card.mid{border-left:4px solid var(--yellow)}
+.sv-focus-card.good{border-left:4px solid var(--green)}
+.sv-focus-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sv-focus-tag{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;text-transform:uppercase}
+.sv-focus-tag.low{background:#fee2e2;color:#b91c1c}
+.sv-focus-tag.mid{background:#fef3c7;color:#b45309}
+.sv-focus-tag.good{background:#dcfce7;color:#15803d}
+
+.sv-report-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.6;color:var(--text)}
+.sv-report-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sv-report-pre{margin:0;white-space:pre-wrap;font-family:Inter,Arial,sans-serif;font-size:12.5px;line-height:1.65;color:var(--text)}
+
 
 </style>
 <style id="crm-performance-patch">
@@ -432,6 +504,7 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
       <label class="bulk-field-check"><input type="checkbox" id="beChkTrialDoneBy" onchange="toggleBulkModalInput('beTrialDoneBy',this.checked)"> Trial Done By</label>
       <select id="beTrialDoneBy" disabled>
         <option value="">— (Clear)</option>
+        <option value="Sir">Sir</option>
         <option value="Cristine">Cristine</option>
         <option value="Avinash">Avinash</option>
       </select>
@@ -477,7 +550,6 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 <section id="bookings" class="card"><div class="row"><div><h2>Trial bookings</h2><p class="muted small">Latest team bookings and follow-ups</p></div><div><label>Global search</label><input id="search" placeholder="Name, phone, agent, status..." oninput="crmPage.bookings=1;renderBookings()"></div><div><label>Status</label><select id="filterStatus" onchange="crmPage.bookings=1;renderBookings()"><option value="">All statuses</option></select></div></div><input id="importFile" type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importBookingsFile(this)">
 <p class="muted small" id="importExportMsg" aria-live="polite">Import CSV/Excel to add bookings. Export downloads the bookings currently visible to your account.</p>
 <div class="quick-filters" id="quickFilters"><button type="button" class="active" onclick="setQuickFilter('all',this)">All dates</button><button type="button" onclick="setQuickFilter('today',this)">Today</button><button type="button" onclick="setQuickFilter('tomorrow',this)">Tomorrow</button><button type="button" onclick="setQuickFilter('overdue',this)">Overdue</button><button type="button" onclick="setQuickFilter('week',this)">This week</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Agent</th><th>Status</th><th>Trial Done By</th><th>Trial Date</th><th>Trial Time (IST / AU)</th><th>Followup Date</th><th>Followup Time (IST / AU)</th><th>Notes</th><th>Followup History</th><th>Actions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
-</section>
 
 <section id="dashboardPage" class="card hidden">
   <div class="dash-header">
@@ -486,6 +558,8 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
       <p id="dashSubtitleText" class="muted small">Full team performance, sales count, conversion rate &amp; agent summary</p>
     </div>
     <div class="dash-controls">
+      <button type="button" id="btnLoadDemoData" style="padding:7px 12px;font-size:12px;background:linear-gradient(115deg,#0f766e,#16a34a)" onclick="loadDemoData10PerAgent()">🧪 Add Demo Data (10 CX/Agent)</button>
+      <button type="button" id="btnClearDemoData" class="secondary hidden" style="padding:7px 12px;font-size:12px" onclick="clearDemoData()">✖ Clear Demo</button>
       <button type="button" class="secondary" style="padding:7px 12px;font-size:12px" onclick="tab('bookings')">← Back to Bookings</button>
     </div>
   </div>
@@ -499,33 +573,82 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
     <div class="stat"><span class="muted small" id="lblConv">Conversion Rate</span><b id="sConv">0%</b></div>
   </div>
 
-  <!-- 2. Month View & Summary Bar -->
-  <div class="month-bar" id="monthFilterBar">
-    <div class="month-bar-left">
-      <span class="muted small" style="font-weight:800;letter-spacing:.05em">MONTH VIEW:</span>
-      <input type="month" id="bookingMonthPick" aria-label="Filter by month" onchange="renderDashboardPage();crmPage.bookings=1;renderBookings()">
-      <select id="bookingMonthField" aria-label="Month date type" onchange="renderDashboardPage();crmPage.bookings=1;renderBookings()">
-        <option value="trial_date">By Trial Date</option>
-        <option value="booking_date">By Booking Date</option>
-      </select>
-      <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="setCurrentBookingMonth()">This Month</button>
-      <button type="button" class="secondary" style="padding:6px 10px;font-size:12px" onclick="clearBookingMonth()">All Months</button>
-    </div>
-    <div class="month-pills" id="monthSummaryPills"></div>
-  </div>
-
-  <!-- 3. Clean Visual Breakdown Cards (Status Pipeline & Agent Summary) -->
+  <!-- 3. All Agents Summary & Technician Summary -->
   <div class="dash-two-col">
-    <div class="dash-subcard">
-      <h3 id="dashPipelineTitle">📌 Status Pipeline Breakdown</h3>
-      <div id="dashStatusBars"></div>
-    </div>
-    <div class="dash-subcard">
-      <h3 id="dashAgentTableTitle">👥 All Agents Summary</h3>
+    <div class="dash-subcard" id="agentSummaryCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h3 id="dashAgentTableTitle" style="margin:0">👥 All Agents Summary</h3>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap" id="agentPeriodControls">
+          <button type="button" class="tech-period-btn" data-aperiod="day" onclick="setAgentPeriod('day')">Day</button>
+          <button type="button" class="tech-period-btn" data-aperiod="week" onclick="setAgentPeriod('week')">Week</button>
+          <button type="button" class="tech-period-btn" data-aperiod="month" onclick="setAgentPeriod('month')">Month</button>
+          <button type="button" class="tech-period-btn active" data-aperiod="all" onclick="setAgentPeriod('all')">All</button>
+          <input type="date" id="agentSummaryDate" aria-label="Agent summary day" title="Select specific day" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="onAgentDatePickChange()">
+          <input type="month" id="agentSummaryMonth" aria-label="Agent summary month" title="Select month" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="onAgentMonthPickChange()">
+          <select id="agentSummaryWeek" aria-label="Agent summary week of month" title="Select week of month" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="onAgentWeekPickChange()">
+            <option value="">All Weeks</option>
+            <option value="1">Week 1 (1–7)</option>
+            <option value="2">Week 2 (8–14)</option>
+            <option value="3">Week 3 (15–21)</option>
+            <option value="4">Week 4 (22–28)</option>
+            <option value="5">Week 5 (29–31)</option>
+          </select>
+          <select id="agentSummaryField" aria-label="Agent summary date type" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="renderAgentSummaryTable()">
+            <option value="booking_and_trial_done">Booking &amp; Trial Done Date</option>
+            <option value="booking_date">By Booking Date</option>
+            <option value="trial_date">By Trial Date</option>
+          </select>
+          <button type="button" class="tech-period-btn" style="background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;border-color:transparent!important" onclick="openAgentSummaryView()">📊 Summary View</button>
+          <button type="button" id="btnExpandAgent" class="tech-period-btn" title="Expand to show all statuses & technician split" onclick="toggleAgentExpand()">⤢ Expand</button>
+        </div>
+      </div>
       <div class="tablewrap">
         <table style="min-width:100%;width:100%">
-          <thead><tr><th>Agent</th><th>Bookings</th><th>Trial Done</th><th>Sales</th><th>Conv. %</th></tr></thead>
+          <thead><tr id="dashAgentHead"><th>Agent</th><th>Bookings</th><th>Trial Done</th><th>Sales</th><th>Conv. %</th><th>By Christine</th><th>By Avinash Sir</th></tr></thead>
           <tbody id="dashAgentRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dash-subcard" id="techSummaryCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h3 style="margin:0">👨‍🔧 Technician Summary</h3>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap" id="techPeriodControls">
+          <button type="button" class="tech-period-btn" data-tperiod="day" onclick="setTechPeriod('day')">Day</button>
+          <button type="button" class="tech-period-btn" data-tperiod="week" onclick="setTechPeriod('week')">Week</button>
+          <button type="button" class="tech-period-btn" data-tperiod="month" onclick="setTechPeriod('month')">Month</button>
+          <button type="button" class="tech-period-btn active" data-tperiod="all" onclick="setTechPeriod('all')">All</button>
+          <input type="date" id="techSummaryDate" aria-label="Technician summary day" title="Select specific day" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="onTechDatePickChange()">
+          <input type="month" id="techSummaryMonth" aria-label="Technician summary month" title="Select month" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="onTechMonthPickChange()">
+          <select id="techSummaryWeek" aria-label="Technician summary week of month" title="Select week of month" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="onTechWeekPickChange()">
+            <option value="">All Weeks</option>
+            <option value="1">Week 1 (1–7)</option>
+            <option value="2">Week 2 (8–14)</option>
+            <option value="3">Week 3 (15–21)</option>
+            <option value="4">Week 4 (22–28)</option>
+            <option value="5">Week 5 (29–31)</option>
+          </select>
+          <select id="techSummaryField" aria-label="Technician summary date type" style="width:auto;padding:4px 7px;font-size:11.5px;border-radius:8px" onchange="renderFollowups()">
+            <option value="booking_and_trial_done">Booking &amp; Trial Done Date</option>
+            <option value="booking_date">By Booking Date</option>
+            <option value="trial_date">By Trial Date</option>
+          </select>
+          <button type="button" class="tech-period-btn" style="background:linear-gradient(115deg,var(--accent),var(--sky))!important;color:#fff!important;border-color:transparent!important" onclick="openTechSummaryView()">📊 Summary View</button>
+          <button type="button" id="btnExpandTech" class="tech-period-btn" title="Expand to show all statuses" onclick="toggleTechExpand()">⤢ Expand</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table style="min-width:100%;width:100%">
+          <thead>
+            <tr id="techSummaryHead">
+              <th>Technician</th>
+              <th>Trial Done</th>
+              <th>Follow-ups</th>
+              <th>Sales</th>
+              <th>Conv. %</th>
+            </tr>
+          </thead>
+          <tbody id="techSummaryRows"></tbody>
         </table>
       </div>
     </div>
@@ -545,9 +668,25 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 - No: 468468540
 - IST:"></textarea><div class="right" style="margin-top:8px"><button type="button" onclick="autoFillBookingSummary()">Auto-fill fields</button><button type="button" class="secondary" onclick="clearBookingSummary()">Clear text</button></div><p id="bookingAutoMessage" aria-live="polite">Text will be parsed locally in your browser. Check the date, time and region before saving.</p><div id="bookingAutoPreview" class="hidden"></div></div>
 <input id="editingBookingId" type="hidden"><div class="grid" style="grid-template-columns:repeat(2,1fr)">
-<div><label>Booking date</label><input id="cxBookingDate" type="date"></div><div><label>Customer name</label><input id="cxName" placeholder="Optional (defaults to Unknown if empty)"></div><div><label>Phone number *</label><input id="cxPhone" required="" oninput="checkDuplicatePhone()"><div id="duplicatePhoneWarning" class="duplicate-warning"></div></div><div><label>Trial date (Australia)</label><input id="cxDate" type="date"></div><div><label>Trial time (Australia)</label><input id="cxTime" type="time"></div><div style="grid-column:1/-1"><label>Converted IST time</label><input id="cxIST" type="text" placeholder="Select Australian date and time" readonly="" aria-live="polite" style="border-color:#6558e8;color:#5ce0ac;font-weight:600;background:#101a30"></div><div><label>Region</label><select id="cxRegion"><option>NSW</option><option>VIC</option><option>WA</option><option>SA</option><option>QLD</option><option>ACT</option><option>TAS</option><option>NT</option><option>Other</option></select></div><div><label>TV / Device</label><input id="cxDevice" placeholder="Samsung TV, Sony, Fire TV..."></div><div><label>Usage / Package</label><input id="cxUsage" placeholder="N+P, Kayo, etc."></div><div><label>Agent</label><select id="cxAgent"></select></div><div><label>Status</label><select id="cxStatus"></select></div><div><label>Trial Done By</label><select id="cxTrialDoneBy"><option value="">—</option><option value="Cristine">Cristine</option><option value="Avinash">Avinash</option></select></div><div><label>Customer email</label><input id="cxEmail" type="email"></div><div><label>WhatsApp</label><input id="cxWhatsapp"></div>
+<div><label>Booking date</label><input id="cxBookingDate" type="date"></div><div><label>Customer name</label><input id="cxName" placeholder="Optional (defaults to Unknown if empty)"></div><div><label>Phone number *</label><input id="cxPhone" required="" oninput="checkDuplicatePhone()"><div id="duplicatePhoneWarning" class="duplicate-warning"></div></div><div><label>Trial date (Australia)</label><input id="cxDate" type="date"></div><div><label>Trial time (Australia)</label><input id="cxTime" type="time"></div><div style="grid-column:1/-1"><label>Converted IST time</label><input id="cxIST" type="text" placeholder="Select Australian date and time" readonly="" aria-live="polite" style="border-color:#6558e8;color:#5ce0ac;font-weight:600;background:#101a30"></div><div><label>Region</label><select id="cxRegion"><option>NSW</option><option>VIC</option><option>WA</option><option>SA</option><option>QLD</option><option>ACT</option><option>TAS</option><option>NT</option><option>Other</option></select></div><div><label>TV / Device</label><input id="cxDevice" placeholder="Samsung TV, Sony, Fire TV..."></div><div><label>Usage / Package</label><input id="cxUsage" placeholder="N+P, Kayo, etc."></div><div><label>Agent</label><select id="cxAgent"></select></div><div><label>Status</label><select id="cxStatus"></select></div><div><label>Trial Done By</label><select id="cxTrialDoneBy"><option value="">—</option><option value="Sir">Sir</option><option value="Cristine">Cristine</option><option value="Avinash">Avinash</option></select></div><div><label>Customer email</label><input id="cxEmail" type="email"></div><div><label>WhatsApp</label><input id="cxWhatsapp"></div>
 <div><label>Follow up on this date (Australia)</label><input id="cxFollowDate" type="date"></div><div><label>Follow up time (Australia)</label><input id="cxFollowTime" type="time"></div>
 <div style="grid-column:1/-1"><label>Follow-up converted IST date &amp; time</label><input id="cxFollowIST" type="text" placeholder="Select follow-up Australian date and time" readonly></div></div><label>Notes (visible to Agent &amp; Admin)</label><textarea id="cxNotes" rows="2" placeholder="Add latest note / CX feedback here..."></textarea>
+<div id="autoReminderBox">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <label for="autoReminderText" style="margin:0">Automatic Trial Reminder</label>
+    <label class="perm-check" style="margin:0!important;font-size:11.5px!important">
+      <input type="checkbox" id="autoOpenWhatsappOnSave">
+      <span>Open WhatsApp on save</span>
+    </label>
+  </div>
+  <textarea id="autoReminderText" rows="5" placeholder="Auto reminder will appear after filling or saving a trial booking..."></textarea>
+  <div class="right" style="margin-top:8px">
+    <button type="button" class="secondary" onclick="refreshFormReminderPreview()">↻ Refresh reminder</button>
+    <button type="button" class="secondary" onclick="copyFormReminder()">📋 Copy reminder</button>
+    <button type="button" onclick="sendFormReminderWhatsApp()">💬 Send via WhatsApp</button>
+  </div>
+  <p id="autoReminderStatus" class="muted small" style="margin:6px 0 0" aria-live="polite"></p>
+</div>
 <div id="formFollowupHistoryWrap" class="hidden" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <label style="margin:0">Follow-up History</label>
@@ -637,7 +776,7 @@ let activeQuickFilter='all',selectedBookingIds=new Set();
 const crmSelectionLast={bookings:null,followups:null};
 const crmFilteredRows={bookings:[],followups:[]};
 let crmSelectionAnchor={section:null,index:null};
-let followHistory=[],activeFollowFilter='today';
+let followHistory=[],activeFollowFilter='all',activeTechFilter='all';
 function applyTheme(t){
   document.documentElement.dataset.theme=t;
   const icon=$('themeIcon'),button=$('themeToggle');
@@ -665,6 +804,267 @@ function showToast(message,type='success'){
   window.setTimeout(()=>{item.classList.add('leaving');window.setTimeout(()=>item.remove(),240)},3600);
 }
 function notifyAction(key){if(TOAST_MESSAGES[key])showToast(TOAST_MESSAGES[key],'success')}
+
+let lastParsedApproxTime = false;
+let lastParsedTimePhrase = '';
+let lastParsedReferenceDate = '';
+
+function clearAutoFillHighlights(){
+  document.querySelectorAll('#new input, #new select, #new textarea').forEach(el=>{
+    el.classList.remove('auto-filled-field','low-conf-field','missing-req-field');
+  });
+}
+function markFieldState(id, state){
+  const el=$(id);
+  if(!el)return;
+  el.classList.remove('auto-filled-field','low-conf-field','missing-req-field');
+  if(state)el.classList.add(state);
+}
+
+function normalizeSummaryInput(rawText){
+  return String(rawText||'')
+    .replace(/\r\n?/g,'\n')
+    .replace(/[\u200B-\u200D\uFEFF]/g,'')
+    .replace(/^[ \t]*(?:\d+[\]).]\s*)?(?:[-•*▪▸►👉✅📌🔹🔸]+\s*)+/gm,'')
+    .replace(/[ \t]{2,}/g,' ')
+    .trim();
+}
+
+function cleanPhoneCandidate(raw){
+  const s=String(raw||'').trim();
+  if(!s)return '';
+  const hasPlus=s.startsWith('+');
+  const digits=s.replace(/\D/g,'');
+  if(digits.length<7 || digits.length>15)return '';
+  if(digits.length===10 && digits.startsWith('0'))return '+61'+digits.slice(1);
+  if(digits.length===9 && digits.startsWith('4'))return '+61'+digits;
+  return hasPlus ? '+'+digits : digits;
+}
+
+function extractPhoneFromFreeText(text){
+  const matches=[...String(text||'').matchAll(/(?:^|[^\d\w])(\+?\d[\d\s().-]{6,16}\d)(?=$|[^\d\w])/g)];
+  for(const m of matches){
+    const candidate=m[1].trim();
+    if(/\b(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})\b/.test(candidate))continue;
+    const cleaned=cleanPhoneCandidate(candidate);
+    if(cleaned)return cleaned;
+  }
+  return '';
+}
+
+function matchKnownTvDevice(text){
+  const m=String(text||'').match(/\b(?:samsung(?:\s+(?:smart|neo\s*qled|qled|oled|crystal|uhd))?|lg(?:\s+(?:oled|qned|nanocell|smart))?|sony(?:\s+(?:bravia|google\s*tv|android\s*tv))?|hisense|tcl|panasonic|philips|kogan|xiaomi|mi\s*(?:tv|box)|fire\s*(?:tv\s*stick|stick|tv)|chromecast|apple\s*tv|android\s*tv|google\s*tv|smart\s*tv|roku|nvidia\s*shield)(?:\s+[a-z0-9-]+){0,2}\b/i);
+  return m ? m[0].trim() : '';
+}
+
+function matchKnownRegion(text){
+  const v=String(text||'').trim().toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+  if(!v)return {code:'',label:''};
+  const exact={
+    nsw:'NSW', 'new south wales':'NSW', sydney:'NSW', sydeney:'NSW', syd:'NSW', newcastle:'NSW', wollongong:'NSW', parramatta:'NSW',
+    vic:'VIC', victoria:'VIC', melbourne:'VIC', melb:'VIC', geelong:'VIC', ballarat:'VIC', bendigo:'VIC',
+    qld:'QLD', queensland:'QLD', brisbane:'QLD', bris:'QLD', 'gold coast':'QLD', 'sunshine coast':'QLD', cairns:'QLD', townsville:'QLD',
+    wa:'WA', 'western australia':'WA', perth:'WA', fremantle:'WA',
+    sa:'SA', 'south australia':'SA', adelaide:'SA',
+    act:'ACT', canberra:'ACT',
+    tas:'TAS', tasmania:'TAS', hobart:'TAS', launceston:'TAS',
+    nt:'NT', 'northern territory':'NT', darwin:'NT', 'alice springs':'NT'
+  };
+  if(exact[v])return {code:exact[v],label:v};
+  for(const [k,code] of Object.entries(exact)){
+    if(k.length>=2 && new RegExp('\\b'+k.replace(/\s+/g,'\\s+')+'\\b','i').test(v)){
+      return {code,label:k};
+    }
+  }
+  if(['nsw','vic','wa','sa','qld','act','tas','nt','other'].includes(v.toUpperCase())){
+    return {code:v.toUpperCase(),label:v};
+  }
+  return {code:'',label:''};
+}
+
+function parseDateTimeWithConfidence(raw, refDateStr){
+  const baseStr=refDateStr || currentLocalDate();
+  const baseDate=new Date(baseStr+'T00:00:00');
+  const yr=Number.isNaN(baseDate.getTime())?new Date().getFullYear():baseDate.getFullYear();
+  let date='',time='',dateRelative=false,dateAmbiguous=false;
+  let rest=String(raw||'');
+  const months={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,SEPT:9,OCT:10,NOV:11,DEC:12};
+
+  let m=rest.match(/\b(20\d{2})[\/.\-](\d{1,2})[\/.\-](\d{1,2})\b/);
+  if(m){date=`${m[1]}-${String(+m[2]).padStart(2,'0')}-${String(+m[3]).padStart(2,'0')}`;rest=rest.replace(m[0],' ');}
+
+  if(!date){
+    m=rest.match(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?\b/);
+    if(m){
+      let y=m[3]?+m[3]:yr;if(y<100)y+=2000;
+      let a=+m[1],b=+m[2];let day=a,mon=b;
+      if(b>12&&a<=12){mon=a;day=b;}
+      if(!m[3])dateAmbiguous=true;
+      if(mon>=1&&mon<=12&&day>=1&&day<=31){date=`${y}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;rest=rest.replace(m[0],' ');}
+    }
+  }
+
+  if(!date){
+    m=rest.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*[-,\s]*\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC)[A-Z]*\s*[-,\s]*\s*(\d{2,4})?\b/i);
+    if(m){
+      let y=m[3]?+m[3]:yr;if(y<100)y+=2000;
+      if(!m[3])dateAmbiguous=true;
+      date=`${y}-${String(months[m[2].toUpperCase()]).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;
+      rest=rest.replace(m[0],' ');
+    }
+  }
+
+  if(!date){
+    m=rest.match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|SEPT|OCT|NOV|DEC)[A-Z]*\s*[-,\s]*\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*[-,\s]+(\d{2,4}))?\b/i);
+    if(m){
+      let y=m[3]?+m[3]:yr;if(y<100)y+=2000;
+      if(!m[3])dateAmbiguous=true;
+      date=`${y}-${String(months[m[1].toUpperCase()]).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;
+      rest=rest.replace(m[0],' ');
+    }
+  }
+
+  if(!date){
+    if(/\b(tomorrow|tom|tmrw|tmr)\b/i.test(rest)){
+      const d=new Date(baseDate);d.setDate(d.getDate()+1);
+      date=dateKey(d);dateRelative=true;dateAmbiguous=true;
+    }else if(/\b(today|tonight)\b/i.test(rest)){
+      date=dateKey(baseDate);dateRelative=true;dateAmbiguous=true;
+    }else{
+      const wm=rest.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)\b/i);
+      if(wm){
+        const days={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
+        const target=days[wm[1].toLowerCase()];
+        if(target!==undefined){
+          const d=new Date(baseDate);
+          const diff=(target-d.getDay()+7)%7;
+          d.setDate(d.getDate()+(diff===0?7:diff));
+          date=dateKey(d);dateRelative=true;dateAmbiguous=true;
+        }
+      }
+    }
+  }
+
+  let t=rest.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(AM|PM)\b/i);
+  if(t){
+    let hh=+t[1],mm=+(t[2]||0);
+    if(t[3].toUpperCase()==='PM'&&hh<12)hh+=12;
+    if(t[3].toUpperCase()==='AM'&&hh===12)hh=0;
+    if(hh<24&&mm<60)time=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  }else{
+    t=rest.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+    if(t)time=`${String(+t[1]).padStart(2,'0')}:${t[2]}`;
+  }
+
+  const afterMatch=String(raw||'').match(/\b(after|from|onwards|around|approx)\s+(\d{1,2}(?:[:.]\d{2})?\s*(?:AM|PM)?)\b/i);
+  const hasWindow=/\b(after|from|onwards|around|approx|between|evening|morning|afternoon|night)\b/i.test(String(raw||''));
+  const hasExactMinute=!!(time && /\b\d{1,2}[:.]\d{2}\b/.test(rest));
+  const approx=Boolean(time && (hasWindow || !hasExactMinute));
+  const timePhrase=afterMatch ? `a convenient time ${afterMatch[1].toLowerCase()} ${afterMatch[2].toUpperCase()}` : '';
+  return {date,time,approx,timePhrase,dateRelative,dateAmbiguous};
+}
+
+function format12HourClock(hh, mm){
+  const hNum=Number(hh), mNum=Number(mm||0);
+  if(!Number.isFinite(hNum)||!Number.isFinite(mNum))return '';
+  const period=hNum>=12?'PM':'AM';
+  const h12=hNum%12===0?12:hNum%12;
+  return `${h12}:${String(mNum).padStart(2,'0')} ${period}`;
+}
+function formatTrialTimePhrase(time24, approx=false, explicitPhrase=''){
+  const cleanExplicit=String(explicitPhrase||'').trim();
+  if(cleanExplicit)return cleanExplicit;
+  const m=String(time24||'').trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if(!m)return 'a convenient time';
+  const clock=format12HourClock(+m[1],+m[2]);
+  if(!clock)return 'a convenient time';
+  return approx ? `a convenient time after ${clock}` : `at ${clock}`;
+}
+function formatTrialDayPhrase(dateISO){
+  if(!dateISO)return 'soon';
+  const todayISO=currentLocalDate();
+  const todayDate=new Date(todayISO+'T00:00:00');
+  const tomorrowDate=new Date(todayDate);
+  tomorrowDate.setDate(tomorrowDate.getDate()+1);
+  const tomorrowISO=dateKey(tomorrowDate);
+  const targetDate=new Date(dateISO+'T00:00:00');
+  const weekday=Number.isNaN(targetDate.getTime()) ? '' : new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(targetDate);
+  if(dateISO===todayISO)return weekday ? `today, ${weekday}` : 'today';
+  if(dateISO===tomorrowISO)return weekday ? `tomorrow, ${weekday}` : 'tomorrow';
+  if(weekday)return `${weekday} (${dateISO})`;
+  return dateISO;
+}
+function reminderCityForRegion(region){
+  const r=String(region||'').trim().toUpperCase();
+  const cityMap={NSW:'Sydney',ACT:'Sydney',Other:'Sydney',VIC:'Melbourne',QLD:'Brisbane',WA:'Perth',SA:'Adelaide',TAS:'Hobart',NT:'Darwin'};
+  return cityMap[r]||'Sydney';
+}
+function buildTrialReminderMessage(data={}){
+  const rawName=String(data.customerName||'').trim();
+  const greetingName=(!rawName||/^unknown$/i.test(rawName)) ? 'there' : rawName.split(/\s+/)[0];
+  const dayPhrase=formatTrialDayPhrase(data.trialDate||'');
+  const timePhrase=formatTrialTimePhrase(data.trialTime||'',!!data.approxTime,data.timePhrase||'');
+  const city=reminderCityForRegion(data.region||'NSW');
+  return [
+    `Hi ${greetingName} 😊`,
+    '',
+    `Just a friendly reminder about your TV trial scheduled for ${dayPhrase}, ${timePhrase} ${city} time, as discussed.`,
+    '',
+    'Please keep your TV ready. Looking forward to helping you get started!',
+    '',
+    'Thank you!'
+  ].join('\n');
+}
+function syncAutomaticReminderFromForm(options={}){
+  const ta=$('autoReminderText'), statusEl=$('autoReminderStatus');
+  if(!ta)return '';
+  const msg=buildTrialReminderMessage({
+    customerName:($('cxName')?.value||'').trim(),
+    trialDate:($('cxDate')?.value||'').trim(),
+    trialTime:($('cxTime')?.value||'').trim(),
+    region:($('cxRegion')?.value||'NSW').trim(),
+    approxTime:options.approxTime ?? lastParsedApproxTime,
+    timePhrase:options.timePhrase ?? lastParsedTimePhrase
+  });
+  if(options.force || !ta.dataset.manualEdited || options.fromFormChange){
+    ta.value=msg;
+    delete ta.dataset.manualEdited;
+  }
+  if(statusEl){
+    const phoneOrWa=($('cxWhatsapp')?.value||$('cxPhone')?.value||'').trim();
+    statusEl.textContent=phoneOrWa ? `Auto reminder updated for ${($('cxName')?.value||'customer').trim()} (${phoneOrWa}).` : `Auto reminder updated for ${($('cxName')?.value||'customer').trim()}.`;
+  }
+  return ta.value;
+}
+function refreshFormReminderPreview(){
+  lastParsedApproxTime=false;
+  lastParsedTimePhrase='';
+  syncAutomaticReminderFromForm({force:true,approxTime:false,timePhrase:''});
+  showToast('↻ Reminder preview refreshed');
+}
+async function copyFormReminder(){
+  const text=($('autoReminderText')?.value||'').trim()||syncAutomaticReminderFromForm({force:true});
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text);showToast('📋 Reminder copied to clipboard');}
+  catch(e){showToast('Could not copy automatically. Select and copy from the box.','error');}
+}
+function normalizeWhatsAppTarget(rawNumber){
+  const digits=String(rawNumber||'').replace(/\D/g,'');
+  if(!digits)return '';
+  if(digits.startsWith('0')&&digits.length===10)return '61'+digits.slice(1);
+  return digits;
+}
+function sendFormReminderWhatsApp(silent=false){
+  const text=($('autoReminderText')?.value||'').trim()||syncAutomaticReminderFromForm({force:true});
+  if(!text)return false;
+  const target=normalizeWhatsAppTarget($('cxWhatsapp')?.value||$('cxPhone')?.value||'');
+  const encoded=encodeURIComponent(text);
+  const url=target ? `https://wa.me/${target}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  window.open(url,'_blank','noopener,noreferrer');
+  if(!silent)showToast(target ? `💬 Opening WhatsApp for +${target}` : '💬 Opening WhatsApp with reminder text');
+  return true;
+}
+
 // ====== ADMIN-CONTROLLED ROLE & PERMISSION SYSTEM + SIDEBAR NAVIGATION ======
 const WORKSPACE_MODULES = [
   {
@@ -1368,14 +1768,390 @@ function syncWorkspacePermissions(){
 
 function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function setQuickFilter(k,btn){activeQuickFilter=k;document.querySelectorAll('#quickFilters button').forEach(x=>x.classList.toggle('active',x===btn));renderBookings()}
-function setCurrentBookingMonth(){
-  const inp=$('bookingMonthPick');
-  if(inp){ inp.value=currentLocalDate().slice(0,7); renderDashboardPage(); crmPage.bookings=1; renderBookings(); }
+let activeDashPeriod = 'all';
+let activeAgentPeriod = 'all';
+let activeTechPeriod = 'all';
+
+function getWeekBounds(refDateStr){
+  const base = new Date((refDateStr || currentLocalDate()) + 'T00:00:00');
+  if (Number.isNaN(base.getTime())) {
+    const t = currentLocalDate();
+    return { start: t, end: t };
+  }
+  const day = base.getDay(); // 0=Sun, 1=Mon...
+  const diffToMon = (day === 0 ? -6 : 1 - day);
+  const mon = new Date(base);
+  mon.setDate(base.getDate() + diffToMon);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  return { start: dateKey(mon), end: dateKey(sun) };
 }
-function clearBookingMonth(){
-  const inp=$('bookingMonthPick');
-  if(inp){ inp.value=''; renderDashboardPage(); crmPage.bookings=1; renderBookings(); }
+
+function matchesDateForPeriod(dateStr, period, dayVal, monthVal, weekNum){
+  if (!period || period === 'all') return true;
+  const d = String(dateStr || '').slice(0, 10);
+  if (!d) return false;
+  const refDay = dayVal || currentLocalDate();
+  if (period === 'day') return d === refDay;
+  if (period === 'week') {
+    const w = Number(weekNum || 0);
+    if (w >= 1 && w <= 5) {
+      const m = monthVal || refDay.slice(0, 7);
+      if (d.slice(0, 7) !== m) return false;
+      const dom = Number(d.slice(8, 10));
+      const startDay = (w - 1) * 7 + 1;
+      const endDay = w === 5 ? 31 : w * 7;
+      return dom >= startDay && dom <= endDay;
+    }
+    const { start, end } = getWeekBounds(refDay);
+    return d >= start && d <= end;
+  }
+  if (period === 'month') {
+    const m = monthVal || refDay.slice(0, 7);
+    return d.slice(0, 7) === m;
+  }
+  return true;
 }
+
+function getPeriodDisplayLabel(period, dayVal, monthVal){
+  const today = currentLocalDate();
+  if (period === 'day') {
+    const d = dayVal || today;
+    return d === today ? `Today (${d})` : `Day: ${d}`;
+  }
+  if (period === 'week') {
+    const { start, end } = getWeekBounds(dayVal || today);
+    return `Week (${start} to ${end})`;
+  }
+  if (period === 'month') {
+    const m = monthVal || today.slice(0, 7);
+    return `Month: ${m}`;
+  }
+  return 'All Time';
+}
+
+function syncDashPeriodButtons(){
+  document.querySelectorAll('#dashPeriodBtns .dash-period-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.period === activeDashPeriod);
+  });
+  document.querySelectorAll('#agentPeriodControls .tech-period-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.aperiod === activeAgentPeriod);
+  });
+  document.querySelectorAll('#techPeriodControls .tech-period-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tperiod === activeTechPeriod);
+  });
+}
+
+function setDashPeriod(period){
+  activeDashPeriod = period || 'all';
+  activeAgentPeriod = activeDashPeriod;
+  activeTechPeriod = activeDashPeriod;
+  const today = currentLocalDate();
+  const dayInp = $('dashDayPick');
+  const monthInp = $('bookingMonthPick');
+  const agDayInp = $('agentSummaryDate');
+  const agMonthInp = $('agentSummaryMonth');
+  const agField = $('agentSummaryField');
+  const mainField = $('bookingMonthField');
+  const techInp = $('techSummaryDate');
+  if (agField && mainField) agField.value = mainField.value;
+  if (period === 'day') {
+    if (dayInp && !dayInp.value) dayInp.value = today;
+    const dVal = dayInp?.value || today;
+    if (agDayInp) agDayInp.value = dVal;
+    if (agMonthInp) agMonthInp.value = dVal.slice(0, 7);
+    if (techInp) techInp.value = dVal;
+    if (monthInp) monthInp.value = dVal.slice(0, 7);
+  } else if (period === 'week') {
+    if (dayInp && !dayInp.value) dayInp.value = today;
+    const dVal = dayInp?.value || today;
+    if (agDayInp) agDayInp.value = dVal;
+    if (techInp) techInp.value = dVal;
+  } else if (period === 'month') {
+    if (monthInp && !monthInp.value) monthInp.value = today.slice(0, 7);
+    const mVal = monthInp?.value || today.slice(0, 7);
+    if (agDayInp) agDayInp.value = '';
+    if (agMonthInp) agMonthInp.value = mVal;
+    if (techInp) techInp.value = '';
+  } else {
+    if (dayInp) dayInp.value = '';
+    if (monthInp) monthInp.value = '';
+    if (agDayInp) agDayInp.value = '';
+    if (agMonthInp) agMonthInp.value = '';
+    if (techInp) techInp.value = '';
+  }
+  syncDashPeriodButtons();
+  renderDashboardPage();
+  crmPage.bookings = 1;
+  renderBookings();
+}
+
+function onDashDayPickChange(){
+  const val = $('dashDayPick')?.value || '';
+  if (val) {
+    activeDashPeriod = 'day';
+    activeAgentPeriod = 'day';
+    activeTechPeriod = 'day';
+    if ($('agentSummaryDate')) $('agentSummaryDate').value = val;
+    if ($('agentSummaryMonth')) $('agentSummaryMonth').value = val.slice(0, 7);
+    if ($('techSummaryDate')) $('techSummaryDate').value = val;
+    if ($('bookingMonthPick')) $('bookingMonthPick').value = val.slice(0, 7);
+  } else {
+    activeDashPeriod = 'all';
+    activeAgentPeriod = 'all';
+    activeTechPeriod = 'all';
+    if ($('agentSummaryDate')) $('agentSummaryDate').value = '';
+    if ($('agentSummaryMonth')) $('agentSummaryMonth').value = '';
+    if ($('techSummaryDate')) $('techSummaryDate').value = '';
+  }
+  syncDashPeriodButtons();
+  renderDashboardPage();
+  crmPage.bookings = 1;
+  renderBookings();
+}
+
+function onDashMonthPickChange(){
+  const val = $('bookingMonthPick')?.value || '';
+  if (val) {
+    activeDashPeriod = 'month';
+    activeAgentPeriod = 'month';
+    activeTechPeriod = 'month';
+    if ($('agentSummaryDate')) $('agentSummaryDate').value = '';
+    if ($('agentSummaryMonth')) $('agentSummaryMonth').value = val;
+    if ($('techSummaryDate')) $('techSummaryDate').value = '';
+  } else {
+    activeDashPeriod = 'all';
+    activeAgentPeriod = 'all';
+    activeTechPeriod = 'all';
+    if ($('agentSummaryMonth')) $('agentSummaryMonth').value = '';
+  }
+  syncDashPeriodButtons();
+  renderDashboardPage();
+  crmPage.bookings = 1;
+  renderBookings();
+}
+
+function setAgentPeriod(period){
+  activeAgentPeriod = period || 'all';
+  const today = currentLocalDate();
+  const dInp = $('agentSummaryDate');
+  const mInp = $('agentSummaryMonth');
+  const wSel = $('agentSummaryWeek');
+  if (period === 'day') {
+    if (dInp && !dInp.value) dInp.value = today;
+    if (mInp) mInp.value = (dInp?.value || today).slice(0, 7);
+    if (wSel) wSel.value = '';
+  } else if (period === 'week') {
+    if (mInp && !mInp.value) mInp.value = (dInp?.value || today).slice(0, 7);
+    if (wSel && !wSel.value) {
+      const dom = Number((dInp?.value || today).slice(8, 10)) || 1;
+      wSel.value = String(Math.min(5, Math.ceil(dom / 7)));
+    }
+    if (dInp) dInp.value = '';
+  } else if (period === 'month') {
+    if (dInp) dInp.value = '';
+    if (wSel) wSel.value = '';
+    if (mInp && !mInp.value) mInp.value = today.slice(0, 7);
+  } else {
+    if (dInp) dInp.value = '';
+    if (mInp) mInp.value = '';
+    if (wSel) wSel.value = '';
+  }
+  syncDashPeriodButtons();
+  renderAgentSummaryTable();
+}
+
+function onAgentDatePickChange(){
+  const val = $('agentSummaryDate')?.value || '';
+  if (val) {
+    activeAgentPeriod = 'day';
+    if ($('agentSummaryMonth')) $('agentSummaryMonth').value = val.slice(0, 7);
+    if ($('agentSummaryWeek')) $('agentSummaryWeek').value = '';
+  } else {
+    activeAgentPeriod = 'all';
+  }
+  syncDashPeriodButtons();
+  renderAgentSummaryTable();
+}
+
+function onAgentMonthPickChange(){
+  const val = $('agentSummaryMonth')?.value || '';
+  const wVal = $('agentSummaryWeek')?.value || '';
+  if (val) {
+    activeAgentPeriod = wVal ? 'week' : 'month';
+    if ($('agentSummaryDate')) $('agentSummaryDate').value = '';
+  } else {
+    activeAgentPeriod = 'all';
+    if ($('agentSummaryWeek')) $('agentSummaryWeek').value = '';
+  }
+  syncDashPeriodButtons();
+  renderAgentSummaryTable();
+}
+
+function onAgentWeekPickChange(){
+  const wVal = $('agentSummaryWeek')?.value || '';
+  const mInp = $('agentSummaryMonth');
+  const dInp = $('agentSummaryDate');
+  if (wVal) {
+    if (mInp && !mInp.value) mInp.value = (dInp?.value || currentLocalDate()).slice(0, 7);
+    if (dInp) dInp.value = '';
+    activeAgentPeriod = 'week';
+  } else {
+    activeAgentPeriod = (mInp && mInp.value) ? 'month' : 'all';
+  }
+  syncDashPeriodButtons();
+  renderAgentSummaryTable();
+}
+
+function getAgentSummaryStats(){
+  const isAdmin = profile?.role === 'admin';
+  const scopedAll = getScopedDashboardBookings();
+  const today = currentLocalDate();
+  const period = activeAgentPeriod || 'all';
+  const dayVal = $('agentSummaryDate')?.value || today;
+  const monthVal = $('agentSummaryMonth')?.value || today.slice(0, 7);
+  const weekNum = $('agentSummaryWeek')?.value || '';
+  const field = $('agentSummaryField')?.value || 'booking_and_trial_done';
+
+  const matchBookingDate = (b) => period === 'all' || matchesDateForPeriod(b.booking_date || b.created_at || '', period, dayVal, monthVal, weekNum);
+  const matchTrialDate = (b) => period === 'all' || matchesDateForPeriod(b.trial_date || '', period, dayVal, monthVal, weekNum);
+
+  const list = isAdmin ? agents : agents.filter(a => String(a.id) === String(currentUser?.id));
+  const summaryRows = list.map(a => {
+    const agentAll = scopedAll.filter(b => String(b.agent_id) === String(a.id));
+    const bookedRows = field === 'trial_date' ? agentAll.filter(matchTrialDate) : agentAll.filter(matchBookingDate);
+    const trialDoneRows = field === 'booking_date'
+      ? agentAll.filter(b => isTrialDoneStatus(b) && matchBookingDate(b))
+      : agentAll.filter(b => isTrialDoneStatus(b) && matchTrialDate(b));
+    const salesRows = field === 'booking_date'
+      ? agentAll.filter(b => b.status === 'Sale' && matchBookingDate(b))
+      : agentAll.filter(b => b.status === 'Sale' && matchTrialDate(b));
+    const total = bookedRows.length;
+    const done = trialDoneRows.length;
+    const sales = salesRows.length;
+    const conv = calcConversionRate(sales, done, total);
+    const activeSet = field === 'booking_and_trial_done'
+      ? [...new Map([...bookedRows, ...trialDoneRows, ...salesRows].map(x => [String(x.id), x])).values()]
+      : bookedRows;
+    return { id: a.id, name: a.full_name || a.email || 'Agent', total, done, sales, conv, rows: activeSet };
+  });
+  return { summaryRows, period, dayVal, monthVal, weekNum, field, isAdmin };
+}
+
+let agentSummaryExpanded = false;
+let techSummaryExpanded = false;
+
+function toggleAgentExpand(){
+  agentSummaryExpanded = !agentSummaryExpanded;
+  $('agentSummaryCard')?.classList.toggle('is-expanded', agentSummaryExpanded);
+  const btn = $('btnExpandAgent');
+  if (btn) {
+    btn.textContent = agentSummaryExpanded ? '⤡ Compact' : '⤢ Expand';
+    btn.classList.toggle('active', agentSummaryExpanded);
+  }
+  renderAgentSummaryTable();
+}
+
+function toggleTechExpand(){
+  techSummaryExpanded = !techSummaryExpanded;
+  $('techSummaryCard')?.classList.toggle('is-expanded', techSummaryExpanded);
+  const btn = $('btnExpandTech');
+  if (btn) {
+    btn.textContent = techSummaryExpanded ? '⤡ Compact' : '⤢ Expand';
+    btn.classList.toggle('active', techSummaryExpanded);
+  }
+  renderFollowups();
+}
+
+function getAllSummaryStatuses(){
+  return Object.values(STATUS_GROUPS).flat();
+}
+
+function renderAgentSummaryTable(){
+  const agentBody = $('dashAgentRows');
+  const agentHead = $('dashAgentHead');
+  if (!agentBody || !profile) return;
+  const { summaryRows, isAdmin } = getAgentSummaryStats();
+  const statuses = getAllSummaryStatuses();
+  if (isAdmin) {
+    summaryRows.sort((a,b) => b.sales - a.sales || b.done - a.done || b.total - a.total);
+  }
+  if (agentHead) {
+    agentHead.innerHTML = agentSummaryExpanded
+      ? '<th>Agent</th><th>Bookings</th><th>Trial Done</th><th>Sales</th><th>By Christine</th><th>By Avinash Sir</th>' +
+        statuses.map(st => `<th title="${esc(st)}">${esc(st)}</th>`).join('') +
+        '<th>Conv. %</th>'
+      : '<th>Agent</th><th>Bookings</th><th>Trial Done</th><th>Sales</th><th>Conv. %</th>';
+  }
+  const colSpan = agentSummaryExpanded ? (7 + statuses.length) : 5;
+  if (!summaryRows.length) {
+    agentBody.innerHTML = `<tr><td colspan="${colSpan}" class="muted">No records found.</td></tr>`;
+    return;
+  }
+
+  let totBookings = 0, totDone = 0, totSales = 0, totChristine = 0, totSir = 0;
+  const totStatuses = Object.fromEntries(statuses.map(st => [st, 0]));
+
+  const rowsHtml = summaryRows.map(r => {
+    totBookings += r.total;
+    totDone += r.done;
+    totSales += r.sales;
+    if (!agentSummaryExpanded) {
+      return `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td>${r.total}</td>
+        <td>${r.done}</td>
+        <td><b>${r.sales}</b></td>
+        <td><span class="conv-pill ${r.conv===0?'zero':''}">${r.conv}%</span></td>
+      </tr>`;
+    }
+    const byChristine = r.rows.filter(b => ['cristine', 'christine'].includes(String(getTrialDoneBy(b)).trim().toLowerCase())).length;
+    const bySir = r.rows.filter(b => ['sir', 'avinash', 'avinash sir'].includes(String(getTrialDoneBy(b)).trim().toLowerCase())).length;
+    totChristine += byChristine;
+    totSir += bySir;
+    const stCells = statuses.map(st => {
+      const c = r.rows.filter(b => String(b.status || '').trim() === st).length;
+      totStatuses[st] += c;
+      return `<td style="${c > 0 ? 'font-weight:800;color:var(--accent)' : 'opacity:.45'}">${c}</td>`;
+    }).join('');
+    return `<tr>
+      <td><b>${esc(r.name)}</b></td>
+      <td>${r.total}</td>
+      <td>${r.done}</td>
+      <td><b>${r.sales}</b></td>
+      <td style="${byChristine > 0 ? 'font-weight:700' : 'opacity:.45'}">${byChristine}</td>
+      <td style="${bySir > 0 ? 'font-weight:700' : 'opacity:.45'}">${bySir}</td>
+      ${stCells}
+      <td><span class="conv-pill ${r.conv===0?'zero':''}">${r.conv}%</span></td>
+    </tr>`;
+  }).join('');
+
+  const totConv = calcConversionRate(totSales, totDone, totBookings);
+  const totalRowHtml = agentSummaryExpanded
+    ? `<tr class="summary-total-row">
+        <td>Total</td>
+        <td>${totBookings}</td>
+        <td>${totDone}</td>
+        <td>${totSales}</td>
+        <td>${totChristine}</td>
+        <td>${totSir}</td>
+        ${statuses.map(st => `<td>${totStatuses[st]}</td>`).join('')}
+        <td><span class="conv-pill ${totConv===0?'zero':''}">${totConv}%</span></td>
+      </tr>`
+    : `<tr class="summary-total-row">
+        <td>Total</td>
+        <td>${totBookings}</td>
+        <td>${totDone}</td>
+        <td>${totSales}</td>
+        <td><span class="conv-pill ${totConv===0?'zero':''}">${totConv}%</span></td>
+      </tr>`;
+
+  agentBody.innerHTML = rowsHtml + totalRowHtml;
+}
+
+function setCurrentBookingMonth(){ setDashPeriod('month'); }
+function clearBookingMonth(){ setDashPeriod('all'); }
+
 function getScopedDashboardBookings(){
   if(!profile || !currentUser) return [];
   if(profile.role === 'admin') return bookings;
@@ -1389,8 +2165,12 @@ function calcConversionRate(salesCount, trialDoneCount, totalCount){
 function renderDashboardPage(){
   const isAdmin = profile?.role === 'admin';
   const scopedAll = getScopedDashboardBookings();
-  const monthRows = scopedAll.filter(b => matchesMonthFilter(b));
+  const periodRows = scopedAll.filter(b => matchesMonthFilter(b));
   const today = currentLocalDate();
+  const dayVal = $('dashDayPick')?.value || today;
+  const monthVal = $('bookingMonthPick')?.value || today.slice(0, 7);
+
+  syncDashPeriodButtons();
 
   // Update Role Headers & Labels
   if($('dashTitleText')) $('dashTitleText').textContent = isAdmin ? '📊 Admin Dashboard Overview' : '📊 My Performance Dashboard';
@@ -1403,83 +2183,58 @@ function renderDashboardPage(){
       ? 'Full team data, sales count, conversion rate & individual agent breakdown'
       : `Showing only your own bookings, trials, sales & conversion (${profile?.full_name || 'Agent'})`;
   }
-  if($('lblToday')) $('lblToday').textContent = isAdmin ? "Team Today's Bookings" : "My Today's Bookings";
+  const periodTitlePrefix = activeDashPeriod === 'day'
+    ? (dayVal === today ? "Today's" : dayVal)
+    : activeDashPeriod === 'week'
+      ? "Week's"
+      : activeDashPeriod === 'month'
+        ? "Month's"
+        : "Total";
+  if($('lblToday')) $('lblToday').textContent = isAdmin ? `Team ${periodTitlePrefix} Bookings` : `My ${periodTitlePrefix} Bookings`;
   if($('lblUpcoming')) $('lblUpcoming').textContent = isAdmin ? 'Team Upcoming' : 'My Upcoming';
   if($('lblDone')) $('lblDone').textContent = isAdmin ? 'Completed Trials' : 'My Completed Trials';
   if($('lblSales')) $('lblSales').textContent = isAdmin ? 'Total Team Sales' : 'My Sales';
   if($('lblConv')) $('lblConv').textContent = isAdmin ? 'Team Conversion %' : 'My Conversion %';
-  if($('dashPipelineTitle')) $('dashPipelineTitle').textContent = isAdmin ? '📌 Team Status Pipeline' : '📌 My Status Pipeline';
   if($('dashAgentTableTitle')) $('dashAgentTableTitle').textContent = isAdmin ? '👥 All Agents Summary' : '👤 My Summary';
 
-  // KPI calculations (respects selected Month View when chosen, or overall for Today)
-  const kpiSource = ($('bookingMonthPick')?.value) ? monthRows : scopedAll;
-  const todayCount = scopedAll.filter(b => b.trial_date === today).length;
-  const upcomingCount = kpiSource.filter(b => b.trial_date >= today && ['Upcoming Trial','Pending Trial','Upcoming'].includes(b.status)).length;
+  // KPI calculations strictly synced with selected Day / Week / Month / All view
+  const kpiSource = periodRows;
+  const bookingsCount = kpiSource.length;
+  const upcomingStatuses = ['Upcoming Trial','Pending Trial','Upcoming','Connected','Info Sent','Need to Chase F Trial','Callback F Trial'];
+  const upcomingCount = kpiSource.filter(b => b.trial_date >= today && upcomingStatuses.includes(b.status)).length;
   const doneCount = kpiSource.filter(b => b.status === 'Trial Done' || b.status === 'Sale').length;
   const salesCount = kpiSource.filter(b => b.status === 'Sale').length;
   const convRate = calcConversionRate(salesCount, doneCount, kpiSource.length);
 
-  if($('sToday')) $('sToday').textContent = todayCount;
+  if($('sToday')) $('sToday').textContent = bookingsCount;
   if($('sUpcoming')) $('sUpcoming').textContent = upcomingCount;
   if($('sDone')) $('sDone').textContent = doneCount;
   if($('sSales')) $('sSales').textContent = salesCount;
   if($('sConv')) $('sConv').textContent = convRate + '%';
 
-  updateMonthSummaryPills(monthRows);
+  updateMonthSummaryPills(periodRows);
+  if(typeof renderFollowups==='function') renderFollowups();
 
-  // Status breakdown bars for the selected month
-  const statusBox = $('dashStatusBars');
-  if(statusBox){
-    const counts = new Map();
-    monthRows.forEach(b => { const s = b.status || 'Upcoming Trial'; counts.set(s, (counts.get(s) || 0) + 1); });
-    const sorted = [...counts.entries()].sort((a,b) => b[1] - a[1]).slice(0, 7);
-    const maxVal = sorted[0]?.[1] || 1;
-    statusBox.innerHTML = sorted.map(([st, cnt]) => {
-      const pct = Math.max(6, Math.round((cnt / maxVal) * 100));
-      return `<div class="dash-bar-row"><div class="dash-bar-top"><span>${esc(st)}</span><span>${cnt}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${pct}%"></div></div></div>`;
-    }).join('') || '<p class="muted small">No bookings in this period.</p>';
-  }
-
-  // Team / Agent summary table (CEO sees all agents sorted by Sales & Trials; Agent sees only self)
-  const agentBody = $('dashAgentRows');
-  if(agentBody){
-    const list = isAdmin ? agents : agents.filter(a => String(a.id) === String(currentUser?.id));
-    const summaryRows = list.map(a => {
-      const mine = monthRows.filter(b => String(b.agent_id) === String(a.id));
-      const done = mine.filter(b => b.status === 'Trial Done' || b.status === 'Sale').length;
-      const sales = mine.filter(b => b.status === 'Sale').length;
-      const conv = calcConversionRate(sales, done, mine.length);
-      return { name: a.full_name || a.email || 'Agent', total: mine.length, done, sales, conv };
-    });
-    if(isAdmin){
-      summaryRows.sort((a,b) => b.sales - a.sales || b.done - a.done || b.total - a.total);
-    }
-    agentBody.innerHTML = summaryRows.map(r => `<tr>
-      <td><b>${esc(r.name)}</b></td>
-      <td>${r.total}</td>
-      <td>${r.done}</td>
-      <td><b>${r.sales}</b></td>
-      <td><span class="conv-pill ${r.conv===0?'zero':''}">${r.conv}%</span></td>
-    </tr>`).join('') || '<tr><td colspan="5" class="muted">No records found.</td></tr>';
-  }
+  // Team / Agent summary table (uses its own Day / Week / Month / All + Date/Month/Field controls)
+  renderAgentSummaryTable();
 }
 function matchesMonthFilter(b){
-  const m=$('bookingMonthPick')?.value||'';
-  if(!m)return true;
-  const field=$('bookingMonthField')?.value||'trial_date';
-  const raw = field==='booking_date' ? (b.booking_date||b.created_at||'') : (b.trial_date||'');
-  return String(raw).slice(0,7)===m;
+  if (activeDashPeriod === 'all') return true;
+  const field = $('bookingMonthField')?.value || 'trial_date';
+  const raw = field === 'booking_date' ? (b.booking_date || b.created_at || '') : (b.trial_date || '');
+  const dayVal = $('dashDayPick')?.value || currentLocalDate();
+  const monthVal = $('bookingMonthPick')?.value || currentLocalDate().slice(0, 7);
+  return matchesDateForPeriod(raw, activeDashPeriod, dayVal, monthVal);
 }
 function updateMonthSummaryPills(rows){
   const box=$('monthSummaryPills');
   if(!box)return;
-  const m=$('bookingMonthPick')?.value||'';
-  const label=m ? m : 'All Months';
+  const label = getPeriodDisplayLabel(activeDashPeriod, $('dashDayPick')?.value, $('bookingMonthPick')?.value);
   const total=rows.length;
   const done=rows.filter(b=>b.status==='Trial Done'||b.status==='Sale').length;
   const sales=rows.filter(b=>b.status==='Sale').length;
   const conv=calcConversionRate(sales,done,total);
-  const upcoming=rows.filter(b=>['Upcoming Trial','Pending Trial','Upcoming'].includes(b.status)).length;
+  const upcoming=rows.filter(b=>['Upcoming Trial','Pending Trial','Upcoming','Connected','Info Sent','Need to Chase F Trial','Callback F Trial'].includes(b.status)).length;
   box.innerHTML=`<span class="m-pill">${esc(label)}: <b>${total}</b></span><span class="m-pill">Upcoming: <b>${upcoming}</b></span><span class="m-pill">Trial Done: <b>${done}</b></span><span class="m-pill">Sales: <b>${sales}</b></span><span class="m-pill">Conversion: <b>${conv}%</b></span>`;
 }
 function matchesQuickDate(b){if(!matchesMonthFilter(b))return false;if(activeQuickFilter==='all')return true;const d=new Date((b.trial_date||'')+'T00:00:00');if(isNaN(d))return false;const n=new Date();n.setHours(0,0,0,0);const t=new Date(n);t.setDate(t.getDate()+1);if(activeQuickFilter==='today')return dateKey(d)===dateKey(n);if(activeQuickFilter==='tomorrow')return dateKey(d)===dateKey(t);if(activeQuickFilter==='overdue')return d<n&&!['Sale','Not Interested','Trial Done'].includes(b.status);if(activeQuickFilter==='week'){const e=new Date(n);e.setDate(e.getDate()+7);return d>=n&&d<e}return true}
@@ -2076,7 +2831,7 @@ async function importBookingsFile(input){
       const agentMatch=agents.find(a=>String(a.full_name||'').trim().toLowerCase()===agentName||String(a.email||'').trim().toLowerCase()===agentName||String(a.full_name||'').trim().toLowerCase().includes(agentName)&&agentName.length>=3);
 
       const tdbRaw=String(pickImportValue(normalized,['trial_done_by','trial done by','done by','completed by'])||'').trim();
-      const trialDoneBy=['Cristine','Avinash'].find(x=>x.toLowerCase()===tdbRaw.toLowerCase()) || null;
+      const trialDoneBy=['Sir','Cristine','Avinash'].find(x=>x.toLowerCase()===tdbRaw.toLowerCase()) || null;
 
       return {
         booking_date: bookingDate || todayStr,
@@ -2259,47 +3014,580 @@ async function loadFollowupHistory(){
   }
   followHistory=data||[];
 }
-function renderFollowups(){
-  if(!$('followupRows')||!profile)return;
-  const q=($('followSearch')?.value||'').trim().toLowerCase();
-  const category=$('followCategory')?.value||'';
-  const agent=$('followAgent')?.value||'';
-  const isAdmin=profile.role==='admin';
-  const active=bookings.filter(b=>isActiveFollowup(b));
-  const completed=followCompletedToday();
-  const today=dateKey(new Date());
-  const overdue=active.filter(b=>b.follow_up_date&&b.follow_up_date<today);
-  const unset=active.filter(b=>!b.follow_up_date);
-  $('fuPendingCount').textContent=active.length;
-  $('fuOverdueCount').textContent=overdue.length;
-  $('fuUnsetCount').textContent=unset.length;
-  $('fuCompletedCount').textContent=completed.length;
-  const completedIds=new Set(completed.map(h=>String(h.booking_id)));
-  const sourceRows=activeFollowFilter==='completed'
-    ? bookings.filter(b=>completedIds.has(String(b.id)))
-    : active;
-  let rows=sourceRows.filter(b=>{
-    const hay=[b.customer_name,b.phone,b.profiles?.full_name,b.status,b.notes,followCategoryFor(b)].join(' ').toLowerCase();
-    if(!hay.includes(q)|| (category&&followCategoryFor(b)!==category) || (agent&&b.agent_id!==agent))return false;
-    if(activeFollowFilter==='completed')return true;
-    return followDateMatches(b,activeFollowFilter);
-  });
-  crmFilteredRows.followups=rows;$('followupRows').innerHTML=rows.map((b,i)=>`<tr>${rowSelectCell('followups',b,i)}
-    <td><b>${esc(b.customer_name||'')}</b></td><td>${esc(b.phone||'')}</td><td>${esc(b.profiles?.full_name||'')}</td>
-    <td>${esc(followCategoryFor(b))}</td><td>${esc(b.status||'')}</td>
-    <td class="followup-cell">${esc(b.trial_date||"—")}<br><span class="muted small">Follow-up: ${esc(b.follow_up_date||"—")}</span></td><td class="followup-cell">AU: ${esc(String(b.trial_time||"").slice(0,5))}<br><span class="followup-ist">IST: ${esc(getBookingIST(b))}</span></td><td class="notes-cell">${b.notes?esc(b.notes):'<span class="notes-empty">No notes added</span>'}</td>
-    <td><button class="small" onclick="openFollowupModal('${String(b.id).replace(/'/g,'')}')">Update Follow-up</button></td></tr>`
-  ).join('')||`<tr><td colspan="9" class="muted">No CX found for this filter.</td></tr>`;attachRowSelection('followups');
-  $('followAgentWrap')?.classList.toggle('hidden',!isAdmin);
-  if($('followAgent'))$('followAgent').innerHTML='<option value="">All agents</option>'+agents.map(a=>`<option value="${esc(a.id)}">${esc(a.full_name)}</option>`).join('');
-  if($('followAgentRows')){
-    $('followAgentRows').innerHTML=isAdmin?agents.map(a=>{
-      const own=active.filter(b=>b.agent_id===a.id);
-      const done=completed.filter(h=>h.agent_id===a.id).length;
-      return `<tr><td>${esc(a.full_name)}</td><td>${own.length}</td><td>${own.filter(b=>b.follow_up_date&&b.follow_up_date<today).length}</td><td>${done}</td></tr>`;
-    }).join(''):'<tr><td colspan="4" class="muted">Admin view only.</td></tr>';
+function setTechFilter(tech, btn){
+  activeTechFilter = tech;
+  document.querySelectorAll('#techFilterPills button').forEach(x => x.classList.toggle('active', x === btn));
+  renderFollowups();
+}
+function setTechPeriod(period){
+  activeTechPeriod = period || 'all';
+  const today = currentLocalDate();
+  const dInp = $('techSummaryDate');
+  const mInp = $('techSummaryMonth');
+  const wSel = $('techSummaryWeek');
+  if (period === 'day') {
+    if (dInp && !dInp.value) dInp.value = today;
+    if (mInp) mInp.value = (dInp?.value || today).slice(0, 7);
+    if (wSel) wSel.value = '';
+  } else if (period === 'week') {
+    if (mInp && !mInp.value) mInp.value = (dInp?.value || today).slice(0, 7);
+    if (wSel && !wSel.value) {
+      const dom = Number((dInp?.value || today).slice(8, 10)) || 1;
+      wSel.value = String(Math.min(5, Math.ceil(dom / 7)));
+    }
+    if (dInp) dInp.value = '';
+  } else if (period === 'month') {
+    if (dInp) dInp.value = '';
+    if (wSel) wSel.value = '';
+    if (mInp && !mInp.value) mInp.value = today.slice(0, 7);
+  } else {
+    if (dInp) dInp.value = '';
+    if (mInp) mInp.value = '';
+    if (wSel) wSel.value = '';
+  }
+  syncDashPeriodButtons();
+  renderFollowups();
+}
+function onTechDatePickChange(){
+  const val = $('techSummaryDate')?.value || '';
+  if (val) {
+    activeTechPeriod = 'day';
+    if ($('techSummaryMonth')) $('techSummaryMonth').value = val.slice(0, 7);
+    if ($('techSummaryWeek')) $('techSummaryWeek').value = '';
+  } else {
+    activeTechPeriod = 'all';
+  }
+  syncDashPeriodButtons();
+  renderFollowups();
+}
+function onTechMonthPickChange(){
+  const val = $('techSummaryMonth')?.value || '';
+  const wVal = $('techSummaryWeek')?.value || '';
+  if (val) {
+    activeTechPeriod = wVal ? 'week' : 'month';
+    if ($('techSummaryDate')) $('techSummaryDate').value = '';
+  } else {
+    activeTechPeriod = 'all';
+    if ($('techSummaryWeek')) $('techSummaryWeek').value = '';
+  }
+  syncDashPeriodButtons();
+  renderFollowups();
+}
+function onTechWeekPickChange(){
+  const wVal = $('techSummaryWeek')?.value || '';
+  const mInp = $('techSummaryMonth');
+  const dInp = $('techSummaryDate');
+  if (wVal) {
+    if (mInp && !mInp.value) mInp.value = (dInp?.value || currentLocalDate()).slice(0, 7);
+    if (dInp) dInp.value = '';
+    activeTechPeriod = 'week';
+  } else {
+    activeTechPeriod = (mInp && mInp.value) ? 'month' : 'all';
+  }
+  syncDashPeriodButtons();
+  renderFollowups();
+}
+function setTechDateToday(){ setTechPeriod('day'); }
+function clearTechDate(){ setTechPeriod('all'); }
+async function copyTechnicianSummary(){
+  const text = ($('techShareSummaryText')?.value || '').trim();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 Technician summary copied!');
+  } catch (e) {
+    showToast('Could not copy automatically. Select and copy the text box.', 'error');
   }
 }
+function isTrialDoneStatus(b){
+  return ['Trial Done', 'Will Take Trial Again', 'Upcoming Feedback', 'Call Back F Feedback', 'Need to Chase F Feedback', 'Ongoing', 'Will Sign Up', 'He Will Sign Up Later', 'Sale'].includes(String(b.status || ''));
+}
+function buildTechnicianShareSummary(allScoped, selectedDate){
+  const dateLabel = selectedDate || currentLocalDate();
+  const byTech = (techName) => allScoped.filter(b => String(getTrialDoneBy(b)).toLowerCase() === techName.toLowerCase());
+
+  const sirAll = byTech('Sir');
+  const cristineAll = byTech('Cristine');
+
+  const sirTrialDoneDay = sirAll.filter(b => isTrialDoneStatus(b) && (!selectedDate || b.trial_date === selectedDate));
+  const cristineTrialDoneDay = cristineAll.filter(b => isTrialDoneStatus(b) && (!selectedDate || b.trial_date === selectedDate));
+
+  const sirFollowDay = sirAll.filter(b => isActiveFollowup(b) && (!selectedDate || b.follow_up_date === selectedDate));
+  const cristineFollowDay = cristineAll.filter(b => isActiveFollowup(b) && (!selectedDate || b.follow_up_date === selectedDate));
+
+  const formatLine = (b, idx) => {
+    const tTime = String(b.trial_time || '').slice(0, 5);
+    const fTime = String(b.follow_up_time || '').slice(0, 5);
+    const timePart = fTime ? `FU ${fTime} AU` : (tTime ? `Trial ${tTime} AU` : '');
+    const notePart = getCleanManualNote(b);
+    return `${idx + 1}. ${b.customer_name || 'Unknown'} (${b.phone || '—'}) — ${b.status || ''}${timePart ? ' | ' + timePart : ''}${notePart ? ' | ' + notePart : ''}`;
+  };
+
+  const lines = [
+    `📺 BOATTV Technician Summary (${selectedDate ? dateLabel : 'All Dates • Ref: ' + dateLabel})`,
+    '',
+    `👨‍🔧 Trial Done CX by Sir: ${sirTrialDoneDay.length} | Follow-ups: ${sirFollowDay.length}`,
+    ...(sirFollowDay.length ? sirFollowDay.map(formatLine) : ['• No pending follow-ups for Sir in this view']),
+    '',
+    `👩‍🔧 Trial Done CX by Cristine: ${cristineTrialDoneDay.length} | Follow-ups: ${cristineFollowDay.length}`,
+    ...(cristineFollowDay.length ? cristineFollowDay.map(formatLine) : ['• No pending follow-ups for Cristine in this view'])
+  ];
+  return lines.join('\n');
+}
+function renderFollowups(){
+  if(!profile)return;
+  const today=currentLocalDate();
+  const techDate=$('techSummaryDate')?.value || today;
+  const monthVal=$('techSummaryMonth')?.value || today.slice(0, 7);
+  const weekNum=$('techSummaryWeek')?.value || '';
+  const field=$('techSummaryField')?.value || 'trial_date';
+  const period = activeTechPeriod || 'all';
+  const isAdmin=profile.role==='admin';
+  const baseScoped = isAdmin ? bookings : bookings.filter(b => String(b.agent_id) === String(currentUser?.id));
+
+  syncDashPeriodButtons();
+
+  const techBody = $('techSummaryRows');
+  const techHead = $('techSummaryHead');
+  if (techBody) {
+    const statuses = getAllSummaryStatuses();
+    if (techHead) {
+      techHead.innerHTML = techSummaryExpanded
+        ? '<th>Technician</th><th>Trial Done</th><th>Follow-ups</th><th>Sales</th>' +
+          statuses.map(st => `<th title="${esc(st)}">${esc(st)}</th>`).join('') +
+          '<th>Conv. %</th>'
+        : '<th>Technician</th><th>Trial Done</th><th>Follow-ups</th><th>Sales</th><th>Conv. %</th>';
+    }
+    const techGroups = [
+      { display: 'Christine Mam', match: (v) => ['cristine', 'christine'].includes(v) },
+      { display: 'Avinash Sir', match: (v) => ['sir', 'avinash', 'avinash sir'].includes(v) }
+    ];
+    const rows = techGroups.map(tg => {
+      const mine = baseScoped.filter(b => tg.match(String(getTrialDoneBy(b)).trim().toLowerCase()));
+      const dateFor = (b, fallback) => field === 'booking_date' ? (b.booking_date || b.created_at || '') : fallback;
+      const doneRows = mine.filter(b => isTrialDoneStatus(b) && matchesDateForPeriod(dateFor(b, b.trial_date), period, techDate, monthVal, weekNum));
+      const fuRows = mine.filter(b => isActiveFollowup(b) && matchesDateForPeriod(dateFor(b, b.follow_up_date || b.trial_date), period, techDate, monthVal, weekNum));
+      const salesRows = mine.filter(b => b.status === 'Sale' && matchesDateForPeriod(dateFor(b, b.trial_date), period, techDate, monthVal, weekNum));
+      const matchedAll = [...new Map([...doneRows, ...fuRows, ...salesRows, ...mine.filter(b => matchesDateForPeriod(dateFor(b, b.trial_date), period, techDate, monthVal, weekNum))].map(x => [String(x.id), x])).values()];
+      const done = doneRows.length, fu = fuRows.length, sales = salesRows.length;
+      const conv = calcConversionRate(sales, done, done || mine.length);
+      return { name: tg.display, done, fu, sales, conv, rows: matchedAll };
+    });
+
+    let totDone = 0, totFu = 0, totSales = 0;
+    const totStatuses = Object.fromEntries(statuses.map(st => [st, 0]));
+
+    const rowsHtml = rows.map(r => {
+      totDone += r.done;
+      totFu += r.fu;
+      totSales += r.sales;
+      if (!techSummaryExpanded) {
+        return `<tr>
+          <td><b>${esc(r.name)}</b></td>
+          <td>${r.done}</td>
+          <td>${r.fu}</td>
+          <td><b>${r.sales}</b></td>
+          <td><span class="conv-pill ${r.conv===0?'zero':''}">${r.conv}%</span></td>
+        </tr>`;
+      }
+      const stCells = statuses.map(st => {
+        const c = r.rows.filter(b => String(b.status || '').trim() === st).length;
+        totStatuses[st] += c;
+        return `<td style="${c > 0 ? 'font-weight:800;color:var(--accent)' : 'opacity:.45'}">${c}</td>`;
+      }).join('');
+      return `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td>${r.done}</td>
+        <td>${r.fu}</td>
+        <td><b>${r.sales}</b></td>
+        ${stCells}
+        <td><span class="conv-pill ${r.conv===0?'zero':''}">${r.conv}%</span></td>
+      </tr>`;
+    }).join('');
+
+    const totConv = calcConversionRate(totSales, totDone, totDone);
+    const totalRowHtml = techSummaryExpanded
+      ? `<tr class="summary-total-row">
+          <td>Total</td>
+          <td>${totDone}</td>
+          <td>${totFu}</td>
+          <td>${totSales}</td>
+          ${statuses.map(st => `<td>${totStatuses[st]}</td>`).join('')}
+          <td><span class="conv-pill ${totConv===0?'zero':''}">${totConv}%</span></td>
+        </tr>`
+      : `<tr class="summary-total-row">
+          <td>Total</td>
+          <td>${totDone}</td>
+          <td>${totFu}</td>
+          <td>${totSales}</td>
+          <td><span class="conv-pill ${totConv===0?'zero':''}">${totConv}%</span></td>
+        </tr>`;
+
+    techBody.innerHTML = rowsHtml + totalRowHtml;
+  }
+
+}
+
+
+let _demoBackupBookings = null;
+let _demoModeActive = false;
+
+function loadDemoData10PerAgent(){
+  if (!profile) { showToast('Please log in first.', 'error'); return; }
+  if (!_demoModeActive) {
+    _demoBackupBookings = bookings.slice();
+    _demoModeActive = true;
+  }
+
+  const firstNames = [
+    'Shailesh','Mohan','Nityanand','Sandeep','Anil','Tapan','Taru','Kiran','Keshav','Avinash',
+    'Vipul','Vijay','Janani','Brinda','Laxman','Satya','Sabin','Haritha','Kishore','Ravishankar',
+    'Krishna','Ravi','Swaran','Venkat','Anoop','Vikram','Ramesh','Suresh','Deepak','Priyanka',
+    'Neha','Amit','Rajesh','Sunita','Manoj','Kavita','Sanjay','Pooja','Arjun','Meera'
+  ];
+  const lastNames = [
+    'Yelwande','Gowda','Singh','Malaviya','Babu','Shah','Srinivasan','Parekh','Surya','Gautam',
+    'Kundur','Karthik','Reddy','Nandala','Bollu','Sharma','Patel','Verma','Nair','Iyer',
+    'Deshmukh','Joshi','Mehta','Rao','Kapoor','Gupta','Kulkarni','Menon','Choudhary','Bhat'
+  ];
+  const regions = ['NSW','VIC','QLD','WA','SA','ACT','TAS','NT'];
+  const devices = ['Samsung TV','LG Smart TV','Sony Bravia','Fire TV Stick','Hisense TV','Android TV','TCL Smart TV','Apple TV'];
+  const usages = ['Netflix & Prime','Indian Channels','Sports & Kayo','Movies + Indian','All Channels','Cricket & Hindi'];
+  const timesAU = ['17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'];
+  const weightedStatuses = [
+    'Upcoming Trial','Connected','Info Sent','Pending Trial',
+    'Need to Chase F Trial','Callback F Trial',
+    'Trial Done','Trial Done','Will Take Trial Again',
+    'Upcoming Feedback','Call Back F Feedback','Need to Chase F Feedback',
+    'Ongoing','Will Sign Up','He Will Sign Up Later',
+    'Sale','Sale','Not Interested','Pending signup / NA'
+  ];
+  const notesByStatus = {
+    'Upcoming Trial': ['Trial scheduled as discussed.','Confirmed TV setup; ready for trial.'],
+    'Connected': ['Spoke with customer; interested in free trial.','Explained package details on call.'],
+    'Info Sent': ['Sent channel list and trial info on WhatsApp.','Shared pricing and setup guide.'],
+    'Pending Trial': ['Waiting for customer to confirm evening slot.','Wi-Fi issue; will confirm time today.'],
+    'Need to Chase F Trial': ['NA; need to chase from dialer.','Follow-up update not received; need to chase.'],
+    'Callback F Trial': ['Busy right now; asked for callback later today.','Will connect from his end; busy.'],
+    'Trial Done': ['Trial completed smoothly; customer liked the quality.','2-day trial active; feedback pending.'],
+    'Will Take Trial Again': ['Wi-Fi issue; unable to check. Need to retry trial.','Will take retrial today evening.'],
+    'Upcoming Feedback': ['Feedback scheduled for tomorrow.','Checking channels with family; will share feedback.'],
+    'Call Back F Feedback': ['Busy; asked to call back for feedback.','Will connect today evening for feedback.'],
+    'Need to Chase F Feedback': ['NA on feedback call; need to chase.','Need to follow up for trial feedback.'],
+    'Ongoing': ['Discussing plan with family; positive response.','Facing a bank issue; will connect soon.'],
+    'Will Sign Up': ['Will signup; call at 7:00 AM IST.','Busy with signup; follow-up scheduled.'],
+    'He Will Sign Up Later': ['Current subscription ending soon; will signup later.','Asked to reconnect next month.'],
+    'Sale': ['Sale closed! Payment confirmed.','Subscribed to annual plan.'],
+    'Not Interested': ['Currently NI; already using another service.','Not interested due to budget.'],
+    'Pending signup / NA': ['NA; need to try from dialer.','Pending signup confirmation.']
+  };
+
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const now = new Date();
+  const yr = now.getFullYear();
+  const mo = pad2(now.getMonth() + 1);
+  const maxDay = Math.max(7, Math.min(28, now.getDate()));
+
+  const targetAgents = (agents && agents.length)
+    ? agents
+    : [{ id: currentUser?.id || 'demo-agent-1', full_name: profile?.full_name || 'Demo Agent' }];
+
+  const generated = [];
+  let seq = 1;
+  targetAgents.forEach(ag => {
+    for (let i = 0; i < 10; i++) {
+      const bDay = Math.floor(Math.random() * maxDay) + 1;
+      const tDay = Math.min(28, bDay + Math.floor(Math.random() * 2));
+      const fDay = Math.min(28, tDay + 1);
+      const status = pick(weightedStatuses);
+      const isDone = isTrialDoneStatus({ status });
+      const tech = isDone ? (Math.random() < 0.55 ? 'Cristine' : 'Sir') : null;
+      const phone = '4' + String(Math.floor(10000000 + Math.random() * 89999999));
+      const cxName = `${pick(firstNames)} ${pick(lastNames)}`;
+      const noteList = notesByStatus[status] || ['Updated as per latest call.'];
+
+      generated.push({
+        id: `demo_${ag.id}_${seq++}_${Date.now()}`,
+        booking_date: `${yr}-${mo}-${pad2(bDay)}`,
+        created_at: `${yr}-${mo}-${pad2(bDay)}T09:00:00Z`,
+        customer_name: cxName,
+        phone: phone,
+        whatsapp: '+61' + phone,
+        trial_date: `${yr}-${mo}-${pad2(tDay)}`,
+        trial_time: pick(timesAU),
+        region: pick(regions),
+        device: pick(devices),
+        usage: pick(usages),
+        email: '',
+        status: status,
+        trial_done_by: tech,
+        follow_up_date: isDone && !isClosedStage(status) ? `${yr}-${mo}-${pad2(fDay)}` : null,
+        follow_up_time: isDone && !isClosedStage(status) ? pick(timesAU) : null,
+        notes: pick(noteList),
+        agent_id: ag.id,
+        profiles: { full_name: ag.full_name || ag.email || 'Agent' },
+        _isDemo: true
+      });
+    }
+  });
+
+  bookings = [...(_demoBackupBookings || []), ...generated];
+  $('btnClearDemoData')?.classList.remove('hidden');
+  renderAll();
+  showToast(`🧪 Added ${generated.length} random demo CXs (10 per agent) for ${yr}-${mo}!`);
+}
+
+function clearDemoData(){
+  if (!_demoModeActive) return;
+  bookings = (_demoBackupBookings || []).slice();
+  _demoBackupBookings = null;
+  _demoModeActive = false;
+  $('btnClearDemoData')?.classList.add('hidden');
+  renderAll();
+  showToast('Demo data cleared. Showing live CRM records.');
+}
+
+function buildStatusBreakdownHtml(rows){
+  const counts = {};
+  rows.forEach(b => {
+    const st = String(b.status || 'Unknown').trim();
+    counts[st] = (counts[st] || 0) + 1;
+  });
+  return `<div class="sv-status-groups">${Object.entries(STATUS_GROUPS).map(([grp, list]) => `
+    <div class="sv-status-group">
+      <h4>${esc(grp)}</h4>
+      ${list.map(st => {
+        const c = counts[st] || 0;
+        const col = statusColors[st] || DEFAULT_STATUS_COLORS[st] || '#e2e8f0';
+        return `<div class="sv-status-row">
+          <span class="sv-status-pill"><span class="sv-dot" style="background:${esc(col)}"></span><span>${esc(st)}</span></span>
+          <span class="sv-count-badge ${c > 0 ? 'has-val' : ''}">${c}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('')}</div>`;
+}
+
+function formatShortDateEng(dateStr){
+  if (!dateStr) return '';
+  const d = new Date(String(dateStr).slice(0, 10) + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return String(dateStr).slice(0, 10);
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(d);
+}
+
+function formatSummaryLine(b, idx, includeAgent = true){
+  const agentName = b.profiles?.full_name || 'Agent';
+  const phone = b.phone || 'No phone';
+  const rawName = String(b.customer_name || '').trim();
+  const cxName = (!rawName || /^unknown$/i.test(rawName)) ? 'Name not available' : rawName;
+  const status = String(b.status || 'Updated').trim();
+  const note = getCleanManualNote(b);
+  const fuDate = formatShortDateEng(b.follow_up_date);
+  const fuIst = getFollowUpShortIST(b);
+
+  const detailParts = [status];
+  if (note) {
+    detailParts.push(note);
+  } else if (fuDate) {
+    detailParts.push(`Follow-up scheduled ${fuDate}${fuIst ? ' at ' + fuIst : ''}`);
+  }
+  const detailStr = detailParts.join('; ') + '.';
+  return includeAgent
+    ? `${idx + 1}. ${agentName} – ${phone} – ${cxName} – ${detailStr}`
+    : `${idx + 1}. ${phone} – ${cxName} – ${detailStr}`;
+}
+
+async function copySummaryModalText(){
+  const txt = document.getElementById('svReportPlainText')?.textContent || '';
+  if (!txt.trim()) return;
+  try {
+    await navigator.clipboard.writeText(txt.trim());
+    showToast('Summary copied to clipboard!');
+  } catch (e) {
+    showToast('Could not copy automatically. Please select and copy the text.', 'error');
+  }
+}
+
+function getAgentFocusAdvice(r){
+  const stCount = (arr) => r.rows.filter(b => arr.includes(b.status)).length;
+  const trialFu = stCount(['Need to Chase F Trial', 'Callback F Trial']);
+  const fbFu = stCount(['Upcoming Feedback', 'Call Back F Feedback', 'Need to Chase F Feedback']);
+  const warmConv = stCount(['Ongoing', 'Will Sign Up', 'He Will Sign Up Later']);
+  const ni = stCount(['Not Interested']);
+
+  if (r.total === 0) {
+    return {
+      level: 'low', tag: 'Low Bookings',
+      advice: '0 bookings recorded — focus on increasing daily calls, discovery questions, and free-trial pitching.'
+    };
+  }
+  if (r.done === 0 || (r.total >= 3 && (r.done / r.total) < 0.5)) {
+    return {
+      level: 'low', tag: 'Low Trial Completion',
+      advice: `Trial Done (${r.done}) is low compared to Bookings (${r.total}) — focus on trial reminders, WhatsApp confirmations, and Trial Follow-ups (${trialFu}).`
+    };
+  }
+  if (r.sales === 0 || r.conv < 20) {
+    return {
+      level: 'mid', tag: 'Focus on Closing',
+      advice: `Trial Done (${r.done}) is good, but Sales (${r.sales}, ${r.conv}%) are low — focus on Feedback Follow-ups (${fbFu}) and closing warm leads (${warmConv}: Will Sign Up / Ongoing).`
+    };
+  }
+  if (ni > r.sales && ni >= 2) {
+    return {
+      level: 'mid', tag: 'High Not Interested',
+      advice: `High Not Interested count (${ni}) — focus on better lead qualification and setting clear expectations before the trial.`
+    };
+  }
+  return {
+    level: 'good', tag: 'On Track',
+    advice: `Strong performance (${r.total} bookings, ${r.done} trial done, ${r.sales} sales, ${r.conv}% conversion) — keep following up with warm leads (${warmConv}) on time.`
+  };
+}
+
+let agentSummarySelectedStatus = 'ALL';
+function getStatusReportTime(b){
+  const hasFollow = !!(b.follow_up_date && b.follow_up_time);
+  const hasTrial = !!(b.trial_date && b.trial_time);
+  if(hasFollow){
+    const utc = australianLocalToUTC(b.follow_up_date, String(b.follow_up_time).slice(0,5), timezoneForRegion(b.region));
+    const auDate = new Intl.DateTimeFormat('en-AU',{timeZone:timezoneForRegion(b.region),day:'2-digit',month:'short',year:'numeric'}).format(utc);
+    const auTime = new Intl.DateTimeFormat('en-AU',{timeZone:timezoneForRegion(b.region),hour:'2-digit',minute:'2-digit',hour12:true}).format(utc);
+    return `Connect: ${auDate} ${auTime} AU (${timezoneForRegion(b.region)}) | ${formatIST(utc)}`;
+  }
+  if(hasTrial && ['Upcoming Trial','Pending Trial','Upcoming','Connected','Info Sent','Need to Chase F Trial','Callback F Trial'].includes(String(b.status||''))){
+    const utc = australianLocalToUTC(b.trial_date, String(b.trial_time).slice(0,5), timezoneForRegion(b.region));
+    const auDate = new Intl.DateTimeFormat('en-AU',{timeZone:timezoneForRegion(b.region),day:'2-digit',month:'short',year:'numeric'}).format(utc);
+    const auTime = new Intl.DateTimeFormat('en-AU',{timeZone:timezoneForRegion(b.region),hour:'2-digit',minute:'2-digit',hour12:true}).format(utc);
+    return `Trial: ${auDate} ${auTime} AU (${timezoneForRegion(b.region)}) | ${formatIST(utc)} IST`;
+  }
+  return ['Sale','Not Interested','Trial Done'].includes(String(b.status||'')) ? 'No further connect time required in current status.' : 'Next connect time not scheduled.';
+}
+function renderAgentStatusReport(selectedStatus){
+  agentSummarySelectedStatus = selectedStatus || 'ALL';
+  const { summaryRows, period, dayVal, monthVal, weekNum } = getAgentSummaryStats();
+  const statuses = getAllSummaryStatuses();
+  const allRows = [...new Map(summaryRows.flatMap(r=>r.rows).map(x=>[String(x.id),x])).values()];
+  const rows = agentSummarySelectedStatus === 'ALL' ? allRows : allRows.filter(b=>String(b.status||'').trim()===agentSummarySelectedStatus);
+  const grouped = summaryRows.map(r=>({...r, statusRows:rows.filter(b=>String(b.agent_id)===String(r.id))})).filter(r=>r.statusRows.length || agentSummarySelectedStatus==='ALL');
+  const periodLbl = weekNum ? `${monthVal} (Week ${weekNum})` : getPeriodDisplayLabel(period,dayVal,monthVal);
+  const buttons = [{label:'All Statuses',value:'ALL'},...statuses.map(st=>({label:st,value:st}))];
+  const reportLines = [`All Agents Summary – ${agentSummarySelectedStatus==='ALL'?'All Statuses':agentSummarySelectedStatus}`,`Period: ${periodLbl} | Records: ${rows.length}`,'Times are shown in Australian local time and IST.',''];
+  grouped.forEach(r=>{
+    reportLines.push(`${r.name} — ${r.statusRows.length} record(s)`);
+    r.statusRows.forEach((b,i)=>{
+      const note=getCleanManualNote(b);
+      reportLines.push(`${i+1}. ${b.customer_name||'Name not available'} | ${b.phone||'No phone'} | ${b.status||'—'}${note?' | Update: '+note:''}`);
+      reportLines.push(`   ${getStatusReportTime(b)}`);
+    });
+    if(!r.statusRows.length) reportLines.push('No records for this status.');
+    reportLines.push('');
+  });
+  const plainReport=reportLines.join('\n').trim();
+  $('crmModuleBody').innerHTML=`
+    <div class="sv-basis-box">
+      <b>Data Basis:</b> Bookings follow the selected dashboard period and existing date-basis setting.
+      <div style="margin-top:5px">• Period: ${esc(periodLbl)}<br>• Selected Status: <b>${esc(agentSummarySelectedStatus==='ALL'?'All Statuses':agentSummarySelectedStatus)}</b><br>• Total matching records: <b>${rows.length}</b></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:12px 0">
+      ${buttons.map(x=>`<button type="button" class="${x.value===agentSummarySelectedStatus?'':'secondary'}" style="padding:7px 11px;font-size:11px" onclick="renderAgentStatusReport(${JSON.stringify(x.value).replace(/"/g,'&quot;')})">${esc(x.label)} <span style="opacity:.8">(${x.value==='ALL'?allRows.length:allRows.filter(b=>String(b.status||'').trim()===x.value).length})</span></button>`).join('')}
+    </div>
+    <div class="sv-report-box" style="margin-bottom:0">
+      <div class="sv-report-top"><b>📋 Status-wise Latest Updates Report</b><button type="button" class="secondary" style="padding:5px 10px;font-size:11.5px" onclick="copySummaryModalText()">📋 Copy Summary</button></div>
+      <pre id="svReportPlainText" class="sv-report-pre">${esc(plainReport)}</pre>
+    </div>`;
+}
+function openAgentSummaryView(){
+  if(!profile)return;
+  const {summaryRows,period,dayVal,monthVal,weekNum}=getAgentSummaryStats();
+  const allRows=[...new Map(summaryRows.flatMap(r=>r.rows).map(x=>[String(x.id),x])).values()];
+  const periodLbl=weekNum?`${monthVal} (Week ${weekNum})`:getPeriodDisplayLabel(period,dayVal,monthVal);
+  $('crmModuleTitle').textContent='📊 All Agents Summary View';
+  $('crmModuleSub').textContent=`Period: ${periodLbl} • Total Records: ${allRows.length}`;
+  renderAgentStatusReport('ALL');
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+function openTechSummaryView(){
+  if (!profile) return;
+  const today = currentLocalDate();
+  const techDate = $('techSummaryDate')?.value || today;
+  const monthVal = $('techSummaryMonth')?.value || today.slice(0, 7);
+  const weekNum = $('techSummaryWeek')?.value || '';
+  const field = $('techSummaryField')?.value || 'booking_and_trial_done';
+  const period = activeTechPeriod || 'all';
+  const isAdmin = profile.role === 'admin';
+  const baseScoped = isAdmin ? bookings : bookings.filter(b => String(b.agent_id) === String(currentUser?.id));
+  const dateFor = (b, fallback) => field === 'booking_date' ? (b.booking_date || b.created_at || '') : fallback;
+
+  const techGroups = [
+    { key: 'Cristine', display: 'Christine Mam', match: (v) => ['cristine', 'christine'].includes(v) },
+    { key: 'Sir', display: 'Avinash Sir', match: (v) => ['sir', 'avinash', 'avinash sir'].includes(v) }
+  ];
+
+  const techStats = techGroups.map(tg => {
+    const mine = baseScoped.filter(b => tg.match(String(getTrialDoneBy(b)).trim().toLowerCase()));
+    const doneRows = mine.filter(b => isTrialDoneStatus(b) && matchesDateForPeriod(dateFor(b, b.trial_date), period, techDate, monthVal, weekNum));
+    const fuRows = mine.filter(b => isActiveFollowup(b) && matchesDateForPeriod(dateFor(b, b.follow_up_date || b.trial_date), period, techDate, monthVal, weekNum));
+    const salesRows = mine.filter(b => b.status === 'Sale' && matchesDateForPeriod(dateFor(b, b.trial_date), period, techDate, monthVal, weekNum));
+    const combined = [...new Map([...doneRows, ...fuRows, ...salesRows].map(x => [String(x.id), x])).values()];
+    const done = doneRows.length, fu = fuRows.length, sales = salesRows.length;
+    const conv = calcConversionRate(sales, done, done || mine.length);
+    let level = 'good', tag = 'On Track', advice = `Good conversion (${sales} sales from ${done} trials). Keep closing the ${fu} active follow-up(s) on time.`;
+    if (done === 0) {
+      level = 'low'; tag = 'No Trials Done';
+      advice = '0 trials completed in this period — focus on trial assignments and completing scheduled trials.';
+    } else if (sales === 0 || conv < 20) {
+      level = 'mid'; tag = 'Focus on Conversion';
+      advice = `${done} trial(s) done and ${fu} pending follow-up(s), but sales (${sales}) are low — focus on trial demo quality and timely post-trial feedback.`;
+    }
+    return { name: tg.display, done, fu, sales, conv, rows: combined, level, tag, advice };
+  });
+
+  const allTechRows = [...new Map(techStats.flatMap(t => t.rows).map(x => [String(x.id), x])).values()];
+  const periodLbl = weekNum ? `${monthVal} (Week ${weekNum})` : getPeriodDisplayLabel(period, techDate, monthVal);
+  const basisDesc = field === 'booking_date'
+    ? 'Technician records are filtered by Booking Date.'
+    : 'Trial Done and Sales are filtered by Trial Done Date, and Follow-ups are filtered by Follow-up Date.';
+
+  const reportLines = [
+    `CX – All Feedback & Latest Updates`,
+    `Updated as per records for ${periodLbl}. (${basisDesc})`,
+    ''
+  ];
+  techStats.forEach(t => {
+    reportLines.push(t.name);
+    if (t.rows.length) {
+      t.rows.forEach((b, idx) => reportLines.push(formatSummaryLine(b, idx, true)));
+    } else {
+      reportLines.push('No records in this period.');
+    }
+    reportLines.push('');
+  });
+  const plainReport = reportLines.join('\n').trim();
+
+  $('crmModuleTitle').textContent = '👨‍🔧 Technician Summary View';
+  $('crmModuleSub').textContent = `Period: ${periodLbl} • Total Records: ${allTechRows.length}`;
+  $('crmModuleBody').innerHTML = `
+    <div class="sv-basis-box">
+      <div><b>Data Basis:</b> ${esc(basisDesc)}</div>
+      <div style="margin-top:4px">
+        • <b>Period:</b> ${esc(periodLbl)}<br>
+        • <b>Conversion % Formula:</b> Sales ÷ Trial Done × 100
+      </div>
+    </div>
+    <div class="sv-report-box" style="margin-bottom:0">
+      <div class="sv-report-top">
+        <b>📋 CX Feedback &amp; Latest Updates (Simple English)</b>
+        <button type="button" class="secondary" style="padding:5px 10px;font-size:11.5px" onclick="copySummaryModalText()">📋 Copy Summary</button>
+      </div>
+      <pre id="svReportPlainText" class="sv-report-pre">${esc(plainReport)}</pre>
+    </div>
+  `;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
 async function openFollowupModal(id){
   const b=bookings.find(x=>String(x.id)===String(id));if(!b)return;
   $('followBookingId').value=b.id;
@@ -2343,7 +3631,7 @@ function renderCrmPager(section,total){
  el.querySelectorAll('button[data-step]').forEach(b=>b.onclick=()=>{crmPage[key]=Math.min(pages,Math.max(1,page+Number(b.dataset.step)));key==='bookings'?renderBookings():document.querySelector('#'+section+' .tablewrap')?.scrollIntoView({block:'nearest',behavior:'auto'})});
 }
 
-const TRIAL_DONE_BY_OPTIONS = ['Cristine', 'Avinash'];
+const TRIAL_DONE_BY_OPTIONS = ['Sir', 'Cristine', 'Avinash'];
 let localTrialDoneByMap = {};
 try { localTrialDoneByMap = JSON.parse(localStorage.getItem('boattv-trial-done-by') || '{}'); } catch(e) {}
 function getTrialDoneBy(b){
@@ -2777,97 +4065,185 @@ function summaryRegion(value){
  return ['NSW','VIC','WA','SA','QLD','ACT','TAS','NT','Other'].includes(value.toUpperCase())?value.toUpperCase():'';
 }
 function autoFillBookingSummary(){
- const text=$('bookingSummaryInput').value.trim();if(!text){$('bookingAutoMessage').textContent='Paste the booking text first.';return;}
- const expanded=text.replace(/\s*\|\s*/g,'\n').replace(/\s*;\s*/g,'\n');
- const lines=expanded.split(/\r?\n/).map(x=>x.replace(/^\s*(?:\d+[\]).]\s*)?(?:[-•*👉✅📌🔹🔸]+\s*)?/,'').trim()).filter(Boolean);
+ const rawText=$('bookingSummaryInput').value;
+ const cleanText=normalizeSummaryInput(rawText);
+ if(!cleanText){$('bookingAutoMessage').textContent='Paste the booking text first.';return;}
+ clearAutoFillHighlights();
+ lastParsedReferenceDate=$('cxBookingDate')?.value||currentLocalDate();
+
+ const expanded=cleanText.replace(/\s*\|\s*/g,'\n').replace(/\s*;\s*/g,'\n');
+ const lines=expanded.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const labeledRe=/^([^:=\-–—]+?)\s*(?::|=|\s[-–—]\s)\s*(.*)$/;
  const free=lines.filter(x=>!labeledRe.test(x));
+ const usedLines=new Set();
+ const notes=[];
 
- // 1. Name
- let name=summaryField(text,['customer name','cx name','full name','client name','name','cx']);
+ const pickLabeled=(keys)=>{
+  for(const line of lines){
+   const m=line.match(labeledRe);
+   if(!m)continue;
+   const key=m[1].trim().toLowerCase().replace(/[*_`()\[\]]/g,'').replace(/\s+/g,' ');
+   if(keys.some(k=>key===k||key.includes(k))){
+    usedLines.add(line);
+    return m[2].replace(/[*_`]+/g,'').trim();
+   }
+  }
+  return '';
+ };
+
+ const rawName=pickLabeled(['customer name','cx name','full name','client name','name','cx','user']);
+ let name=rawName.replace(/\s*[\u{1F300}-\u{1FAFF}]+$/u,'').trim();
  if(!name){
-  const cand=free.find(x=>!/\d/.test(x) && x.split(/\s+/).length<=4 && !summaryRegion(x) && !/\b(trial|upcoming|netflix|prime|kayo|iptv|sports|movies|tv|samsung|lg|sony|hisense|tcl|fire|android|apple|today|tomorrow|after|evening|morning|ist|au)\b/i.test(x));
-  if(cand)name=cand;
+  const hiMatch=cleanText.match(/\bhi\s+([a-z][a-z.'-]{1,30})(?:\s+[a-z][a-z.'-]{1,30})?(?=[,!\n]|$)/i);
+  if(hiMatch && !/^(team|there|sir|madam|bro|all)$/i.test(hiMatch[1]))name=hiMatch[1].trim();
+ }
+ if(!name){
+  for(const x of free){
+   if(!/\d/.test(x) && x.split(/\s+/).length<=4 && !matchKnownRegion(x).code && !matchKnownTvDevice(x) && !/\b(trial|upcoming|netflix|prime|kayo|iptv|sports|movies|tv|today|tomorrow|after|evening|morning|ist|au|aest|aedt)\b/i.test(x)){
+    name=x;usedLines.add(x);break;
+   }
+  }
  }
 
- // 2. Phone & WhatsApp
- let phone=summaryField(text,['phone number','mobile number','contact number','phone','mobile','contact','ph','no','num','cell']);
- let whatsapp=summaryField(text,['whatsapp','wa','wapp']);
- const allPhones=[...text.matchAll(/(?:^|[^\d+])(\+?\d[\d\s().-]{7,16}\d)(?!\d)/g)].map(m=>m[1].trim());
- if(!phone&&allPhones.length)phone=allPhones[0];
- if(!whatsapp&&allPhones.length>1)whatsapp=allPhones[1];
+ const rawPhone=pickLabeled(['phone number','mobile number','contact number','phone','mobile','contact','ph','no','num','cell']);
+ const rawWhatsapp=pickLabeled(['whatsapp','wa','wapp']);
+ let phone=cleanPhoneCandidate(rawPhone);
+ let whatsapp=cleanPhoneCandidate(rawWhatsapp);
+ if(!phone)phone=extractPhoneFromFreeText(cleanText);
+ if(!whatsapp && phone)whatsapp=phone;
 
- // 3. Email
- let email=summaryField(text,['email','e-mail','mail']);
- if(!email){const em=text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);if(em)email=em[0];}
+ const rawEmail=pickLabeled(['email','e-mail','mail']);
+ let email=rawEmail;
+ if(!email){const em=cleanText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);if(em)email=em[0];}
 
- // 4. Usage / Package
- let usage=summaryField(text,['usage / package','usage','package','plan','channels','content','looking for','interest','service','offer']);
- const service=summaryField(text,['service']),offer=summaryField(text,['offer']);
- if(!usage&&(service||offer))usage=[service,offer].filter(Boolean).join(' / ');
+ const rawDevice=pickLabeled(['tv / device','tv model','device','tv','box','stick','smart tv']);
+ const device=matchKnownTvDevice(rawDevice) || rawDevice || matchKnownTvDevice(cleanText);
+
+ const rawRegion=pickLabeled(['region','city','state','location','area','suburb','timezone','tz']);
+ const regionMatch=matchKnownRegion(rawRegion) || {code:'',label:''};
+ const finalRegionMatch=regionMatch.code ? regionMatch : (free.map(x=>matchKnownRegion(x)).find(x=>x.code) || matchKnownRegion(cleanText));
+
+ const rawUsage=pickLabeled(['usage / package','usage','package','plan','channels','content','looking for','interest','service','offer']);
+ let usage=rawUsage;
  if(!usage){
-  const u=free.find(x=>/\b(netflix|prime|disney|kayo|foxtel|sports|cricket|afl|nrl|iptv|movies|indian|hindi|punjabi|tamil|telugu|all channels|n\s*\+?\s*p|\$\s*\d+)\b/i.test(x) && !/\b(samsung|lg|sony|hisense|tcl|fire\s*tv|apple\s*tv)\b/i.test(x));
-  if(u)usage=u;
+  for(const x of free){
+   if(/\b(netflix|prime|disney|kayo|foxtel|sports|cricket|afl|nrl|iptv|movies|indian|hindi|punjabi|tamil|telugu|all channels|n\s*\+?\s*p|\$\s*\d+)\b/i.test(x) && !matchKnownTvDevice(x)){
+    usage=x;usedLines.add(x);break;
+   }
+  }
  }
 
- // 5. TV / Device
- let device=summaryField(text,['tv / device','tv model','device','tv','box','stick','smart tv']);
- if(!device){
-  const d=free.find(x=>/\b(samsung|lg|sony|hisense|tcl|panasonic|philips|kogan|xiaomi|mi\s*box|fire\s*tv|firestick|fire\s*stick|chromecast|apple\s*tv|android\s*tv|google\s*tv|smart\s*tv|tv|roku|nvidia|shield)\b/i.test(x));
-  if(d)device=d;
+ const rawDate=pickLabeled(['trial date','date','day']);
+ const rawTime=pickLabeled(['trial time','time','preferred time']);
+ const rawDt=pickLabeled(['trial date and time','trial date & time','trial date/time','trial slot','date and time','date & time','date/time','schedule','slot']);
+ const combinedDt=[rawDt,rawDate,rawTime].filter(Boolean).join(' ') || (
+  lines.find(x=>!/^ist\s*:/i.test(x) && (parseDateTimeWithConfidence(x,lastParsedReferenceDate).date || parseDateTimeWithConfidence(x,lastParsedReferenceDate).time)) || ''
+ );
+ const parsed=parseDateTimeWithConfidence(combinedDt || cleanText, lastParsedReferenceDate);
+ lastParsedApproxTime=!!parsed.approx;
+ lastParsedTimePhrase=parsed.timePhrase || '';
+
+ const rawFu=pickLabeled(['follow up','followup','follow-up','callback','call back']);
+ const parsedFu=parseDateTimeWithConfidence(rawFu, lastParsedReferenceDate);
+
+ const explicitNotes=pickLabeled(['notes','note','remark','remarks','comment','comments','info','details']);
+ if(explicitNotes)notes.push(explicitNotes);
+ for(const x of free){
+  if(usedLines.has(x) || x===name || x===usage)continue;
+  if(/^(upcoming\s*trial|trial\s*summary|booking\s*details|ist\s*:?)$/i.test(x))continue;
+  if(phone && x.replace(/\D/g,'').includes(phone.replace(/\D/g,'')))continue;
+  if(email && x.includes(email))continue;
+  if(finalRegionMatch.code && matchKnownRegion(x).code===finalRegionMatch.code && x.length<=24)continue;
+  if(device && x.toLowerCase().includes(device.toLowerCase()))continue;
+  notes.push(x);
+ }
+ const finalNotes=notes.join(' | ');
+
+ const flags=[];
+ const missingRequired=[];
+ const autoFilledIds=[];
+
+ if(name && !/^unknown$/i.test(name)){
+  $('cxName').value=name;
+  markFieldState('cxName','auto-filled-field');
+  autoFilledIds.push('Customer Name');
+ }else{
+  missingRequired.push('CUSTOMER NAME');
+  markFieldState('cxName','missing-req-field');
  }
 
- // 6. Region / City / State
- let region=summaryField(text,['region','city','state','location','area','suburb','timezone','tz']);
- if(!region){
-  const r=free.find(x=>summaryRegion(x)!=='');
-  if(r)region=r;
-  else {const rm=text.match(/\b(melbourne|melb|victoria|vic|sydney|sydeney|syd|nsw|new south wales|darwin|nt|brisbane|bris|queensland|qld|perth|wa|adelaide|sa|canberra|act|hobart|tasmania|tas)\b/i);if(rm)region=rm[1];}
+ if(phone){
+  $('cxPhone').value=phone;
+  markFieldState('cxPhone','auto-filled-field');
+  autoFilledIds.push('Phone');
+ }else{
+  markFieldState('cxPhone','low-conf-field');
+  flags.push({level:'flag-warn',text:'Phone number not found — please enter a valid contact number.'});
+ }
+ if(whatsapp){$('cxWhatsapp').value=whatsapp;markFieldState('cxWhatsapp','auto-filled-field');}
+ if(email){$('cxEmail').value=email;markFieldState('cxEmail','auto-filled-field');}
+ if(usage){$('cxUsage').value=usage;markFieldState('cxUsage','auto-filled-field');autoFilledIds.push('Usage');}
+ if(device){$('cxDevice').value=device;markFieldState('cxDevice','auto-filled-field');autoFilledIds.push('TV / Device');}
+
+ if(finalRegionMatch.code){
+  $('cxRegion').value=finalRegionMatch.code;
+  markFieldState('cxRegion','auto-filled-field');
+  autoFilledIds.push('Region');
+ }else if(rawRegion){
+  markFieldState('cxRegion','low-conf-field');
+  flags.push({level:'flag-warn',text:`Unrecognized region "${rawRegion}" — confirm state/region manually.`});
  }
 
- // 7. Trial Date & Time
- let dt=summaryField(text,['trial date and time','trial date & time','trial date/time','trial slot','trial time','trial date','date and time','date & time','date/time','schedule','time','slot','date']);
- if(!dt){
-  const dtLine=lines.find(x=>!/^ist\s*:/i.test(x) && (/\b(\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)|[01]?\d:[0-5]\d)\b/i.test(x) || /\b(\d{1,2}[\/.-]\d{1,2}|\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|tomorrow|today)\b/i.test(x)));
-  if(dtLine)dt=dtLine.replace(labeledRe,'$2').trim();
+ if(parsed.date){
+  $('cxDate').value=parsed.date;
+  markFieldState('cxDate', parsed.dateRelative ? 'low-conf-field' : 'auto-filled-field');
+  autoFilledIds.push('Trial Date (AU)');
+  if(parsed.dateRelative){
+   flags.push({level:'flag-warn',text:`Relative date resolved from ${lastParsedReferenceDate} → ${parsed.date}. Confirm exact AU date.`});
+  }else if(parsed.dateAmbiguous){
+   flags.push({level:'flag-warn',text:`Date ${parsed.date} had no explicit year/order — verify DD/MM vs MM/DD.`});
+  }
+ }else{
+  missingRequired.push('TRIAL DATE (AUSTRALIA)');
+  markFieldState('cxDate','missing-req-field');
  }
- const parsed=parseSummaryDateTime(dt||text);
 
- // 8. Follow-up Date & Time (optional)
- const fuRaw=summaryField(text,['follow up','followup','follow-up','callback','call back']);
- const parsedFu=parseSummaryDateTime(fuRaw);
+ if(parsed.time){
+  $('cxTime').value=parsed.time;
+  markFieldState('cxTime', parsed.approx ? 'low-conf-field' : 'auto-filled-field');
+  autoFilledIds.push('Trial Time (AU)');
+  if(parsed.approx){
+   flags.push({level:'flag-warn',text:`Time ${parsed.time} is a window/approximate (${parsed.timePhrase||'no exact minute'}) — confirm slot before saving.`});
+  }
+ }else{
+  missingRequired.push('TRIAL TIME (AUSTRALIA)');
+  markFieldState('cxTime','missing-req-field');
+ }
 
- // 9. Notes (anything explicit or extra unparsed lines)
- let notes=summaryField(text,['notes','note','remark','remarks','comment','comments','info','details']);
- const extraLines=free.filter(x=>{
-  if(!x||x===name||x===usage||x===device||x===region||x===dt)return false;
-  if(/^(upcoming\s*trial|trial\s*summary|booking\s*details)\s*:?$/i.test(x))return false;
-  if(phone&&x.includes(phone))return false;
-  if(email&&x.includes(email))return false;
-  return true;
- });
- if(extraLines.length)notes=[notes,extraLines.join(' | ')].filter(Boolean).join(' — ');
+ if(parsedFu.date){$('cxFollowDate').value=parsedFu.date;markFieldState('cxFollowDate','auto-filled-field');}
+ if(parsedFu.time){$('cxFollowTime').value=parsedFu.time;markFieldState('cxFollowTime','auto-filled-field');}
+ if(finalNotes){$('cxNotes').value=finalNotes;markFieldState('cxNotes','auto-filled-field');}
 
- // Fill fields
- if(name)$('cxName').value=name;
- if(phone)$('cxPhone').value=phone.replace(/[^\d+]/g,'');
- if(whatsapp)$('cxWhatsapp').value=whatsapp.replace(/[^\d+]/g,'');
- if(email)$('cxEmail').value=email;
- if(usage)$('cxUsage').value=usage;
- if(device)$('cxDevice').value=device;
- const rc=summaryRegion(region);if(rc)$('cxRegion').value=rc;
- $('cxDate').value=parsed.date||currentLocalDate();
- if(parsed.time)$('cxTime').value=parsed.time;
- if(parsedFu.date)$('cxFollowDate').value=parsedFu.date;
- if(parsedFu.time)$('cxFollowTime').value=parsedFu.time;
- if(notes)$('cxNotes').value=notes;
-
- const missing=[];if(!phone)missing.push('Phone');
  updateISTPreview();updateFollowISTPreview();checkDuplicatePhone();
- const msg=(missing.length?'Missing/unclear: '+missing.join(', ')+'. ':'All key fields fetched! ')+(parsed.approx?'Time is approximate; confirm exact slot. ':'')+(!rc&&region?'Region not matched; select manually. ':'')+'Review fields before saving.';
- $('bookingAutoMessage').textContent=msg;
- $('bookingAutoPreview').textContent=`Preview\nName: ${$('cxName').value||'—'}\nPhone: ${$('cxPhone').value||'—'}\nUsage: ${$('cxUsage').value||'—'}\nTV/Device: ${$('cxDevice').value||'—'}\nRegion: ${$('cxRegion').value||'—'}\nTrial: ${$('cxDate').value||'—'} ${$('cxTime').value||''}\nIST: ${$('cxIST').value||'—'}${notes?'\nNotes: '+notes:''}`;
- $('bookingAutoPreview').classList.remove('hidden');$('bookingMsg').textContent='';
+ syncAutomaticReminderFromForm({force:true,approxTime:lastParsedApproxTime,timePhrase:lastParsedTimePhrase});
+
+ const statusItems=[];
+ if(autoFilledIds.length){
+  statusItems.push(`<li class="flag-ok">Auto-filled: ${esc(autoFilledIds.join(', '))}</li>`);
+ }
+ missingRequired.forEach(req=>{
+  statusItems.push(`<li class="flag-err">Missing required field: <b>${esc(req)}</b> — fill before saving.</li>`);
+ });
+ flags.forEach(f=>{
+  statusItems.push(`<li class="${f.level}">${esc(f.text)}</li>`);
+ });
+
+ $('bookingAutoMessage').textContent=missingRequired.length
+  ? 'Action needed: confirm missing/flagged fields below before saving.'
+  : 'Parsed locally. Review highlighted/flagged fields and reminder before saving.';
+ $('bookingAutoPreview').innerHTML=`<div><b>Parsed Summary Review</b></div><ul class="parse-status-list">${statusItems.join('')}</ul>`;
+ $('bookingAutoPreview').classList.remove('hidden');
+ $('bookingMsg').textContent='';
 }
 async function createBooking(){
   const date=$('cxDate').value, time=$('cxTime').value, phone=$('cxPhone').value.trim(), agent=$('cxAgent').value;
@@ -2948,6 +4324,8 @@ async function createBooking(){
     showToast('Could not save booking: '+(error.message||'Please try again.'),'error');
     return;
   }
+  syncAutomaticReminderFromForm({force:true});
+  if($('autoOpenWhatsappOnSave')?.checked){sendFormReminderWhatsApp(true);}
   $('bookingMsg').textContent=editingId?'Booking updated successfully!':'Booking saved!';notifyAction(editingId?'bookingUpdated':'bookingSaved');
   const assignedAgentName = agents.find(a=>String(a.id)===String(payload.agent_id))?.full_name || 'Agent';
   await logCrmNotification({
@@ -2979,8 +4357,12 @@ function editBooking(id){
   const newTabButton=document.querySelector('[data-tab="new"]');
   if(newTabButton)newTabButton.textContent='✎ Edit booking';
   $('bookingMsg').textContent='You are editing the existing booking. Changes will update this record; no new booking will be created.';
+  clearAutoFillHighlights();
+  lastParsedApproxTime=false;
+  lastParsedTimePhrase='';
   renderFormFollowupHistory(b);
-  updateISTPreview();updateFollowISTPreview();tab('new',newTabButton);
+  updateISTPreview();updateFollowISTPreview();
+  syncAutomaticReminderFromForm({force:true,approxTime:false,timePhrase:''});tab('new',newTabButton);
   $('cxName').focus();
 }
 function renderFormFollowupHistory(b){
@@ -3014,7 +4396,12 @@ function resetBookingForm(){
   if(newTabButton)newTabButton.textContent='＋ New booking';
   ['cxName','cxPhone','cxTime','cxDevice','cxUsage','cxEmail','cxWhatsapp','cxNotes','cxFollowDate','cxFollowTime','cxFollowIST'].forEach(id=>$(id).value='');
   $('cxDate').value=currentLocalDate();$('cxBookingDate').value=currentLocalDate();$('cxRegion').value='NSW';$('cxIST').value='';if($('cxStatus')){$('cxStatus').innerHTML=statusOptionsHtml('Upcoming Trial');$('cxStatus').value='Upcoming Trial';}if($('cxTrialDoneBy'))$('cxTrialDoneBy').value='';$('bookingFormTitle').textContent='Create trial booking';
-  $('saveBookingBtn').textContent='Save booking';$('cancelEditBtn').classList.add('hidden');if($('formFollowupHistoryWrap'))$('formFollowupHistoryWrap').classList.add('hidden');if($('formFollowupHistoryBody'))$('formFollowupHistoryBody').innerHTML='';clearBookingSummary();setBookingMode('manual');
+  $('saveBookingBtn').textContent='Save booking';$('cancelEditBtn').classList.add('hidden');if($('formFollowupHistoryWrap'))$('formFollowupHistoryWrap').classList.add('hidden');clearAutoFillHighlights();
+  lastParsedApproxTime=false;
+  lastParsedTimePhrase='';
+  if($('autoReminderText'))delete $('autoReminderText').dataset.manualEdited;
+  if($('formFollowupHistoryBody'))$('formFollowupHistoryBody').innerHTML='';clearBookingSummary();setBookingMode('manual');
+  syncAutomaticReminderFromForm({force:true,approxTime:false,timePhrase:''});
   if(profile.role==='admin')$('cxAgent').value=currentUser.id;
 }
 let localFollowupHistoryMap = {};
@@ -3286,7 +4673,17 @@ function renderCalendar(){
   $('calendarGrid').innerHTML=html;
 }
 // Keep the IST preview in sync with Australian date, time and state.
-['cxDate', 'cxTime', 'cxRegion'].forEach(id => $(id).addEventListener('change', updateISTPreview));
+['cxDate', 'cxTime', 'cxRegion'].forEach(id => $(id).addEventListener('change', () => {
+  updateISTPreview();
+  if(id==='cxTime'){lastParsedApproxTime=false;lastParsedTimePhrase='';}
+  syncAutomaticReminderFromForm({fromFormChange:true});
+}));
+['cxName', 'cxWhatsapp', 'cxPhone'].forEach(id => $(id).addEventListener('input', () => {
+  syncAutomaticReminderFromForm({fromFormChange:true});
+}));
+$('autoReminderText')?.addEventListener('input', () => {
+  $('autoReminderText').dataset.manualEdited='1';
+});
 ['cxFollowDate','cxFollowTime','cxRegion'].forEach(id => $(id).addEventListener('change', updateFollowISTPreview));
 
 init();
@@ -3327,7 +4724,7 @@ html[data-theme=dark] .tablewrap tbody tr.crm-managed-row td select{background:#
 
 <script>
 (function(){
- const sections=['bookings','followups'];
+ const sections=['bookings'];
  const state=new WeakMap();
  const columnValueFilters=new WeakMap();
  let selectedCell=null;
