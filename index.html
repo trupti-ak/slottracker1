@@ -701,6 +701,30 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
   <div id="formFollowupHistoryBody" class="fh-timeline"></div>
 </div>
 <div class="right" style="margin-top:14px"><button id="saveBookingBtn" onclick="createBooking()">Save booking</button><button id="cancelEditBtn" class="secondary hidden" onclick="cancelEdit()">Cancel edit</button></div><p id="bookingMsg" class="small"></p></section>
+
+<section id="hrOpsSection" class="card hidden">
+  <div class="dash-header">
+    <div>
+      <h2 id="hrOpsTitle">👥 HR &amp; Operations Hub</h2>
+      <p id="hrOpsSub" class="muted small">End-to-end recruitment, 3-day unpaid training, onboarding verification, policy-aligned attendance &amp; linked operations</p>
+    </div>
+    <div class="dash-controls">
+      <button type="button" class="secondary" style="padding:7px 12px;font-size:12px" onclick="syncHrOpsToSupabase()">☁ Sync HR &amp; Ops</button>
+      <button type="button" class="secondary" style="padding:7px 12px;font-size:12px" onclick="tab('dashboardPage')">← Dashboard</button>
+    </div>
+  </div>
+  <div class="tabs" id="hrOpsSubTabs">
+    <button type="button" data-hrtab="hr_hiring" onclick="switchHrOpsTab('hr_hiring')">Hiring, Exit &amp; Experience Letter</button>
+    <button type="button" data-hrtab="hr_training" onclick="switchHrOpsTab('hr_training')">Offer &amp; 3-Day Training</button>
+    <button type="button" data-hrtab="hr_onboarding" onclick="switchHrOpsTab('hr_onboarding')">Joining &amp; Onboarding Form</button>
+    <button type="button" data-hrtab="directory" onclick="switchHrOpsTab('directory')">Employee Directory</button>
+    <button type="button" data-hrtab="attendance" onclick="switchHrOpsTab('attendance')">Attendance, Leave, Shift &amp; Break</button>
+    <button type="button" data-hrtab="operations" onclick="switchHrOpsTab('operations')">Operations &amp; Templates</button>
+  </div>
+  <div id="hrOpsKpiRow" class="dash-kpi-grid"></div>
+  <div id="hrOpsBody"></div>
+</section>
+
 </main><p id="globalMsg" class="small muted"></p><footer class="made-footer" aria-label="Dashboard credits">Built with <span aria-label="love">♥</span> by <strong>Trupti &amp; Rounak</strong></footer></div>
 <script>
 let sb, currentUser, profile, bookings=[], agents=[], calendarSlots=[];
@@ -1118,6 +1142,9 @@ const WORKSPACE_MODULES = [
   {
     id: 'hr_emp', label: 'HR & EMPLOYEES', icon: '👥',
     items: [
+      { key: 'hr_hiring', label: 'Hiring & Candidates', action: 'hr_hiring', defaultAgent: false },
+      { key: 'hr_training', label: 'Offer & 3-Day Training', action: 'hr_training', defaultAgent: false },
+      { key: 'hr_onboarding', label: 'Joining & Onboarding Form', action: 'hr_onboarding', defaultAgent: false },
       { key: 'hr_directory', label: 'Employee Directory', action: 'directory', defaultAgent: true },
       { key: 'hr_attendance', label: 'Attendance', action: 'attendance', defaultAgent: true },
       { key: 'hr_leave', label: 'Leave Management', action: 'leave', defaultAgent: true },
@@ -1143,7 +1170,7 @@ const WORKSPACE_MODULES = [
       { key: 'op_docs', label: 'Document Center', action: 'docs', defaultAgent: true },
       { key: 'op_assets', label: 'Asset Management', action: 'assets', defaultAgent: false },
       { key: 'op_support', label: 'Support & Issues', action: 'support', defaultAgent: true },
-      { key: 'op_sop', label: 'SOP Management', action: 'soon', soon: true, defaultAgent: false }
+      { key: 'op_sop', label: 'SOP Management', action: 'sop', defaultAgent: true }
     ]
   },
   {
@@ -1310,6 +1337,10 @@ function handleWorkspaceAction(action, label){
   }
   if (action === 'user_mgmt') {
     openUserMgmtModule();
+    return;
+  }
+  if (['hr_hiring','hr_training','hr_onboarding','attendance','leave','shift','break','tasks','announcements','docs','assets','support','sop'].includes(action)) {
+    openHrOpsWorkspace(action);
     return;
   }
   if (action === 'soon') {
@@ -2666,6 +2697,7 @@ async function refreshCRMData(){
 async function loadData(){
   await loadStatusConfig();
   await loadAgentPermissionsConfig();
+  await loadHrOpsFromSupabase();
   // Admin gets all booking details through an admin-only RPC.
   // Agents get their own customer details, while the shared calendar gets
   // timing-only records for every agent through a restricted RPC.
@@ -4676,7 +4708,7 @@ async function deleteBooking(id){if(profile?.role!=='admin'){showToast('Only Adm
   await loadData();
 }}
 function tab(id){
-  const allViews = ['dashboardPage','bookings','calendar','new'];
+  const allViews = ['dashboardPage','bookings','calendar','new','hrOpsSection'];
   allViews.forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==id)});
   const active=$(id);
   if(active){active.classList.remove('section-enter');void active.offsetWidth;active.classList.add('section-enter')}
@@ -5663,4 +5695,2216 @@ html[data-theme=dark] .sheet-filter-menu:hover {
  let queued=false;new MutationObserver(mutations=>{if(!mutations.some(m=>m.target.closest?.('table')||m.target.querySelector?.('table')))return;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})}).observe(document.querySelector('main#app')||document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+
+<style>
+.hr-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:750;border:1px solid var(--line);background:var(--panel2);color:var(--text);white-space:nowrap}
+.hr-badge.ok{background:#dcfce7;color:#15803d;border-color:#86efac}
+.hr-badge.warn{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+.hr-badge.bad{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.hr-badge.info{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+.hr-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.hr-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.hr-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hr-box h3{margin:0 0 8px;font-size:15px}
+.hr-doc-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);margin:2px}
+.hr-day-btn{padding:4px 9px!important;font-size:11px!important;border-radius:7px!important;box-shadow:none!important}
+@media(max-width:860px){.hr-grid-2,.hr-grid-3{grid-template-columns:1fr}}
+</style>
+<script>
+// ====== INTEGRATED HR & EMPLOYEES + OPERATIONS ENGINE ======
+const HR_PIPELINE_STAGES = [
+  'Applied',
+  'Shortlisted',
+  'Offer Sent',
+  'In 3-Day Training',
+  'Training Passed',
+  'Dropped',
+  'Onboarding Pending',
+  'Joined / Active',
+  'Left / Exited'
+];
+
+const DEFAULT_HR_OPS_STATE = {
+  onboardingFormUrl: 'https://forms.google.com/boattv-joining-onboarding',
+  onboardingSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/1K6iE9y7IwGqA1w-b9CLW8Asxl-Xbt-rrQ-6OPTfhtBE/edit?usp=sharing',
+  onboardingAppsScriptUrl: 'https://script.google.com/macros/s/AKfycbze4T84t9_clQvBZS1V5vEuap2eT02x-DVmWICFV2g4pf9kBZu-AwoLaNQwWTsZjRzH/exec',
+  supabaseHrSyncEnabled: true,
+  policy: {
+    shiftStart: '09:30',
+    shiftEnd: '18:30',
+    graceMinutes: 15,
+    dailyBreakLimitMins: 60,
+    weeklyOffDay: 'Sunday',
+    monthlyPaidLeaves: 1.5
+  },
+  candidates: [
+  {
+    "id": "onb_sheet_1",
+    "empId": "NXT001",
+    "name": "Rifatnaz Nafis Sayyed",
+    "phone": "7972595127",
+    "email": "sayyedrifat3@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-03-27",
+    "trainingStartDate": "2026-03-27",
+    "joiningDate": "2026-03-30",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Rifatnaz Nafis Sayyed",
+      "dob": "2002-02-23",
+      "gender": "Female",
+      "address": "Gokulnagar ward no 23, Gadchiroli, Dist. Gadchiroli, 442605",
+      "salary": "12000",
+      "bankName": "Yes Bank",
+      "accountHolder": "Rifatnaz Nafis Sayyed",
+      "accountNumber": "009791900195771",
+      "ifsc": "YESB0000097",
+      "upi": "7972595127",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1F4rL-W24W70G-C2-637mR3O3V2L-6R2Y"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_2",
+    "empId": "NXT002",
+    "name": "Akanksha Gopalrao Yeole",
+    "phone": "9022738176",
+    "email": "akanksha.yeole.101@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-03-27",
+    "trainingStartDate": "2026-03-27",
+    "joiningDate": "2026-03-30",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Akanksha Gopalrao Yeole",
+      "dob": "2003-03-13",
+      "gender": "Female",
+      "address": "Balaji plot, Anjangaon Surji 444705",
+      "salary": "11500/commission",
+      "bankName": "State Bank of India",
+      "accountHolder": "Akanksha Gopalrao Yeole",
+      "accountNumber": "40301304873",
+      "ifsc": "SBIN0002138",
+      "upi": "9022738176",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1nR4y7-8Z-V2-9X-7C-5B-3N-1M-0K"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_3",
+    "empId": "NXT003",
+    "name": "Prachiti Mangesh Nandgirwar",
+    "phone": "8421938348",
+    "email": "prachitin0805@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-01-28",
+    "trainingStartDate": "2026-01-28",
+    "joiningDate": "2026-02-02",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Prachiti Mangesh Nandgirwar",
+      "dob": "2002-05-08",
+      "gender": "Female",
+      "address": "Shri Ram ward Ballarpur",
+      "salary": "Commission",
+      "bankName": "UCO Bank",
+      "accountHolder": "Prachiti Nandgirwar",
+      "accountNumber": "09120110055823",
+      "ifsc": "UCBA0000912",
+      "upi": "8421938348@axl",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1mP8q4-2L-9K-7J-5H-3G-1F-0D"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_4",
+    "empId": "NXT007",
+    "name": "Rounak Diwakar Khaparde",
+    "phone": "9823852978",
+    "email": "rounakkhaparde2@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-05-28",
+    "trainingStartDate": "2026-05-28",
+    "joiningDate": "2026-06-01",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Rounak Diwakar Khaparde",
+      "dob": "2002-01-22",
+      "gender": "Female",
+      "address": "Bethal chowk ward number 1 Durgapur Chandrapur, Maharashtra 442404",
+      "salary": "16000",
+      "bankName": "Indian Overseas Bank",
+      "accountHolder": "Rounak Diwakar Khaparde",
+      "accountNumber": "301001000017561",
+      "ifsc": "IOBA0003010",
+      "upi": "9307840638@ptyes / 9307840638",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1xZ9c8-7V-6B-5N-4M-3L-2K-1J"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_5",
+    "empId": "NXT005",
+    "name": "Khushdeep Kaur",
+    "phone": "9876461854",
+    "email": "khushdeepkaurminhas@outlook.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-07-06",
+    "trainingStartDate": "2026-07-06",
+    "joiningDate": "2026-07-09",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Khushdeep Kaur",
+      "dob": "1991-07-27",
+      "gender": "Female",
+      "address": "k 507 sushma joynest pr 7 road near lotus utsav flats zirakpur",
+      "salary": "18000",
+      "bankName": "Bank of India",
+      "accountHolder": "Khushdeep Kaur",
+      "accountNumber": "654710110001996",
+      "ifsc": "BKID0006547",
+      "upi": "9876461854",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1qW2e3-4R-5T-6Y-7U-8I-9O-0P"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_6",
+    "empId": "NXT006",
+    "name": "Usha Tirumalaraju",
+    "phone": "7989834899",
+    "email": "ushatirumalaraju00@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2025-07-23",
+    "trainingStartDate": "2025-07-23",
+    "joiningDate": "2025-07-26",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Usha Tirumalaraju",
+      "dob": "2004-08-16",
+      "gender": "Female",
+      "address": "f1, Vinayaka Towers, thotapalem, vizianagaram, Andhra Pradesh",
+      "salary": "19000",
+      "bankName": "State Bank of India",
+      "accountHolder": "Tirumalaraju Usha Sri",
+      "accountNumber": "42974938730",
+      "ifsc": "SBIN0020931",
+      "upi": "7989834899",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Uploaded",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1aS3d4-5F-6G-7H-8J-9K-0L-1Z",
+        "photo": "https://drive.google.com/open?id=1pO9i8-7U-6Y-5T-4R-3E-2W-1Q"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_7",
+    "empId": "NXT009",
+    "name": "Aishwarya Betawar",
+    "phone": "8830234142",
+    "email": "aishwaryabetawar@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-10-02",
+    "trainingStartDate": "2026-10-02",
+    "joiningDate": "2026-10-05",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Aishwarya Betawar",
+      "dob": "2001-10-21",
+      "gender": "Female",
+      "address": "At Siddheshwar Post-Sondo Ta-Rajura District- Chandrapur, Maharashtra 442905",
+      "salary": "13000",
+      "bankName": "Axis Bank",
+      "accountHolder": "Aishwarya Shrikant Betawar",
+      "accountNumber": "925010039461246",
+      "ifsc": "UTIB0004216",
+      "upi": "8830234142-2@axl",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Uploaded",
+        "marksheets": "Uploaded",
+        "passbook": "Uploaded"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1zX7c6-5V-4B-3N-2M-1A-2S-3D",
+        "photo": "https://drive.google.com/open?id=1lK9j8-7H-6G-5F-4D-3S-2A-1P",
+        "marksheets": "https://drive.google.com/open?id=1mN8b7-6V-5C-4X-3Z-2L-1K-0J",
+        "passbook": "https://drive.google.com/open?id=1cV6b5-4N-3M-2L-1K-0J-9H-8G"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_8",
+    "empId": "NXT010",
+    "name": "Mohitha Golusupudi",
+    "phone": "7670843523",
+    "email": "mohitha.goluspudi@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-10-16",
+    "trainingStartDate": "",
+    "joiningDate": "2026-10-16",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Mohitha Golusupudi",
+      "dob": "2001-12-28",
+      "gender": "Female",
+      "address": "pm palem vizag 53004",
+      "salary": "13000",
+      "bankName": "Axis Bank",
+      "accountHolder": "Golusupudi Mohitha",
+      "accountNumber": "926010004059558",
+      "ifsc": "UTIB0002890",
+      "upi": "7670843623",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1bN5m4-3L-2K-1J-0H-9G-8F-7D"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_9",
+    "empId": "NXT010",
+    "name": "Jiya Joy Tharayil",
+    "phone": "08830988757",
+    "email": "jiyajoy121219268012@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-12-01",
+    "trainingStartDate": "",
+    "joiningDate": "2026-12-01",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Jiya Joy Tharayil",
+      "dob": "2001-10-02",
+      "gender": "Female",
+      "address": "Behind Carmel Academy, Sugat nagar, Tukum, Chandrapur / Near Major gate, Yuvaraj Apartment no.11, Tukum, Chandrapur",
+      "salary": "13000",
+      "bankName": "State Bank of India",
+      "accountHolder": "Jiya Joy Tharayil",
+      "accountNumber": "39111897880",
+      "ifsc": "SBIN0001941",
+      "upi": "8830988757",
+      "docs": {
+        "idProof": "Uploaded",
+        "photo": "Uploaded",
+        "marksheets": "Uploaded",
+        "passbook": "Pending"
+      },
+      "docLinks": {
+        "idProof": "https://drive.google.com/open?id=1vC3x2-1Z-0A-9S-8D-7F-6G-5H",
+        "photo": "https://drive.google.com/open?id=1kJ8h7-6G-5F-4D-3S-2A-1Q-2W",
+        "marksheets": "https://drive.google.com/open?id=1pO7i6-5U-4Y-3T-2R-1E-2W-3Q"
+      }
+    }
+  },
+  {
+    "id": "onb_sheet_10",
+    "empId": "NXT007",
+    "name": "Sana",
+    "phone": "9667344319",
+    "email": "sanasheikh9035@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2026-01-28",
+    "trainingStartDate": "2026-01-28",
+    "joiningDate": "2026-02-02",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Sana",
+      "dob": "2003-02-15",
+      "gender": "Female",
+      "address": "cpj- 1 149 new seelampur delhi",
+      "salary": "Commission",
+      "bankName": "State Bank of India",
+      "accountHolder": "Sana Sana",
+      "accountNumber": "45090357530",
+      "ifsc": "SBIN0004741",
+      "upi": "9667344319",
+      "docs": {
+        "idProof": "Pending",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {}
+    }
+  },
+  {
+    "id": "onb_sheet_11",
+    "empId": "NXT008",
+    "name": "Trupti Arvind Kolhe",
+    "phone": "7264026942",
+    "email": "truptikolhe392@gmail.com",
+    "source": "Google Form",
+    "role": "Outbound Sales Executive",
+    "stage": "Joined / Active",
+    "offerStatus": "Accepted",
+    "offerSentDate": "2025-11-21",
+    "trainingStartDate": "2025-11-21",
+    "joiningDate": "2025-11-24",
+    "trainer": "Avinash Sir",
+    "day1": "Completed",
+    "day2": "Completed",
+    "day3": "Completed",
+    "trainerSignOff": true,
+    "trainingNotes": "Imported from NextGen INFOTECH Onboarding Details sheet.",
+    "joiningLetterStatus": "Sent",
+    "onboarding": {
+      "formSubmitted": true,
+      "govtFullName": "Trupti Arvind Kolhe",
+      "dob": "2002-09-03",
+      "gender": "Female",
+      "address": "At pandharkawada Ta. DI. Chandrapur",
+      "salary": "20000",
+      "bankName": "State Bank of India",
+      "accountHolder": "Trupti Arvind Kolhe",
+      "accountNumber": "42008805993",
+      "ifsc": "SBIN0000346",
+      "upi": "7264026942",
+      "docs": {
+        "idProof": "Pending",
+        "photo": "Pending",
+        "marksheets": "Pending",
+        "passbook": "Pending"
+      },
+      "docLinks": {}
+    }
+  }
+],
+  attendanceLogs: [],
+  leaveRequests: [],
+  shiftAssignments: {},
+  breakLogs: [],
+  opsTasks: [
+    { id: 'tsk_1', title: 'Verify Karan Verma onboarding bank passbook & issue Joining Letter', assignee: 'HR / Admin', due: '2026-12-10', linkedModule: 'hr_onboarding', status: 'In Progress' },
+    { id: 'tsk_2', title: 'Complete Day 3 evaluation & trainer sign-off for Riya Sharma', assignee: 'Avinash Sir', due: '2026-12-10', linkedModule: 'hr_training', status: 'Pending' }
+  ],
+  announcements: [
+    { id: 'ann_1', title: 'Policy Update: 15-Min Late Grace & 60-Min Break Cap', date: '2026-12-01', body: 'All team members must log check-in/out and breaks accurately. Monthly paid leave accrual is 1.5 days/month.' }
+  ],
+  assets: [
+    { id: 'ast_1', assetTag: 'BTV-LAP-01', item: 'Windows Laptop + USB Headset', assignedTo: 'Karan Verma', status: 'Reserved for Onboarding' }
+  ],
+  supportTickets: [
+    { id: 'sup_1', subject: 'Dialer & CRM login setup for new batch', raisedBy: 'Team Lead', category: 'IT / Access', status: 'Open' }
+  ],
+  sops: [
+    { id: 'sop_1', title: '3-Day Unpaid Training & Evaluation SOP', category: 'HR & Training', content: 'Day 1: Product & AU Regions | Day 2: Live Dialer Shadowing & Pitch | Day 3: Mock Trial & Trainer Sign-Off before Onboarding Form.' },
+    { id: 'sop_2', title: 'Document Verification & Joining Letter SOP', category: 'HR Onboarding', content: 'Verify Govt ID name match, Bank Account + IFSC + UPI, Passport Photo, Marksheets & Passbook before activating in Employee Directory.' },
+    { id: 'sop_3', title: 'Attendance, Shift, Break & Paid Leave Policy', category: 'HR Policy', content: 'Shift: 09:30–18:30 IST | Late Grace: 15 mins | Break Limit: 60 mins/day | Weekly Off: Sunday | Paid Leave: 1.5 days/month.' }
+  ],
+  canvaTemplates: {
+    offerCanvaUrl: 'https://www.canva.com/',
+    joiningCanvaUrl: 'https://www.canva.com/'
+  },
+  companyInfo: {
+    companyName: 'NXTGEN INFOTECH',
+    tagline: 'DIGITAL SOLUTIONS',
+    address: 'Ayodhya, Uttar Pradesh - 224188',
+    signatoryName: 'Avinash Shukla',
+    signatoryTitle: 'Chief Executive Officer (CEO)',
+    department: 'Customer Support',
+    reportingManager: 'Kalash Sharma',
+    employmentType: 'Full-Time',
+    workLocation: 'Remote (WFH)',
+    probationDays: '15 Days',
+    noticePeriod: '60 days',
+    incrementMonths: '6 months'
+  },
+  exitRecords: [],
+  templates: {
+    offerLetter: `OFFER LETTER
+{{COMPANY_NAME}}
+{{TAGLINE}}
+{{COMPANY_ADDRESS}}
+
+Date: {{TODAY_DATE}}
+
+To,
+Ms./Mr. {{CANDIDATE_NAME}}
+
+Subject: Offer of Employment
+
+Dear {{FIRST_NAME}},
+
+We are pleased to offer you the position of {{ROLE}} at {{COMPANY_NAME}}.
+
+Employment Details:
+• Designation: {{ROLE}}
+• Department: {{DEPARTMENT}}
+• Salary: ₹{{SALARY}} per Month
+• Joining Date: {{JOINING_DATE}}
+• Probation: {{PROBATION}}
+• Working Hours: {{SHIFT_TIME}}
+• Weekly Off: {{WEEKLY_OFF}}
+• Training: Three Days unpaid training period before joining ({{TRAINING_DATE}} under {{TRAINER}})
+
+Required documents on your joining date:
+• Aadhaar Card and PAN Card
+• Passport-size Photograph
+• Educational Certificates
+• Bank Details (Passbook / Cancelled Cheque)
+• Experience Letter (if applicable)
+
+We look forward to welcoming you to {{COMPANY_NAME}}.
+
+Regards,
+HR Department
+{{COMPANY_NAME}}`,
+    joiningLetter: `JOINING LETTER
+{{COMPANY_NAME}}
+{{TAGLINE}}
+{{COMPANY_ADDRESS}}
+
+Date: {{TODAY_DATE}}
+
+To,
+Ms./Mr. {{GOVT_NAME}}
+
+Subject: Joining Letter
+
+Dear {{FIRST_NAME}},
+
+We are pleased to appoint you as {{ROLE}} with {{COMPANY_NAME}}.
+We welcome you to our organization and look forward to your valuable contribution.
+Your appointment shall be governed by the following terms and conditions:
+
+1. Employment Details
+• Employee Name: {{GOVT_NAME}}
+• Employee ID: {{EMP_ID}}
+• Designation: {{ROLE}}
+• Department: {{DEPARTMENT}}
+• Reporting Manager: {{REPORTING_MANAGER}}
+• Date of Joining: {{JOINING_DATE}}
+• Employment Type: {{EMPLOYMENT_TYPE}}
+• Work Location: {{WORK_LOCATION}}
+
+2. Work Schedule & Hours
+• Office Hours: {{SHIFT_TIME}}
+• Break Policy: {{BREAK_LIMIT}} Minutes daily (Breakfast & Lunch as per shift)
+• Weekly Off: {{WEEKLY_OFF}}
+Employees are expected to report to work on time and complete their scheduled working hours.
+
+3. Training Period
+You will undergo a mandatory 3-day unpaid training program from your date of joining ({{TRAINING_DATE}}).
+During this period, you will receive training on:
+• Company Policies
+• Work Process
+• Product Knowledge
+• CRM & Software
+• Job Responsibilities
+Successful completion of the training is mandatory before beginning regular duties.
+
+4. Employment Relationship
+Your employment with {{COMPANY_NAME}} is on a full-time basis.
+You are expected to devote your full professional time and attention to the Company's business and shall not engage in any other employment, freelance work, consultancy, or business activity without prior written approval from the Company.
+
+5. Compensation
+• Monthly Salary: ₹{{SALARY}}
+Salary will be credited between the 30th and 31st of every month after applicable deductions, if any.
+
+6. Probation Period
+You will be on a {{PROBATION}} probation period from your joining date.
+Your performance, attendance, discipline, and conduct will be reviewed during this period. Upon successful completion of probation, your employment may be confirmed by the Company.
+
+7. Notice Period
+After confirmation, either party may terminate the employment by giving {{NOTICE_PERIOD}} written notice or salary in lieu of the applicable notice period, subject to Company policy.
+
+8. Confidentiality
+You shall maintain complete confidentiality regarding all Company and client information during and after your employment.
+Any data leak, unauthorized sharing of customer details or Company information with any person or another company is strictly prohibited. The Company follows a Zero Tolerance Policy (ZTP) for such violations, which may result in immediate termination and/or legal action.
+
+9. Code of Conduct
+Employees are expected to:
+• Maintain professionalism and integrity.
+• Treat colleagues, customers, and management respectfully.
+• Follow all Company rules and SOPs.
+• Avoid harassment, discrimination, abusive language, or misconduct.
+• Maintain a positive and cooperative work environment.
+
+10. HR Policies
+The employee agrees to comply with all Company HR Policies, rules, regulations, and Standard Operating Procedures (SOPs), including:
+• Attendance: Calculated based on system login and logout timings. Late arrival beyond {{GRACE_MINS}} minutes shall be considered late. Three late arrivals may be treated as one half-day leave.
+• Leave Policy: {{PAID_LEAVES}} paid leave per month, plus Public Holidays as per Company Holiday Calendar. Prior approval from Reporting Manager or HR is required.
+• Performance Review: Reviewed periodically based on Attendance, Work Quality, Productivity, Teamwork, Discipline, and Overall Conduct.
+• Increment Policy: Salary increments will be considered only after completing {{INCREMENT_PERIOD}} from the date of receiving this letter, subject to performance and Company policy.
+• Grievance & Anti-Harassment Policy: Employees may raise concerns fairly and confidentially with Reporting Manager or HR. Zero tolerance for harassment or misconduct.
+
+11. Termination
+The Company reserves the right to terminate employment for reasons including Misconduct, Poor Performance, Fraud/Dishonesty, Breach of Confidentiality, Repeated Absenteeism, or Violation of Company Policies/SOPs.
+
+12. Acceptance
+By signing this Appointment Letter, you acknowledge that you have read, understood, and accepted the terms and conditions of your employment, including the Company's HR Policies.
+
+For {{COMPANY_NAME}}
+{{SIGNATORY_NAME}}
+{{SIGNATORY_TITLE}}
+{{COMPANY_NAME}}
+{{COMPANY_ADDRESS}}`,
+    experienceLetter: `EXPERIENCE & RELIEVING LETTER
+{{COMPANY_NAME}}
+{{TAGLINE}}
+{{COMPANY_ADDRESS}}
+
+Date: {{TODAY_DATE}}
+
+To Whomsoever It May Concern,
+
+This is to certify that Ms./Mr. {{CANDIDATE_NAME}} (Employee ID: {{EMP_ID}}) was employed with {{COMPANY_NAME}} as {{ROLE}} in the {{DEPARTMENT}} department from {{JOINING_DATE}} to {{EXIT_DATE}}.
+
+During their tenure with us, we found them sincere, hardworking, and dedicated to their responsibilities. Their last working day / exit status is recorded as {{EXIT_REASON}} ({{NOTICE_STATUS}}), and all company dues/handover formalities have been settled as per policy.
+
+We wish {{FIRST_NAME}} all the very best in their future endeavors.
+
+For {{COMPANY_NAME}}
+{{SIGNATORY_NAME}}
+{{SIGNATORY_TITLE}}
+{{COMPANY_NAME}}
+{{COMPANY_ADDRESS}}`
+  }
+};
+
+let hrOpsState = JSON.parse(JSON.stringify(DEFAULT_HR_OPS_STATE));
+try {
+  const savedHr = JSON.parse(localStorage.getItem('boattv-hr-ops-v1') || 'null');
+  if (savedHr && typeof savedHr === 'object') {
+    const cleanedCands = Array.isArray(savedHr.candidates)
+      ? savedHr.candidates.filter(c => c && !['cand_1', 'cand_2'].includes(String(c.id)))
+      : [];
+    const finalSavedCands = cleanedCands.length ? cleanedCands : DEFAULT_HR_OPS_STATE.candidates;
+    hrOpsState = {
+      ...DEFAULT_HR_OPS_STATE,
+      ...savedHr,
+      onboardingSheetCsvUrl: (savedHr.onboardingSheetCsvUrl || '').trim() || 'https://docs.google.com/spreadsheets/d/1K6iE9y7IwGqA1w-b9CLW8Asxl-Xbt-rrQ-6OPTfhtBE/edit?usp=sharing',
+      onboardingAppsScriptUrl: (savedHr.onboardingAppsScriptUrl || '').trim() || 'https://script.google.com/macros/s/AKfycbze4T84t9_clQvBZS1V5vEuap2eT02x-DVmWICFV2g4pf9kBZu-AwoLaNQwWTsZjRzH/exec',
+      candidates: finalSavedCands,
+      exitRecords: Array.isArray(savedHr.exitRecords) ? savedHr.exitRecords : [],
+      policy: { ...DEFAULT_HR_OPS_STATE.policy, ...(savedHr.policy || {}) },
+      templates: { ...DEFAULT_HR_OPS_STATE.templates, ...(savedHr.templates || {}) }
+    };
+  }
+} catch(e) {}
+
+let _hrAutoSyncTimer = null;
+function saveHrOpsLocal(immediate = false){
+  try { localStorage.setItem('boattv-hr-ops-v1', JSON.stringify(hrOpsState)); } catch(e) {}
+  if (!sb || !currentUser || hrOpsState.supabaseHrSyncEnabled === false) return;
+  const pushNow = async () => {
+    try {
+      await sb.from('crm_status_settings').upsert({
+        id: 4,
+        config: { hrOpsState },
+        updated_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+    } catch(e) {}
+  };
+  if (immediate) {
+    if (_hrAutoSyncTimer) clearTimeout(_hrAutoSyncTimer);
+    pushNow();
+  } else {
+    if (_hrAutoSyncTimer) clearTimeout(_hrAutoSyncTimer);
+    _hrAutoSyncTimer = setTimeout(pushNow, 450);
+  }
+}
+
+async function syncHrOpsToSupabase(){
+  saveHrOpsLocal();
+  try {
+    if (sb && currentUser) {
+      const { error } = await sb.from('crm_status_settings').upsert({
+        id: 4,
+        config: { hrOpsState },
+        updated_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (error) {
+        showToast('Saved locally on this browser (Supabase sync note: ' + error.message + ')', 'error');
+        return;
+      }
+      showToast('☁ HR & Operations data synced for the whole team!');
+    }
+  } catch(e) {
+    showToast('Saved locally.', 'success');
+  }
+}
+
+async function loadHrOpsFromSupabase(){
+  try {
+    if (!sb) return;
+    const { data, error } = await sb.from('crm_status_settings').select('config').eq('id', 4).maybeSingle();
+    if (!error && data?.config?.hrOpsState) {
+      const supCands = Array.isArray(data.config.hrOpsState.candidates)
+        ? data.config.hrOpsState.candidates.filter(c => c && !['cand_1', 'cand_2'].includes(String(c.id)))
+        : [];
+      const finalSupCands = supCands.length ? supCands : DEFAULT_HR_OPS_STATE.candidates;
+      const supExits = Array.isArray(data.config.hrOpsState.exitRecords)
+        ? data.config.hrOpsState.exitRecords
+        : (Array.isArray(hrOpsState.exitRecords) ? hrOpsState.exitRecords : []);
+      hrOpsState = {
+        ...DEFAULT_HR_OPS_STATE,
+        ...data.config.hrOpsState,
+        onboardingSheetCsvUrl: (data.config.hrOpsState.onboardingSheetCsvUrl || '').trim() || 'https://docs.google.com/spreadsheets/d/1K6iE9y7IwGqA1w-b9CLW8Asxl-Xbt-rrQ-6OPTfhtBE/edit?usp=sharing',
+        onboardingAppsScriptUrl: (data.config.hrOpsState.onboardingAppsScriptUrl || '').trim() || 'https://script.google.com/macros/s/AKfycbze4T84t9_clQvBZS1V5vEuap2eT02x-DVmWICFV2g4pf9kBZu-AwoLaNQwWTsZjRzH/exec',
+        candidates: finalSupCands,
+        exitRecords: supExits,
+        policy: { ...DEFAULT_HR_OPS_STATE.policy, ...(data.config.hrOpsState.policy || {}) },
+        templates: { ...DEFAULT_HR_OPS_STATE.templates, ...(data.config.hrOpsState.templates || {}) }
+      };
+      saveHrOpsLocal();
+    }
+  } catch(e) {}
+}
+
+let activeHrOpsSubTab = 'hr_hiring';
+let activeOpsSubModule = 'tasks';
+
+function openHrOpsWorkspace(action){
+  tab('hrOpsSection');
+  const mapToTab = {
+    hr_hiring: 'hr_hiring',
+    hr_training: 'hr_training',
+    hr_onboarding: 'hr_onboarding',
+    hr_exit: 'hr_hiring',
+    exit: 'hr_hiring',
+    directory: 'directory',
+    attendance: 'attendance',
+    leave: 'attendance',
+    shift: 'attendance',
+    break: 'attendance',
+    tasks: 'operations',
+    announcements: 'operations',
+    docs: 'operations',
+    assets: 'operations',
+    support: 'operations',
+    sop: 'operations'
+  };
+  if (['tasks','announcements','docs','assets','support','sop'].includes(action)) {
+    activeOpsSubModule = action;
+  }
+  switchHrOpsTab(mapToTab[action] || 'hr_hiring');
+}
+
+function switchHrOpsTab(tabKey){
+  activeHrOpsSubTab = tabKey;
+  document.querySelectorAll('#hrOpsSubTabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.hrtab === tabKey);
+  });
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  if (tabKey === 'hr_onboarding') {
+    if (hrOpsState.onboardingAppsScriptUrl && hrOpsState.onboardingAppsScriptUrl.includes('/macros/s/')) {
+      syncViaAppsScript(false);
+    } else if (hrOpsState.onboardingSheetCsvUrl && hrOpsState.onboardingSheetCsvUrl.includes('/spreadsheets/d/')) {
+      saveAndSyncOnboardingSheet(false);
+    }
+  }
+}
+
+function renderHrOpsKpis(){
+  const kpi = $('hrOpsKpiRow');
+  if (!kpi) return;
+  const cands = hrOpsState.candidates || [];
+  const inTraining = cands.filter(c => c.stage === 'In 3-Day Training').length;
+  const onbPending = cands.filter(c => c.stage === 'Onboarding Pending' || c.stage === 'Training Passed').length;
+  const joinedNew = cands.filter(c => c.stage === 'Joined / Active').length;
+  const activeEmps = (agents?.length || 0) + joinedNew;
+  const today = currentLocalDate();
+  const presentToday = (hrOpsState.attendanceLogs || []).filter(a => a.date === today).length;
+
+  kpi.innerHTML = `
+    <div class="stat"><span class="muted small">Pipeline Candidates</span><b>${cands.length}</b></div>
+    <div class="stat"><span class="muted small">In 3-Day Training</span><b>${inTraining}</b></div>
+    <div class="stat"><span class="muted small">Onboarding Pending</span><b>${onbPending}</b></div>
+    <div class="stat"><span class="muted small">Active Directory Staff</span><b>${activeEmps}</b></div>
+    <div class="stat"><span class="muted small">Checked-In Today</span><b>${presentToday}</b></div>
+  `;
+}
+
+
+function toggleOnbLinksPopover(){
+  const d = $('onbLinksDrawer');
+  if (!d) return;
+  d.classList.toggle('hidden');
+}
+
+function stageBadgeClass(stage){
+  if (['Joined / Active','Training Passed'].includes(stage)) return 'hr-badge ok';
+  if (['In 3-Day Training','Offer Sent','Onboarding Pending'].includes(stage)) return 'hr-badge info';
+  if (stage === 'Dropped' || stage === 'Left / Exited') return 'hr-badge bad';
+  return 'hr-badge warn';
+}
+
+function getAllExitEligiblePeople(){
+  const list = [];
+  (hrOpsState.candidates || []).forEach(c => {
+    list.push({
+      id: String(c.id),
+      empId: c.empId || ('EMP-' + String(c.id).slice(-4).toUpperCase()),
+      name: c.onboarding?.govtFullName || c.name || 'Employee',
+      role: c.role || 'Outbound Sales Executive',
+      joiningDate: c.joiningDate || '',
+      stage: c.stage || 'Joined / Active',
+      sourceType: 'candidate'
+    });
+  });
+  (agents || []).forEach(a => {
+    const label = a.full_name || a.email || 'Team Member';
+    if (!list.some(x => x.name.toLowerCase() === label.toLowerCase())) {
+      list.push({
+        id: 'prof_' + String(a.id),
+        empId: 'TEAM-' + String(a.id).slice(0, 5).toUpperCase(),
+        name: label,
+        role: a.role === 'admin' ? 'Admin / Operations Lead' : 'Outbound Sales & Trial Agent',
+        joiningDate: '',
+        stage: 'Active Team',
+        sourceType: 'profile'
+      });
+    }
+  });
+  return list;
+}
+
+function logEmployeeExit(){
+  const name = ($('exitEmpName')?.value || '').trim();
+  const empId = ($('exitEmpId')?.value || '').trim() || 'EMP-NEW';
+  const role = ($('exitEmpRole')?.value || '').trim() || 'Outbound Sales Executive';
+  const joiningDate = ($('exitJoinDate')?.value || '').trim();
+  const exitDate = ($('exitDate')?.value || '').trim() || currentLocalDate();
+  const reason = ($('exitReason')?.value || 'Resignation').trim();
+  const noticeStatus = ($('exitNoticeStatus')?.value || 'Notice Served').trim();
+  const clearance = ($('exitClearance')?.value || 'Pending').trim();
+  const remarks = ($('exitRemarks')?.value || '').trim();
+
+  if (!name) {
+    showToast('Please select or enter employee name for exit process.', 'error');
+    return;
+  }
+
+  const rec = {
+    id: 'exit_' + Date.now(),
+    empId,
+    name,
+    role,
+    joiningDate,
+    exitDate,
+    reason,
+    noticeStatus,
+    clearance,
+    remarks,
+    expLetterStatus: 'Generated',
+    createdAt: new Date().toISOString()
+  };
+
+  if (!Array.isArray(hrOpsState.exitRecords)) hrOpsState.exitRecords = [];
+  hrOpsState.exitRecords.unshift(rec);
+
+  // Mark matching candidate as Left / Exited if present
+  const cand = (hrOpsState.candidates || []).find(c =>
+    (c.name && c.name.toLowerCase() === name.toLowerCase()) ||
+    (c.onboarding?.govtFullName && c.onboarding.govtFullName.toLowerCase() === name.toLowerCase())
+  );
+  if (cand) {
+    cand.stage = 'Left / Exited';
+    cand.exitDate = exitDate;
+    cand.exitReason = reason;
+  }
+
+  saveHrOpsLocal(true);
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  showToast(`🚪 Exit recorded for ${name} (${exitDate}). Experience letter ready!`);
+}
+
+function onExitSelectPerson(val){
+  const all = getAllExitEligiblePeople();
+  const found = all.find(x => x.name === val);
+  if (!found) return;
+  if ($('exitEmpId')) $('exitEmpId').value = found.empId;
+  if ($('exitEmpRole')) $('exitEmpRole').value = found.role;
+  if ($('exitJoinDate') && found.joiningDate) $('exitJoinDate').value = found.joiningDate;
+}
+
+function openExperienceLetterModal(exitId){
+  const rec = (hrOpsState.exitRecords || []).find(x => String(x.id) === String(exitId));
+  if (!rec) return;
+  const ci = hrOpsState.companyInfo || DEFAULT_HR_OPS_STATE.companyInfo;
+  const p = hrOpsState.policy || DEFAULT_HR_OPS_STATE.policy;
+  const firstName = String(rec.name || 'Candidate').trim().split(/\s+/)[0] || 'Candidate';
+  const rawTpl = hrOpsState.templates?.experienceLetter || DEFAULT_HR_OPS_STATE.templates.experienceLetter;
+
+  const filled = rawTpl
+    .replace(/\{\{COMPANY_NAME\}\}/g, ci.companyName || 'NXTGEN INFOTECH')
+    .replace(/\{\{TAGLINE\}\}/g, ci.tagline || 'DIGITAL SOLUTIONS')
+    .replace(/\{\{COMPANY_ADDRESS\}\}/g, ci.address || '')
+    .replace(/\{\{TODAY_DATE\}\}/g, currentLocalDate())
+    .replace(/\{\{CANDIDATE_NAME\}\}/g, rec.name || '')
+    .replace(/\{\{FIRST_NAME\}\}/g, firstName)
+    .replace(/\{\{EMP_ID\}\}/g, rec.empId || '')
+    .replace(/\{\{ROLE\}\}/g, rec.role || '')
+    .replace(/\{\{DEPARTMENT\}\}/g, ci.department || 'Customer Support')
+    .replace(/\{\{JOINING_DATE\}\}/g, rec.joiningDate || '—')
+    .replace(/\{\{EXIT_DATE\}\}/g, rec.exitDate || currentLocalDate())
+    .replace(/\{\{EXIT_REASON\}\}/g, rec.reason || 'Resignation')
+    .replace(/\{\{NOTICE_STATUS\}\}/g, rec.noticeStatus || 'Notice Served')
+    .replace(/\{\{SIGNATORY_NAME\}\}/g, ci.signatoryName || '')
+    .replace(/\{\{SIGNATORY_TITLE\}\}/g, ci.signatoryTitle || '')
+    .replace(/\{\{WEEKLY_OFF\}\}/g, p.weeklyOffDay || 'Sunday');
+
+  $('crmModuleTitle').textContent = `📜 Experience Letter — ${rec.name}`;
+  $('crmModuleSub').textContent = `Employee ID: ${rec.empId} • Tenure: ${rec.joiningDate || '—'} to ${rec.exitDate || '—'} • Reason: ${rec.reason}`;
+  $('crmModuleBody').innerHTML = `
+    <div class="sv-report-box" style="margin-bottom:0">
+      <div class="sv-report-top">
+        <b>Experience &amp; Relieving Letter Preview</b>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="secondary" style="padding:5px 10px;font-size:11.5px" onclick="navigator.clipboard?.writeText(document.getElementById('svReportPlainText')?.textContent||'').then(()=>showToast('📋 Experience letter copied!'))">📋 Copy Letter</button>
+          <button type="button" style="padding:5px 10px;font-size:11.5px" onclick="printLetterContent()">🖨 Print / Save PDF</button>
+        </div>
+      </div>
+      <pre id="svReportPlainText" class="sv-report-pre">${esc(filled)}</pre>
+    </div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+function printLetterContent(){
+  const txt = document.getElementById('svReportPlainText')?.textContent || '';
+  if (!txt) return;
+  const w = window.open('', '_blank', 'width=820,height=700');
+  if (!w) { showToast('Popup blocked. Please allow popups to print.', 'error'); return; }
+  w.document.write(`<pre style="font-family:Inter,Arial,sans-serif;white-space:pre-wrap;padding:28px;line-height:1.6">${esc(txt)}</pre>`);
+  w.document.close();
+  w.print();
+}
+
+function deleteExitRecord(exitId){
+  hrOpsState.exitRecords = (hrOpsState.exitRecords || []).filter(x => String(x.id) !== String(exitId));
+  saveHrOpsLocal(true);
+  renderHrOpsBody();
+  showToast('Exit record removed.');
+}
+
+function renderHrOpsBody(){
+  const body = $('hrOpsBody');
+  if (!body) return;
+  const isAdmin = profile?.role === 'admin';
+
+  if (activeHrOpsSubTab === 'hr_hiring') {
+    hrOpsState.candidates = (hrOpsState.candidates || []).filter(c => c && !['cand_1', 'cand_2'].includes(String(c.id)));
+    $('hrOpsTitle').textContent = '🎯 Hiring, Exit & Experience Letter';
+    $('hrOpsSub').textContent = 'Candidates pipeline, exit logging & experience letter generator';
+    const people = getAllExitEligiblePeople();
+    const exits = hrOpsState.exitRecords || [];
+    body.innerHTML = `
+      <details class="hr-box" style="margin-bottom:10px;padding:10px 14px">
+        <summary style="cursor:pointer;list-style:none;font-weight:750;font-size:13px">➕ Add New Applicant</summary>
+        <div class="row" style="margin-top:8px">
+          <div><label style="margin-top:0">Name *</label><input id="newCandName" style="padding:7px 9px;font-size:12px" placeholder="Full Name"></div>
+          <div><label style="margin-top:0">Phone *</label><input id="newCandPhone" style="padding:7px 9px;font-size:12px" placeholder="+91..."></div>
+          <div><label style="margin-top:0">Email</label><input id="newCandEmail" style="padding:7px 9px;font-size:12px" placeholder="email@example.com"></div>
+          <div><label style="margin-top:0">Source</label><select id="newCandSource" style="padding:7px 9px;font-size:12px"><option>Google Form</option><option>LinkedIn</option><option>Naukri</option><option>Referral</option></select></div>
+          <div><label style="margin-top:0">Role</label><input id="newCandRole" style="padding:7px 9px;font-size:12px" value="Outbound Sales Executive"></div>
+          <div><button type="button" style="width:100%;padding:8px 12px;font-size:12px" onclick="addHrCandidate()">Add</button></div>
+        </div>
+      </details>
+
+      <div class="tablewrap" style="margin-bottom:12px">
+        <table>
+          <thead><tr><th>Candidate</th><th>Phone</th><th>Stage</th><th>Joining</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${hrOpsState.candidates.map(c => `<tr>
+              <td><b>${esc(c.name)}</b> <span class="muted small">(${esc(c.empId||'—')})</span></td>
+              <td>${esc(c.phone)}</td>
+              <td>
+                <select style="padding:3px 6px;font-size:11.5px" onchange="updateCandStage('${c.id}',this.value)">
+                  ${HR_PIPELINE_STAGES.map(st => `<option ${c.stage===st?'selected':''}>${st}</option>`).join('')}
+                </select>
+              </td>
+              <td>${esc(c.joiningDate||'—')}</td>
+              <td>
+                <div class="right">
+                  <button type="button" class="secondary small" style="padding:3px 8px;font-size:11px" onclick="generateCandidateLetter('${c.id}','offer')">Offer</button>
+                  <button type="button" class="danger small" style="padding:3px 8px;font-size:11px" onclick="deleteHrCandidate('${c.id}')">Del</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <details class="hr-box" open style="padding:11px 14px">
+        <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13.5px">
+          <span>🚪 Exit &amp; Experience Letter (${exits.length})</span>
+          <span class="muted small">Log exit &amp; generate experience letter</span>
+        </summary>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+            <div>
+              <label style="margin-top:0">Select Person</label>
+              <select id="exitPickPerson" style="padding:7px 9px;font-size:12px" onchange="onExitSelectPerson(this.value);if($('exitEmpName'))$('exitEmpName').value=this.value">
+                <option value="">— Select —</option>
+                ${people.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div><label style="margin-top:0">Name *</label><input id="exitEmpName" style="padding:7px 9px;font-size:12px" placeholder="Employee Name"></div>
+            <div><label style="margin-top:0">Emp ID</label><input id="exitEmpId" style="padding:7px 9px;font-size:12px" value="EMP-101"></div>
+            <div><label style="margin-top:0">Exit Date</label><input type="date" id="exitDate" style="padding:7px 9px;font-size:12px" value="${currentLocalDate()}"></div>
+            <div><label style="margin-top:0">Joining Date</label><input type="date" id="exitJoinDate" style="padding:7px 9px;font-size:12px"></div>
+            <div><label style="margin-top:0">Role</label><input id="exitEmpRole" style="padding:7px 9px;font-size:12px" value="Outbound Sales Executive"></div>
+            <div><label style="margin-top:0">Exit Reason</label><select id="exitReason" style="padding:7px 9px;font-size:12px"><option>Resignation</option><option>Left Without Notice</option><option>Training Not Completed</option><option>Termination</option></select></div>
+            <div><label style="margin-top:0">Clearance</label><select id="exitClearance" style="padding:7px 9px;font-size:12px"><option>Cleared</option><option>Pending</option></select></div>
+          </div>
+          <input type="hidden" id="exitNoticeStatus" value="Notice Served">
+          <input type="hidden" id="exitRemarks" value="">
+          <div class="right" style="margin-top:8px">
+            <button type="button" style="padding:7px 12px;font-size:12px" onclick="logEmployeeExit()">✓ Save Exit &amp; Experience Letter</button>
+          </div>
+          ${exits.length ? `<div class="tablewrap" style="margin-top:10px">
+            <table>
+              <thead><tr><th>Employee</th><th>Exit Date</th><th>Reason</th><th>Experience Letter</th></tr></thead>
+              <tbody>
+                ${exits.map(r => `<tr>
+                  <td><b>${esc(r.name)}</b> (${esc(r.empId)})</td>
+                  <td>${esc(r.exitDate||'—')}</td>
+                  <td>${esc(r.reason)}</td>
+                  <td>
+                    <div class="right">
+                      <button type="button" class="secondary small" style="padding:3px 8px;font-size:11px" onclick="openExperienceLetterModal('${esc(r.id)}')">📜 Letter</button>
+                      <button type="button" class="danger small" style="padding:3px 8px;font-size:11px" onclick="deleteExitRecord('${esc(r.id)}')">🗑</button>
+                    </div>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : ''}
+        </div>
+      </details>
+    `;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'hr_training') {
+    $('hrOpsTitle').textContent = '🎓 Offer & 3-Day Unpaid Training (hr_training)';
+    $('hrOpsSub').textContent = 'Offer sent date, scheduled training/joining date, Day 1–3 attendance & trainer sign-off';
+    const trainList = hrOpsState.candidates.filter(c => ['Offer Sent','In 3-Day Training','Training Passed','Dropped'].includes(c.stage));
+    body.innerHTML = `
+      <div class="notice" style="margin-bottom:12px">
+        <b>SOP Linked:</b> Candidates completing Day 1, Day 2, and Day 3 with <b>Trainer Sign-Off</b> automatically advance to <b>Onboarding Pending</b> in <code>hr_onboarding</code>.
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Offer Sent</th><th>Training Start</th><th>Expected Joining</th><th>Day 1</th><th>Day 2</th><th>Day 3</th><th>Trainer Sign-Off</th><th>Outcome</th></tr></thead>
+          <tbody>
+            ${trainList.map(c => `<tr>
+              <td><b>${esc(c.name)}</b><br><span class="muted small">Trainer: ${esc(c.trainer||'Unassigned')}</span></td>
+              <td><input type="date" value="${esc(c.offerSentDate||'')}" onchange="updateCandField('${c.id}','offerSentDate',this.value)"></td>
+              <td><input type="date" value="${esc(c.trainingStartDate||'')}" onchange="updateCandField('${c.id}','trainingStartDate',this.value)"></td>
+              <td><input type="date" value="${esc(c.joiningDate||'')}" onchange="updateCandField('${c.id}','joiningDate',this.value)"></td>
+              ${['day1','day2','day3'].map(d => `<td>
+                <select onchange="updateCandField('${c.id}','${d}',this.value)">
+                  ${['Pending','Completed','Absent'].map(v => `<option ${(c[d]||'Pending')===v?'selected':''}>${v}</option>`).join('')}
+                </select>
+              </td>`).join('')}
+              <td>
+                <label class="perm-check" style="margin:0!important">
+                  <input type="checkbox" ${c.trainerSignOff?'checked':''} onchange="toggleTrainerSignOff('${c.id}',this.checked)">
+                  <span>${c.trainerSignOff ? '✅ Signed Off' : 'Pending'}</span>
+                </label>
+              </td>
+              <td>
+                <div class="right">
+                  <button type="button" class="small" style="background:linear-gradient(115deg,#16a34a,#15803d)" onclick="completeTrainingOutcome('${c.id}','Training Passed')">✓ Pass</button>
+                  <button type="button" class="danger small" onclick="completeTrainingOutcome('${c.id}','Dropped')">✕ Drop</button>
+                </div>
+              </td>
+            </tr>`).join('') || '<tr><td colspan="9" class="muted">No candidates in Offer / 3-Day Training stage.</td></tr>'}
+          </tbody>
+        </table>
+      </div>`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'hr_onboarding') {
+    $('hrOpsTitle').textContent = '📋 Joining & Onboarding Form (hr_onboarding)';
+    $('hrOpsSub').textContent = 'Compact onboarding records, uploaded files & verification';
+    const onbList = hrOpsState.candidates.filter(c => ['Training Passed','Onboarding Pending','Joined / Active'].includes(c.stage));
+    const selectedFilter = window._onbSelectedCandId || 'ALL';
+    const visibleList = selectedFilter === 'ALL' ? onbList : onbList.filter(c => String(c.id) === String(selectedFilter));
+    body.innerHTML = `
+      <div class="hr-box" style="margin-bottom:12px;padding:11px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0">🔗 Onboarding &amp; Files</h3>
+            <select style="width:auto!important;padding:5px 10px!important;font-size:12px!important" onchange="window._onbSelectedCandId=this.value;renderHrOpsBody()">
+              <option value="ALL" ${selectedFilter==='ALL'?'selected':''}>All Candidates (${onbList.length})</option>
+              ${onbList.map(c => `<option value="${esc(c.id)}" ${String(c.id)===String(selectedFilter)?'selected':''}>${esc(c.name)} (${esc(c.empId||'')})</option>`).join('')}
+            </select>
+          </div>
+          <div class="right">
+            <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" onclick="toggleOnbLinksPopover()">⚙ Links</button>
+            <button type="button" style="padding:6px 11px;font-size:12px" onclick="syncViaAppsScript(true)">⚡ Sync</button>
+            <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" onclick="document.getElementById('onbSheetFileInput').click()">⬆ CSV/Excel</button>
+            <input type="file" id="onbSheetFileInput" accept=".csv,.xlsx,.xls" style="display:none" onchange="importOnboardingSheetFile(this)">
+          </div>
+        </div>
+        <div id="onbLinksDrawer" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+          <div class="row">
+            <div><label style="margin-top:0">Google Form Link</label><input id="onbGoogleFormUrl" value="${esc(hrOpsState.onboardingFormUrl||'')}"></div>
+            <div><label style="margin-top:0">Apps Script URL</label><input id="onbAppsScriptUrl" value="${esc(hrOpsState.onboardingAppsScriptUrl||'')}" oninput="onAutoLinkInput('script',this.value)"></div>
+            <div><label style="margin-top:0">Google Sheet Link</label><input id="onbGoogleSheetUrl" value="${esc(hrOpsState.onboardingSheetCsvUrl||'')}" oninput="onAutoLinkInput('sheet',this.value)"></div>
+          </div>
+        </div>
+      </div>
+      ${visibleList.map(c => {
+        const ob = c.onboarding || {};
+        const docs = ob.docs || { photo:'Pending', marksheets:'Pending', passbook:'Pending', idProof:'Pending' };
+        const docLinks = ob.docLinks || {};
+        const verifiedCnt = Object.values(docs).filter(v => v === 'Verified').length;
+        const docItems = [
+          ['idProof','Govt ID Proof'],
+          ['photo','Passport Photo'],
+          ['marksheets','Marksheets'],
+          ['passbook','Bank Passbook']
+        ];
+        return `<details class="hr-box" style="margin-bottom:10px;padding:11px 14px" ${visibleList.length===1?'open':''}>
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <b>${esc(c.name)}</b> <span class="muted small">(${esc(c.empId||'—')})</span>
+              <span class="${stageBadgeClass(c.stage)}" style="margin-left:6px">${esc(c.stage)}</span>
+              <span class="hr-badge" style="margin-left:4px">Docs: ${verifiedCnt}/4 Verified</span>
+            </div>
+            <div class="right" onclick="event.stopPropagation()">
+              <button type="button" class="secondary small" onclick="generateCandidateLetter('${c.id}','joining')">📄 Joining Letter</button>
+            </div>
+          </summary>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+              <div><label style="margin-top:0">Full Name</label><input style="padding:7px 9px;font-size:12px" value="${esc(ob.govtFullName||c.name)}" onchange="updateOnboardingField('${c.id}','govtFullName',this.value)"></div>
+              <div><label style="margin-top:0">DOB</label><input type="date" style="padding:7px 9px;font-size:12px" value="${esc(ob.dob||'')}" onchange="updateOnboardingField('${c.id}','dob',this.value)"></div>
+              <div><label style="margin-top:0">Phone</label><input style="padding:7px 9px;font-size:12px" value="${esc(c.phone||'')}" onchange="updateCandField('${c.id}','phone',this.value)"></div>
+              <div><label style="margin-top:0">Salary (₹)</label><input style="padding:7px 9px;font-size:12px" value="${esc(ob.salary||'')}" onchange="updateOnboardingField('${c.id}','salary',this.value)"></div>
+              <div><label style="margin-top:0">Bank Name</label><input style="padding:7px 9px;font-size:12px" value="${esc(ob.bankName||'')}" onchange="updateOnboardingField('${c.id}','bankName',this.value)"></div>
+              <div><label style="margin-top:0">Account No.</label><input style="padding:7px 9px;font-size:12px" value="${esc(ob.accountNumber||'')}" onchange="updateOnboardingField('${c.id}','accountNumber',this.value)"></div>
+              <div><label style="margin-top:0">IFSC Code</label><input style="padding:7px 9px;font-size:12px" value="${esc(ob.ifsc||'')}" onchange="updateOnboardingField('${c.id}','ifsc',this.value)"></div>
+              <div><label style="margin-top:0">UPI ID / Phone</label><input style="padding:7px 9px;font-size:12px" value="${esc(ob.upi||'')}" onchange="updateOnboardingField('${c.id}','upi',this.value)"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">
+              ${docItems.map(([dk,dl]) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px">
+                  <div style="min-width:0">
+                    <span class="small"><b>${dl}</b></span>
+                    ${docLinks[dk] ? ` • <a href="${esc(docLinks[dk])}" target="_blank" rel="noopener" class="small" style="color:var(--accent);font-weight:700">🔗 View File</a>` : ` <span class="muted small">(${esc(docs[dk]||'Pending')})</span>`}
+                  </div>
+                  <select style="width:auto!important;padding:3px 7px!important;font-size:11px!important" onchange="updateOnboardingDoc('${c.id}','${dk}',this.value)">
+                    ${['Pending','Verified','Re-upload Required'].map(st => `<option ${docs[dk]===st?'selected':''}>${st}</option>`).join('')}
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </details>`;
+      }).join('') || '<div class="notice">No candidates in Onboarding stage yet.</div>'}`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'directory') {
+    $('hrOpsTitle').textContent = '👥 Employee Directory (directory)';
+    $('hrOpsSub').textContent = 'Joined & active team members synced with onboarding verification & policy rules';
+    const joinedCandidates = hrOpsState.candidates.filter(c => c.stage === 'Joined / Active');
+    body.innerHTML = `
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Employee Name</th><th>Role / Designation</th><th>Email / Phone</th><th>Joining Date</th><th>Shift &amp; Weekly Off</th><th>Onboarding KYC</th><th>Status</th></tr></thead>
+          <tbody>
+            ${agents.map(a => `<tr>
+              <td><b>${esc(a.full_name||'—')}</b></td>
+              <td>${esc(a.role==='admin'?'Admin / Operations Lead':'Outbound Sales & Trial Agent')}</td>
+              <td>${esc(a.email||'—')}</td>
+              <td>Active Team</td>
+              <td>${esc(hrOpsState.policy.shiftStart)}–${esc(hrOpsState.policy.shiftEnd)} IST (${esc(hrOpsState.policy.weeklyOffDay)} Off)</td>
+              <td><span class="hr-badge ok">✓ Verified</span></td>
+              <td><span class="hr-badge ok">Joined / Active</span></td>
+            </tr>`).join('')}
+            ${joinedCandidates.map(c => `<tr>
+              <td><b>${esc(c.onboarding?.govtFullName || c.name)}</b></td>
+              <td>${esc(c.role)}</td>
+              <td>${esc(c.email||'—')} • ${esc(c.phone)}</td>
+              <td>${esc(c.joiningDate||currentLocalDate())}</td>
+              <td>${esc(hrOpsState.policy.shiftStart)}–${esc(hrOpsState.policy.shiftEnd)} IST (${esc(hrOpsState.policy.weeklyOffDay)} Off)</td>
+              <td><span class="hr-badge ok">✓ All Docs Verified</span></td>
+              <td><span class="hr-badge ok">Joined / Active</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'attendance') {
+    $('hrOpsTitle').textContent = '⏱ Attendance, Leave, Shift & Break Management';
+    $('hrOpsSub').textContent = 'Policy-aligned rules: shift timings, late grace window, daily break cap, weekly offs & monthly paid leave';
+    const p = hrOpsState.policy;
+    const today = currentLocalDate();
+    const myName = profile?.full_name || 'User';
+    body.innerHTML = `
+      <div class="hr-box" style="margin-bottom:14px">
+        <h3>⚙ Policy Rules Configuration ${isAdmin ? '(Admin Editable)' : '(View Only)'}</h3>
+        <div class="row">
+          <div><label>Shift Start (IST)</label><input type="time" id="polShiftStart" value="${esc(p.shiftStart)}" ${!isAdmin?'disabled':''}></div>
+          <div><label>Shift End (IST)</label><input type="time" id="polShiftEnd" value="${esc(p.shiftEnd)}" ${!isAdmin?'disabled':''}></div>
+          <div><label>Late Grace Window (Mins)</label><input type="number" id="polGrace" value="${esc(p.graceMinutes)}" ${!isAdmin?'disabled':''}></div>
+          <div><label>Daily Break Limit (Mins)</label><input type="number" id="polBreak" value="${esc(p.dailyBreakLimitMins)}" ${!isAdmin?'disabled':''}></div>
+          <div><label>Weekly Off</label><select id="polWeekOff" ${!isAdmin?'disabled':''}>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(d=>`<option ${p.weeklyOffDay===d?'selected':''}>${d}</option>`).join('')}</select></div>
+          <div><label>Monthly Paid Leave</label><input type="number" step="0.5" id="polPaidLeave" value="${esc(p.monthlyPaidLeaves)}" ${!isAdmin?'disabled':''}></div>
+          ${isAdmin ? '<div><button type="button" style="width:100%" onclick="saveHrPolicy()">Save Policy</button></div>' : ''}
+        </div>
+      </div>
+
+      <div class="hr-grid-2">
+        <div class="hr-box">
+          <h3>🟢 Quick Attendance &amp; Break Punch (${esc(myName)})</h3>
+          <p class="muted small">Shift: <b>${esc(p.shiftStart)} – ${esc(p.shiftEnd)}</b> • Grace: <b>${esc(p.graceMinutes)} mins</b> • Break Cap: <b>${esc(p.dailyBreakLimitMins)} mins</b></p>
+          <div class="right" style="margin-top:8px">
+            <button type="button" onclick="punchAttendance('in')">▶ Check-In Now</button>
+            <button type="button" class="secondary" onclick="punchAttendance('out')">⏹ Check-Out Now</button>
+            <button type="button" class="secondary" onclick="logBreakEntry()">☕ Log 15m Break</button>
+          </div>
+          <div class="tablewrap" style="margin-top:10px">
+            <table style="min-width:360px">
+              <thead><tr><th>Employee</th><th>Date</th><th>In / Out</th><th>Status</th></tr></thead>
+              <tbody>
+                ${(hrOpsState.attendanceLogs||[]).slice(0,10).map(l => `<tr>
+                  <td><b>${esc(l.name)}</b></td>
+                  <td>${esc(l.date)}</td>
+                  <td>${esc(l.checkIn||'—')} / ${esc(l.checkOut||'—')}</td>
+                  <td><span class="hr-badge ${l.flag==='Late'?'warn':'ok'}">${esc(l.flag||'Present')}</span></td>
+                </tr>`).join('') || '<tr><td colspan="4" class="muted">No punches logged today yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="hr-box">
+          <h3>🌴 Leave Request (Paid Quota: ${esc(p.monthlyPaidLeaves)} / month)</h3>
+          <div class="row">
+            <div><label>Leave Date</label><input type="date" id="lvDate" value="${today}"></div>
+            <div><label>Type</label><select id="lvType"><option>Paid Leave</option><option>Sick / Emergency</option><option>Unpaid Leave</option></select></div>
+          </div>
+          <label>Reason</label><input id="lvReason" placeholder="Brief reason...">
+          <button type="button" style="margin-top:8px" onclick="submitLeaveRequest()">Submit Leave Request</button>
+          <div class="tablewrap" style="margin-top:10px">
+            <table style="min-width:360px">
+              <thead><tr><th>Employee</th><th>Date &amp; Type</th><th>Status</th>${isAdmin?'<th>Action</th>':''}</tr></thead>
+              <tbody>
+                ${(hrOpsState.leaveRequests||[]).map(lv => `<tr>
+                  <td><b>${esc(lv.name)}</b></td>
+                  <td>${esc(lv.date)} (${esc(lv.type)})</td>
+                  <td><span class="hr-badge ${lv.status==='Approved'?'ok':lv.status==='Rejected'?'bad':'warn'}">${esc(lv.status)}</span></td>
+                  ${isAdmin ? `<td><button type="button" class="small" onclick="decideLeave('${lv.id}','Approved')">✓</button> <button type="button" class="danger small" onclick="decideLeave('${lv.id}','Rejected')">✕</button></td>` : ''}
+                </tr>`).join('') || `<tr><td colspan="${isAdmin?4:3}" class="muted">No leave requests yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'operations') {
+    $('hrOpsTitle').textContent = '⚙ Operations Hub (Linked with HR Onboarding & SOPs)';
+    $('hrOpsSub').textContent = 'Task Management, Announcements, Document Center (Offer/Joining Templates), Assets, Support & SOPs';
+    const subNav = [
+      ['tasks','✅ Task Management'],
+      ['docs','📄 Document Center & Templates'],
+      ['sop','📘 SOP Management'],
+      ['announcements','📢 Announcements'],
+      ['assets','💻 Asset Management'],
+      ['support','🛠 Support & Issues']
+    ];
+    let inner = '';
+    if (activeOpsSubModule === 'tasks') {
+      inner = `
+        <div class="row" style="margin-bottom:10px">
+          <div><label>New HR / Ops Task</label><input id="opsTaskTitle" placeholder="e.g., Verify documents & assign CRM login..."></div>
+          <div><label>Assignee</label><input id="opsTaskAssignee" value="HR / Admin"></div>
+          <div><label>Due Date</label><input type="date" id="opsTaskDue" value="${currentLocalDate()}"></div>
+          <div><button type="button" style="width:100%" onclick="addOpsTask()">＋ Add Task</button></div>
+        </div>
+        <div class="tablewrap"><table style="min-width:480px"><thead><tr><th>Task</th><th>Assignee</th><th>Due</th><th>Status</th></tr></thead><tbody>
+          ${hrOpsState.opsTasks.map(t => `<tr>
+            <td><b>${esc(t.title)}</b></td>
+            <td>${esc(t.assignee)}</td>
+            <td>${esc(t.due)}</td>
+            <td><select onchange="toggleOpsTaskStatus('${t.id}',this.value)">${['Pending','In Progress','Completed'].map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+          </tr>`).join('')}
+        </tbody></table></div>`;
+    } else if (activeOpsSubModule === 'docs') {
+      const ct = hrOpsState.canvaTemplates || { offerCanvaUrl: 'https://www.canva.com/', joiningCanvaUrl: 'https://www.canva.com/' };
+      const ci = hrOpsState.companyInfo || DEFAULT_HR_OPS_STATE.companyInfo;
+      inner = `
+        <div class="hr-box" style="margin-bottom:12px">
+          <h3>🎨 Canva Letterhead &amp; Company Details Setup</h3>
+          <p class="muted small">Paste your Canva template edit links below so HR can open Canva in 1 click, paste/edit the auto-filled letter, and download PDF.</p>
+          <div class="hr-grid-2">
+            <div><label>Canva Offer Letter Template URL</label><input id="canvaOfferUrlInp" value="${esc(ct.offerCanvaUrl||'')}" placeholder="https://www.canva.com/design/..."></div>
+            <div><label>Canva Joining Letter Template URL</label><input id="canvaJoiningUrlInp" value="${esc(ct.joiningCanvaUrl||'')}" placeholder="https://www.canva.com/design/..."></div>
+          </div>
+          <div class="hr-grid-3">
+            <div><label>Company Name</label><input id="ciCompanyName" value="${esc(ci.companyName||'')}"></div>
+            <div><label>Tagline</label><input id="ciTagline" value="${esc(ci.tagline||'')}"></div>
+            <div><label>Company Address</label><input id="ciAddress" value="${esc(ci.address||'')}"></div>
+            <div><label>Signatory Name (CEO / HR)</label><input id="ciSignatory" value="${esc(ci.signatoryName||'')}"></div>
+            <div><label>Signatory Designation</label><input id="ciSignTitle" value="${esc(ci.signatoryTitle||'')}"></div>
+            <div><label>Reporting Manager</label><input id="ciManager" value="${esc(ci.reportingManager||'')}"></div>
+          </div>
+          <button type="button" style="margin-top:10px" onclick="saveCanvaAndCompanyInfo()">💾 Save Canva Links &amp; Company Info</button>
+        </div>
+        <div class="hr-grid-2">
+          <div class="hr-box">
+            <h3>📄 Offer Letter Template (Direct Mail &amp; Copy)</h3>
+            <textarea id="tplOfferText" rows="11">${esc(hrOpsState.templates.offerLetter)}</textarea>
+            <button type="button" style="margin-top:8px" onclick="saveDocTemplates()">Save Offer Template</button>
+          </div>
+          <div class="hr-box">
+            <h3>📜 Joining Letter Template (For Canva &amp; Print)</h3>
+            <textarea id="tplJoiningText" rows="11">${esc(hrOpsState.templates.joiningLetter)}</textarea>
+            <button type="button" style="margin-top:8px" onclick="saveDocTemplates()">Save Joining Template</button>
+          </div>
+        </div>`;
+    } else if (activeOpsSubModule === 'sop') {
+      inner = hrOpsState.sops.map(s => `<div class="hr-box" style="margin-bottom:10px"><span class="hr-badge info">${esc(s.category)}</span><h3 style="margin-top:6px">${esc(s.title)}</h3><p class="small" style="margin:0">${esc(s.content)}</p></div>`).join('');
+    } else if (activeOpsSubModule === 'announcements') {
+      inner = `
+        <div class="row" style="margin-bottom:10px">
+          <div><label>Announcement Title</label><input id="annTitleInp" placeholder="New Joiner Welcome / Policy Reminder"></div>
+          <div style="flex:2"><label>Message</label><input id="annBodyInp" placeholder="Write announcement details..."></div>
+          <div><button type="button" style="width:100%" onclick="postOpsAnnouncement()">📢 Post</button></div>
+        </div>
+        ${hrOpsState.announcements.map(a => `<div class="hr-box" style="margin-bottom:8px"><b>${esc(a.title)}</b> <span class="muted small">(${esc(a.date)})</span><p class="small" style="margin:4px 0 0">${esc(a.body)}</p></div>`).join('')}`;
+    } else if (activeOpsSubModule === 'assets') {
+      inner = `
+        <div class="row" style="margin-bottom:10px">
+          <div><label>Asset Tag</label><input id="astTagInp" placeholder="BTV-LAP-02"></div>
+          <div><label>Equipment / Credential</label><input id="astItemInp" placeholder="Headset + CRM Dialer ID"></div>
+          <div><label>Assigned Employee</label><input id="astEmpInp" placeholder="Employee Name"></div>
+          <div><button type="button" style="width:100%" onclick="addOpsAsset()">Assign Asset</button></div>
+        </div>
+        <div class="tablewrap"><table style="min-width:460px"><thead><tr><th>Tag</th><th>Item</th><th>Assigned To</th><th>Status</th></tr></thead><tbody>
+          ${hrOpsState.assets.map(a => `<tr><td><b>${esc(a.assetTag)}</b></td><td>${esc(a.item)}</td><td>${esc(a.assignedTo)}</td><td><span class="hr-badge ok">${esc(a.status)}</span></td></tr>`).join('')}
+        </tbody></table></div>`;
+    } else {
+      inner = `
+        <div class="row" style="margin-bottom:10px">
+          <div style="flex:2"><label>Issue / HR / IT Support Query</label><input id="supSubInp" placeholder="Describe issue..."></div>
+          <div><label>Category</label><select id="supCatInp"><option>HR &amp; Onboarding</option><option>Attendance / Leave</option><option>IT / CRM Access</option></select></div>
+          <div><button type="button" style="width:100%" onclick="addOpsTicket()">Raise Ticket</button></div>
+        </div>
+        <div class="tablewrap"><table style="min-width:460px"><thead><tr><th>Subject</th><th>Category</th><th>Raised By</th><th>Status</th></tr></thead><tbody>
+          ${hrOpsState.supportTickets.map(t => `<tr><td><b>${esc(t.subject)}</b></td><td>${esc(t.category)}</td><td>${esc(t.raisedBy)}</td><td><span class="hr-badge warn">${esc(t.status)}</span></td></tr>`).join('')}
+        </tbody></table></div>`;
+    }
+
+    body.innerHTML = `
+      <div class="quick-filters" style="margin-bottom:12px">
+        ${subNav.map(([k, lbl]) => `<button type="button" class="${activeOpsSubModule===k?'active':''}" onclick="activeOpsSubModule='${k}';renderHrOpsBody()">${lbl}</button>`).join('')}
+      </div>
+      ${inner}`;
+  }
+}
+
+function addHrCandidate(){
+  const name = $('newCandName')?.value.trim();
+  const phone = $('newCandPhone')?.value.trim();
+  if (!name || !phone) { showToast('Candidate Name and Phone are required.', 'error'); return; }
+  const offerStatus = $('newCandOffer')?.value || 'Not Sent';
+  const stage = offerStatus === 'Sent' || offerStatus === 'Accepted' ? 'Offer Sent' : 'Applied';
+  hrOpsState.candidates.unshift({
+    id: 'cand_' + Date.now(),
+    name,
+    phone,
+    email: $('newCandEmail')?.value.trim() || '',
+    source: $('newCandSource')?.value || 'LinkedIn',
+    role: $('newCandRole')?.value.trim() || 'Outbound Sales Executive',
+    stage,
+    offerStatus,
+    offerSentDate: stage === 'Offer Sent' ? currentLocalDate() : '',
+    trainingStartDate: '',
+    joiningDate: '',
+    trainer: 'Avinash Sir',
+    day1: 'Pending',
+    day2: 'Pending',
+    day3: 'Pending',
+    trainerSignOff: false,
+    joiningLetterStatus: 'Pending',
+    onboarding: { govtFullName: name, dob: '', gender: 'Female', address: '', salary: '', bankName: '', accountHolder: name, accountNumber: '', ifsc: '', upi: '', docs: { photo: 'Pending', marksheets: 'Pending', passbook: 'Pending', idProof: 'Pending' } }
+  });
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  showToast(`✨ Added ${name} to Hiring Pipeline!`);
+}
+
+
+function deleteHrCandidate(id){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Delete candidate "${c.name}" (${c.phone || '—'}) from HR pipeline?`)) return;
+  hrOpsState.candidates = hrOpsState.candidates.filter(x => x.id !== id);
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  showToast(`🗑 Deleted candidate "${c.name}".`);
+}
+
+function updateCandField(id, field, val){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  c[field] = val.replace(/^Joining Letter:\s*/i, '');
+  if (field === 'offerStatus' && (val === 'Sent' || val === 'Accepted') && c.stage === 'Applied') {
+    c.stage = 'Offer Sent';
+    if (!c.offerSentDate) c.offerSentDate = currentLocalDate();
+  }
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+}
+
+function updateCandStage(id, nextStage){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  c.stage = nextStage;
+  if (nextStage === 'Offer Sent' && !c.offerSentDate) c.offerSentDate = currentLocalDate();
+  if (nextStage === 'In 3-Day Training' && !c.trainingStartDate) c.trainingStartDate = currentLocalDate();
+  if (nextStage === 'Onboarding Pending') {
+    hrOpsState.opsTasks.unshift({
+      id: 'tsk_' + Date.now(),
+      title: `Verify onboarding form & KYC documents for ${c.name}`,
+      assignee: 'HR / Admin',
+      due: c.joiningDate || currentLocalDate(),
+      linkedModule: 'hr_onboarding',
+      status: 'Pending'
+    });
+  }
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  showToast(`Stage updated to "${nextStage}"`);
+}
+
+function toggleTrainerSignOff(id, checked){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  c.trainerSignOff = checked;
+  if (checked && c.day1 === 'Completed' && c.day2 === 'Completed' && c.day3 === 'Completed') {
+    c.stage = 'Onboarding Pending';
+    showToast(`🎉 ${c.name} passed 3-Day Training & moved to Onboarding Pending!`);
+  }
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+}
+
+function completeTrainingOutcome(id, outcome){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  if (outcome === 'Training Passed') {
+    c.trainerSignOff = true;
+    c.stage = 'Onboarding Pending';
+    hrOpsState.opsTasks.unshift({
+      id: 'tsk_' + Date.now(),
+      title: `Send Onboarding Google Form & verify documents for ${c.name}`,
+      assignee: 'HR / Admin',
+      due: c.joiningDate || currentLocalDate(),
+      linkedModule: 'hr_onboarding',
+      status: 'Pending'
+    });
+    showToast(`🎉 ${c.name} marked Training Passed → moved to Onboarding Pending!`);
+  } else {
+    c.stage = 'Dropped';
+    showToast(`${c.name} marked as Dropped.`, 'error');
+  }
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+}
+
+function saveOnboardingFormUrl(){
+  const val = $('onbGoogleFormUrl')?.value.trim();
+  if (val) hrOpsState.onboardingFormUrl = val;
+  saveHrOpsLocal();
+  showToast('Onboarding Google Form link saved!');
+}
+
+function googleSheetToCsvUrl(rawUrl){
+  const u = String(rawUrl || '').trim();
+  if (!u) return '';
+  if (u.includes('output=csv') || u.includes('format=csv')) return u;
+  const m = u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (m) {
+    const gidMatch = u.match(/[?#&]gid=(\d+)/);
+    const gid = gidMatch ? gidMatch[1] : '0';
+    return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv&gid=${gid}`;
+  }
+  return u;
+}
+
+function applyOnboardingResponseRows(rows){
+  if (!Array.isArray(rows) || !rows.length) return 0;
+  let matchedCount = 0;
+
+  const pickCol = (rowObj, aliases) => {
+    const entries = Object.entries(rowObj);
+    for (const al of aliases) {
+      const target = al.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const hit = entries.find(([k, v]) => {
+        const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return (nk === target || nk.includes(target)) && String(v ?? '').trim() !== '';
+      });
+      if (hit) return String(hit[1]).trim();
+    }
+    return '';
+  };
+
+  rows.forEach(r => {
+    const fullName = pickCol(r, ['full name as per govt id', 'full name', 'govt name', 'candidate name', 'name']);
+    const email = pickCol(r, ['email address', 'email', 'mail']);
+    const phone = pickCol(r, ['phone number', 'phone', 'mobile', 'whatsapp', 'contact']);
+    if (!fullName && !email && !phone) return;
+
+    const pDigits = phone.replace(/\D/g, '').slice(-10);
+    let cand = hrOpsState.candidates.find(c =>
+      (email && String(c.email || '').toLowerCase() === email.toLowerCase()) ||
+      (pDigits.length >= 8 && String(c.phone || '').replace(/\D/g, '').endsWith(pDigits)) ||
+      (fullName && String(c.name || '').toLowerCase() === fullName.toLowerCase())
+    );
+
+    if (!cand) {
+      cand = {
+        id: 'cand_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: fullName || email || phone,
+        phone: phone || '—',
+        email: email || '',
+        source: 'Google Form',
+        role: 'Outbound Sales Executive',
+        stage: 'Onboarding Pending',
+        offerStatus: 'Accepted',
+        offerSentDate: currentLocalDate(),
+        trainingStartDate: currentLocalDate(),
+        joiningDate: currentLocalDate(),
+        trainer: 'Team Lead',
+        day1: 'Completed',
+        day2: 'Completed',
+        day3: 'Completed',
+        trainerSignOff: true,
+        joiningLetterStatus: 'Pending',
+        onboarding: { docs: { photo: 'Pending', marksheets: 'Pending', passbook: 'Pending', idProof: 'Pending' }, docLinks: {} }
+      };
+      hrOpsState.candidates.unshift(cand);
+    } else if (['Applied', 'Shortlisted', 'Offer Sent', 'In 3-Day Training', 'Training Passed'].includes(cand.stage)) {
+      cand.stage = 'Onboarding Pending';
+    }
+
+    cand.onboarding = cand.onboarding || {};
+    cand.onboarding.docs = cand.onboarding.docs || { photo: 'Pending', marksheets: 'Pending', passbook: 'Pending', idProof: 'Pending' };
+    cand.onboarding.docLinks = cand.onboarding.docLinks || {};
+    cand.onboarding.formSubmitted = true;
+
+    if (fullName) cand.onboarding.govtFullName = fullName;
+    if (email && !cand.email) cand.email = email;
+    if (phone && (!cand.phone || cand.phone === '—')) cand.phone = phone;
+
+    const dob = pickCol(r, ['date of birth', 'dob', 'birth date']);
+    if (dob) cand.onboarding.dob = importDateValue(dob) || dob;
+
+    const gender = pickCol(r, ['gender', 'sex']);
+    if (gender) cand.onboarding.gender = gender;
+
+    const address = pickCol(r, ['address', 'full address', 'current address', 'permanent address']);
+    if (address) cand.onboarding.address = address;
+
+    const trainDt = pickCol(r, ['training date', '3 day training date', 'start date']);
+    if (trainDt) cand.trainingStartDate = importDateValue(trainDt) || trainDt;
+
+    const joinDt = pickCol(r, ['joining date', 'date of joining', 'doj']);
+    if (joinDt) cand.joiningDate = importDateValue(joinDt) || joinDt;
+
+    const salary = pickCol(r, ['salary', 'monthly salary', 'compensation']);
+    if (salary) cand.onboarding.salary = salary;
+
+    const bankName = pickCol(r, ['bank name', 'bank']);
+    if (bankName) cand.onboarding.bankName = bankName;
+
+    const accHolder = pickCol(r, ['account holder', 'account holder name', 'beneficiary name']);
+    if (accHolder) cand.onboarding.accountHolder = accHolder;
+
+    const accNum = pickCol(r, ['account number', 'bank account number', 'a/c no', 'account no']);
+    if (accNum) cand.onboarding.accountNumber = accNum;
+
+    const ifsc = pickCol(r, ['ifsc', 'ifsc code']);
+    if (ifsc) cand.onboarding.ifsc = ifsc.toUpperCase();
+
+    const upi = pickCol(r, ['upi', 'upi id', 'upi phone']);
+    if (upi) cand.onboarding.upi = upi;
+
+    const photoUrl = pickCol(r, ['passport size photo', 'passport photo', 'photo', 'photograph', 'image']);
+    if (photoUrl) { cand.onboarding.docLinks.photo = photoUrl; if (cand.onboarding.docs.photo === 'Pending') cand.onboarding.docs.photo = 'Uploaded'; }
+
+    const marksheetUrl = pickCol(r, ['marksheet', 'graduation', '10th', '12th', 'marksheets', 'educational', 'certificate']);
+    if (marksheetUrl) { cand.onboarding.docLinks.marksheets = marksheetUrl; if (cand.onboarding.docs.marksheets === 'Pending') cand.onboarding.docs.marksheets = 'Uploaded'; }
+
+    const passbookUrl = pickCol(r, ['bank details', 'passbook', 'pass book', 'cancelled cheque', 'cheque', 'bank proof']);
+    if (passbookUrl) { cand.onboarding.docLinks.passbook = passbookUrl; if (cand.onboarding.docs.passbook === 'Pending') cand.onboarding.docs.passbook = 'Uploaded'; }
+
+    const idUrl = pickCol(r, ['upload your aadhar card', 'aadhar card', 'aadhar', 'aadhaar', 'id proof', 'govt id', 'pan card', 'pan', 'identity']);
+    if (idUrl) { cand.onboarding.docLinks.idProof = idUrl; if (cand.onboarding.docs.idProof === 'Pending') cand.onboarding.docs.idProof = 'Uploaded'; }
+
+    matchedCount++;
+  });
+
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  return matchedCount;
+}
+
+async function saveAndSyncOnboardingSheet(){
+  const formUrl = $('onbGoogleFormUrl')?.value.trim();
+  const sheetUrl = $('onbGoogleSheetUrl')?.value.trim();
+  if (formUrl) hrOpsState.onboardingFormUrl = formUrl;
+  if (sheetUrl) hrOpsState.onboardingSheetCsvUrl = sheetUrl;
+  saveHrOpsLocal();
+
+  if (!sheetUrl) {
+    showToast('Form link saved! Paste your Responses Google Sheet link to sync responses.', 'success');
+    return;
+  }
+
+  const csvUrl = googleSheetToCsvUrl(sheetUrl);
+  const statusEl = $('onbSyncStatusMsg');
+  if (statusEl) statusEl.textContent = '⏳ Fetching responses from Google Sheet...';
+
+  try {
+    const resp = await fetch(csvUrl);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} — Make sure Google Sheet sharing is set to "Anyone with the link can view".`);
+    const csvText = await resp.text();
+    if (!window.XLSX) throw new Error('Sheet parser library not loaded.');
+    const wb = XLSX.read(csvText, { type: 'string' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    const synced = applyOnboardingResponseRows(rows);
+    if (statusEl) statusEl.textContent = `✅ Synced ${synced} candidate response(s) from Google Sheet at ${new Date().toLocaleTimeString()}.`;
+    showToast(`🎉 Synced ${synced} Google Form response(s) into CRM!`);
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `⚠ Live fetch blocked (${err.message}). You can download the Sheet as CSV/Excel and click "Upload Responses Sheet".`;
+    showToast('Could not fetch directly — check Sheet sharing or use "Upload Responses Sheet".', 'error');
+  }
+}
+
+async function importOnboardingSheetFile(input){
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const data = await file.arrayBuffer();
+    const wb = XLSX.read(data, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    const synced = applyOnboardingResponseRows(rows);
+    showToast(`🎉 Imported & synced ${synced} candidate response(s) from "${file.name}"!`);
+  } catch (e) {
+    showToast('Could not read file: ' + (e?.message || e), 'error');
+  } finally {
+    input.value = '';
+  }
+}
+
+let _autoSyncTimer = null;
+let _lastAutoSyncedUrl = '';
+
+function onAutoLinkInput(kind, rawVal){
+  const val = String(rawVal || '').trim();
+  if (kind === 'script') {
+    hrOpsState.onboardingAppsScriptUrl = val;
+    saveHrOpsLocal();
+    if (!val || !/^https?:\/\/.+/i.test(val)) return;
+    if (val.includes('/macros/s/') && val.includes('/exec')) {
+      clearTimeout(_autoSyncTimer);
+      _autoSyncTimer = setTimeout(() => {
+        if (_lastAutoSyncedUrl !== 'script:' + val) {
+          _lastAutoSyncedUrl = 'script:' + val;
+          syncViaAppsScript(false);
+        }
+      }, 450);
+    }
+  } else if (kind === 'sheet') {
+    hrOpsState.onboardingSheetCsvUrl = val;
+    saveHrOpsLocal();
+    if (!val || !/^https?:\/\/.+/i.test(val)) return;
+    if (val.includes('/spreadsheets/d/') || val.includes('output=csv')) {
+      clearTimeout(_autoSyncTimer);
+      _autoSyncTimer = setTimeout(() => {
+        if (_lastAutoSyncedUrl !== 'sheet:' + val) {
+          _lastAutoSyncedUrl = 'sheet:' + val;
+          saveAndSyncOnboardingSheet(false);
+        }
+      }, 450);
+    }
+  }
+}
+
+async function syncViaAppsScript(showErrToast = true){
+  const scriptUrl = ($('onbAppsScriptUrl')?.value || hrOpsState.onboardingAppsScriptUrl || '').trim();
+  const formUrl = ($('onbGoogleFormUrl')?.value || '').trim();
+  if (formUrl) hrOpsState.onboardingFormUrl = formUrl;
+  hrOpsState.onboardingAppsScriptUrl = scriptUrl;
+  saveHrOpsLocal();
+
+  if (!scriptUrl) {
+    if (showErrToast) showToast('Please paste your Google Apps Script Web App URL first.', 'error');
+    return;
+  }
+  const statusEl = $('onbSyncStatusMsg');
+  if (statusEl) statusEl.textContent = '⏳ Auto-syncing responses via Google Apps Script...';
+
+  try {
+    const resp = await fetch(scriptUrl, { method: 'GET', mode: 'cors' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const rawTxt = await resp.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(rawTxt);
+    } catch (_) {
+      const m = rawTxt.match(/^[\w$]+\(([\s\S]*)\);?\s*$/);
+      parsed = m ? JSON.parse(m[1]) : JSON.parse(rawTxt);
+    }
+    const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.rows) ? parsed.rows : (Array.isArray(parsed?.data) ? parsed.data : []));
+    const synced = applyOnboardingResponseRows(rows);
+    if ($('onbSyncStatusMsg')) $('onbSyncStatusMsg').textContent = `✅ Auto-synced ${synced} candidate response(s) via Apps Script at ${new Date().toLocaleTimeString()}.`;
+    showToast(`⚡ Auto-synced ${synced} response(s) via Apps Script!`);
+  } catch (err) {
+    const localCnt = (hrOpsState.candidates || []).filter(c => ['Training Passed','Onboarding Pending','Joined / Active'].includes(c.stage)).length;
+    if ($('onbSyncStatusMsg')) $('onbSyncStatusMsg').textContent = `Showing ${localCnt} loaded candidate record(s). Live Apps Script fetch note: ${err?.message || err}`;
+    if (showErrToast) showToast('Live fetch blocked or unavailable; showing loaded records.', 'error');
+  }
+}
+
+function showAppsScriptSetupModal(){
+  const code = `function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const data = sheet.getDataRange().getValues();
+  if (data.length < 2) return ContentService.createTextOutput("[]").setMimeType(ContentService.MimeType.JSON);
+  const headers = data[0];
+  const rows = data.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[String(h || "col_" + i)] = row[i]);
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+  $('crmModuleTitle').textContent = '📜 Google Apps Script (Private Sheet Sync)';
+  $('crmModuleSub').textContent = 'Paste this inside Google Sheet → Extensions → Apps Script → Deploy → Web app (Execute as: Me, Access: Anyone)';
+  $('crmModuleBody').innerHTML = `
+    <div class="sv-report-box" style="margin-bottom:0">
+      <div class="sv-report-top">
+        <b>Apps Script Code</b>
+        <button type="button" class="secondary" style="padding:5px 10px;font-size:11.5px" onclick="copySummaryModalText()">📋 Copy Code</button>
+      </div>
+      <pre id="svReportPlainText" class="sv-report-pre">${esc(code)}</pre>
+    </div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+async function copyOnboardingFormLink(){
+  const url = hrOpsState.onboardingFormUrl || '';
+  if (!url) return;
+  try { await navigator.clipboard.writeText(url); showToast('📋 Onboarding Google Form link copied!'); } catch(e) {}
+}
+
+function updateOnboardingField(id, field, val){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  c.onboarding = c.onboarding || {};
+  c.onboarding[field] = val;
+  saveHrOpsLocal();
+}
+
+function updateOnboardingDoc(id, docKey, val){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  c.onboarding = c.onboarding || {};
+  c.onboarding.docs = c.onboarding.docs || {};
+  c.onboarding.docs[docKey] = val;
+  saveHrOpsLocal();
+  renderHrOpsBody();
+}
+
+function activateCandidateToDirectory(id){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  const docs = c.onboarding?.docs || {};
+  const allVerified = ['photo','marksheets','passbook','idProof'].every(k => docs[k] === 'Verified');
+  if (!allVerified) {
+    showToast('Please verify all 4 mandatory documents (Photo, Marksheets, Passbook, Govt ID) first.', 'error');
+    return;
+  }
+  c.stage = 'Joined / Active';
+  c.joiningLetterStatus = 'Signed';
+  if (!c.joiningDate) c.joiningDate = currentLocalDate();
+  hrOpsState.announcements.unshift({
+    id: 'ann_' + Date.now(),
+    title: `🎉 Welcome ${c.onboarding?.govtFullName || c.name} to BOATTV!`,
+    date: currentLocalDate(),
+    body: `${c.name} has completed onboarding and joined as ${c.role}.`
+  });
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+  showToast(`🚀 ${c.name} is now Joined / Active in Employee Directory!`);
+}
+
+function saveCanvaAndCompanyInfo(){
+  hrOpsState.canvaTemplates = {
+    offerCanvaUrl: $('canvaOfferUrlInp')?.value.trim() || 'https://www.canva.com/',
+    joiningCanvaUrl: $('canvaJoiningUrlInp')?.value.trim() || 'https://www.canva.com/'
+  };
+  hrOpsState.companyInfo = {
+    ...(hrOpsState.companyInfo || DEFAULT_HR_OPS_STATE.companyInfo),
+    companyName: $('ciCompanyName')?.value.trim() || 'NXTGEN INFOTECH',
+    tagline: $('ciTagline')?.value.trim() || 'DIGITAL SOLUTIONS',
+    address: $('ciAddress')?.value.trim() || 'Ayodhya, Uttar Pradesh - 224188',
+    signatoryName: $('ciSignatory')?.value.trim() || 'Avinash Shukla',
+    signatoryTitle: $('ciSignTitle')?.value.trim() || 'Chief Executive Officer (CEO)',
+    reportingManager: $('ciManager')?.value.trim() || 'Kalash Sharma'
+  };
+  saveHrOpsLocal();
+  showToast('🎨 Canva links & Company letterhead info saved!');
+}
+
+function generateCandidateLetter(id, kind){
+  const c = hrOpsState.candidates.find(x => x.id === id);
+  if (!c) return;
+  const ci = hrOpsState.companyInfo || DEFAULT_HR_OPS_STATE.companyInfo;
+  const ct = hrOpsState.canvaTemplates || { offerCanvaUrl: 'https://www.canva.com/', joiningCanvaUrl: 'https://www.canva.com/' };
+  const raw = kind === 'offer' ? hrOpsState.templates.offerLetter : hrOpsState.templates.joiningLetter;
+  const fullName = c.onboarding?.govtFullName || c.name || '';
+  const firstName = fullName.split(/\s+/)[0] || fullName;
+  const idxNum = hrOpsState.candidates.findIndex(x => x.id === id) + 1;
+  const empId = 'NXT' + String(idxNum).padStart(3, '0');
+
+  const filled = raw
+    .replace(/\{\{COMPANY_NAME\}\}/g, ci.companyName || 'NXTGEN INFOTECH')
+    .replace(/\{\{TAGLINE\}\}/g, ci.tagline || 'DIGITAL SOLUTIONS')
+    .replace(/\{\{COMPANY_ADDRESS\}\}/g, ci.address || 'Ayodhya, Uttar Pradesh - 224188')
+    .replace(/\{\{TODAY_DATE\}\}/g, currentLocalDate())
+    .replace(/\{\{CANDIDATE_NAME\}\}/g, c.name || '')
+    .replace(/\{\{GOVT_NAME\}\}/g, fullName)
+    .replace(/\{\{FIRST_NAME\}\}/g, firstName)
+    .replace(/\{\{EMP_ID\}\}/g, empId)
+    .replace(/\{\{ROLE\}\}/g, c.role || 'Customer Service Executive')
+    .replace(/\{\{DEPARTMENT\}\}/g, ci.department || 'Customer Support')
+    .replace(/\{\{REPORTING_MANAGER\}\}/g, ci.reportingManager || 'Kalash Sharma')
+    .replace(/\{\{EMPLOYMENT_TYPE\}\}/g, ci.employmentType || 'Full-Time')
+    .replace(/\{\{WORK_LOCATION\}\}/g, ci.workLocation || 'Remote (WFH)')
+    .replace(/\{\{TRAINING_DATE\}\}/g, c.trainingStartDate || currentLocalDate())
+    .replace(/\{\{TRAINER\}\}/g, c.trainer || 'Team Lead')
+    .replace(/\{\{JOINING_DATE\}\}/g, c.joiningDate || currentLocalDate())
+    .replace(/\{\{SALARY\}\}/g, c.onboarding?.salary || '13,000')
+    .replace(/\{\{PROBATION\}\}/g, ci.probationDays || '15 Days')
+    .replace(/\{\{NOTICE_PERIOD\}\}/g, ci.noticePeriod || '60 days')
+    .replace(/\{\{INCREMENT_PERIOD\}\}/g, ci.incrementMonths || '6 months')
+    .replace(/\{\{SHIFT_TIME\}\}/g, `${hrOpsState.policy.shiftStart} – ${hrOpsState.policy.shiftEnd} IST`)
+    .replace(/\{\{GRACE_MINS\}\}/g, String(hrOpsState.policy.graceMinutes || 15))
+    .replace(/\{\{BREAK_LIMIT\}\}/g, String(hrOpsState.policy.dailyBreakLimitMins || 60))
+    .replace(/\{\{WEEKLY_OFF\}\}/g, hrOpsState.policy.weeklyOffDay || 'Sunday')
+    .replace(/\{\{PAID_LEAVES\}\}/g, String(hrOpsState.policy.monthlyPaidLeaves || 1))
+    .replace(/\{\{SIGNATORY_NAME\}\}/g, ci.signatoryName || 'Avinash Shukla')
+    .replace(/\{\{SIGNATORY_TITLE\}\}/g, ci.signatoryTitle || 'Chief Executive Officer (CEO)');
+
+  const isOffer = kind === 'offer';
+  const canvaUrl = isOffer ? (ct.offerCanvaUrl || 'https://www.canva.com/') : (ct.joiningCanvaUrl || 'https://www.canva.com/');
+  const mailSubject = isOffer
+    ? `Offer of Employment - ${c.role || 'Customer Service Executive'} | ${ci.companyName || 'NxtGen Infotech'}`
+    : `Joining Letter - ${fullName} | ${ci.companyName || 'NxtGen Infotech'}`;
+
+  $('crmModuleTitle').textContent = isOffer ? `📄 Offer Letter — ${c.name}` : `📜 Joining Letter (Canva Ready) — ${fullName}`;
+  $('crmModuleSub').textContent = isOffer
+    ? 'Edit any detail directly below, then send directly via Email or copy'
+    : 'Edit text directly below, then click "Copy & Open in Canva" to paste onto your Canva letterhead';
+
+  $('crmModuleBody').innerHTML = `
+    <div class="sv-report-box" style="margin-bottom:0">
+      <div class="sv-report-top" style="gap:8px">
+        <b>${isOffer ? '✉ Direct Email & Editable Offer Letter' : '🎨 Editable Joining Letter for Canva'}</b>
+        <div class="right">
+          <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" onclick="copyEditableLetterText()">📋 Copy Text</button>
+          ${isOffer
+            ? `<button type="button" style="padding:6px 12px;font-size:12px" onclick="sendOfferLetterViaGmail('${c.id}')">✉ Send Direct via Gmail</button>
+               <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" onclick="sendOfferLetterMailto('${c.id}')">📧 Default Mail App</button>`
+            : `<button type="button" style="padding:6px 12px;font-size:12px;background:linear-gradient(115deg,#00c4cc,#7d2ae8)" onclick="copyAndOpenCanvaLetter('${c.id}','${esc(canvaUrl)}')">🎨 Copy &amp; Open in Canva</button>`
+          }
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <div>
+          <label style="margin-top:0">Candidate Email</label>
+          <input id="letterRecipientEmail" type="email" value="${esc(c.email||'')}" placeholder="candidate@email.com">
+        </div>
+        <div style="flex:2">
+          <label style="margin-top:0">Email Subject</label>
+          <input id="letterEmailSubject" type="text" value="${esc(mailSubject)}">
+        </div>
+      </div>
+      <label style="margin-top:0">Editable Letter Content (Click anywhere inside to edit before sending/copying)</label>
+      <textarea id="editableLetterBody" rows="15" style="font-family:Inter,Arial,sans-serif;font-size:12.5px;line-height:1.6;white-space:pre-wrap">${esc(filled)}</textarea>
+      <p class="muted small" style="margin:8px 0 0">
+        ${isOffer
+          ? 'Tip: Clicking "Send Direct via Gmail" opens Gmail Compose pre-filled with To, Subject & Body, and marks Offer Status as Sent.'
+          : 'Tip: Clicking "Copy & Open in Canva" copies this formatted Joining Letter to your clipboard and opens your Canva letterhead template in a new tab so you can just press Ctrl+V!'}
+      </p>
+    </div>`;
+  $('crmModuleModal').classList.remove('hidden');
+}
+
+async function copyEditableLetterText(){
+  const txt = $('editableLetterBody')?.value || '';
+  if (!txt.trim()) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('📋 Letter copied to clipboard!');
+  } catch(e) {
+    showToast('Select the text and press Ctrl+C to copy.', 'error');
+  }
+}
+
+async function copyAndOpenCanvaLetter(candId, canvaUrl){
+  const txt = $('editableLetterBody')?.value || '';
+  try { await navigator.clipboard.writeText(txt); } catch(e) {}
+  const c = hrOpsState.candidates.find(x => x.id === candId);
+  if (c && c.joiningLetterStatus === 'Pending') {
+    c.joiningLetterStatus = 'Generated';
+    saveHrOpsLocal();
+    renderHrOpsBody();
+  }
+  window.open(canvaUrl || 'https://www.canva.com/', '_blank', 'noopener,noreferrer');
+  showToast('🎨 Joining Letter copied! Paste (Ctrl+V) directly into your Canva template.');
+}
+
+function sendOfferLetterViaGmail(candId){
+  const to = ($('letterRecipientEmail')?.value || '').trim();
+  const subject = ($('letterEmailSubject')?.value || '').trim();
+  const body = ($('editableLetterBody')?.value || '').trim();
+  if (!to) {
+    showToast('Please enter the Candidate Email address first.', 'error');
+    $('letterRecipientEmail')?.focus();
+    return;
+  }
+  const c = hrOpsState.candidates.find(x => x.id === candId);
+  if (c) {
+    c.email = to;
+    c.offerStatus = 'Sent';
+    if (!c.offerSentDate) c.offerSentDate = currentLocalDate();
+    if (c.stage === 'Applied' || c.stage === 'Shortlisted') c.stage = 'Offer Sent';
+    saveHrOpsLocal();
+    renderHrOpsKpis();
+    renderHrOpsBody();
+  }
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+  showToast(`✉ Opening Gmail to send Offer Letter to ${to} & marked Offer Sent!`);
+}
+
+function sendOfferLetterMailto(candId){
+  const to = ($('letterRecipientEmail')?.value || '').trim();
+  const subject = ($('letterEmailSubject')?.value || '').trim();
+  const body = ($('editableLetterBody')?.value || '').trim();
+  if (!to) {
+    showToast('Please enter the Candidate Email address first.', 'error');
+    $('letterRecipientEmail')?.focus();
+    return;
+  }
+  const c = hrOpsState.candidates.find(x => x.id === candId);
+  if (c) {
+    c.email = to;
+    c.offerStatus = 'Sent';
+    if (!c.offerSentDate) c.offerSentDate = currentLocalDate();
+    if (c.stage === 'Applied' || c.stage === 'Shortlisted') c.stage = 'Offer Sent';
+    saveHrOpsLocal();
+    renderHrOpsKpis();
+    renderHrOpsBody();
+  }
+  window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  showToast(`📧 Opening Mail client for ${to}...`);
+}
+
+function saveHrPolicy(){
+  hrOpsState.policy = {
+    shiftStart: $('polShiftStart')?.value || '09:30',
+    shiftEnd: $('polShiftEnd')?.value || '18:30',
+    graceMinutes: Number($('polGrace')?.value || 15),
+    dailyBreakLimitMins: Number($('polBreak')?.value || 60),
+    weeklyOffDay: $('polWeekOff')?.value || 'Sunday',
+    monthlyPaidLeaves: Number($('polPaidLeave')?.value || 1.5)
+  };
+  saveHrOpsLocal();
+  showToast('HR Attendance, Shift & Leave policy updated!');
+}
+
+function punchAttendance(dir){
+  const today = currentLocalDate();
+  const nowStr = new Date().toTimeString().slice(0, 5);
+  const name = profile?.full_name || 'User';
+  let rec = hrOpsState.attendanceLogs.find(x => x.name === name && x.date === today);
+  if (!rec) {
+    rec = { name, date: today, checkIn: '', checkOut: '', flag: 'Present' };
+    hrOpsState.attendanceLogs.unshift(rec);
+  }
+  if (dir === 'in') {
+    rec.checkIn = nowStr;
+    const [sh, sm] = hrOpsState.policy.shiftStart.split(':').map(Number);
+    const [ch, cm] = nowStr.split(':').map(Number);
+    const diff = (ch * 60 + cm) - (sh * 60 + sm);
+    rec.flag = diff > hrOpsState.policy.graceMinutes ? 'Late' : 'Present';
+    showToast(`Checked in at ${nowStr} (${rec.flag})`);
+  } else {
+    rec.checkOut = nowStr;
+    showToast(`Checked out at ${nowStr}`);
+  }
+  saveHrOpsLocal();
+  renderHrOpsKpis();
+  renderHrOpsBody();
+}
+
+function logBreakEntry(){
+  const name = profile?.full_name || 'User';
+  hrOpsState.breakLogs.unshift({ name, date: currentLocalDate(), mins: 15, time: new Date().toTimeString().slice(0, 5) });
+  saveHrOpsLocal();
+  showToast(`☕ Logged 15m break for ${name}`);
+}
+
+function submitLeaveRequest(){
+  const d = $('lvDate')?.value;
+  if (!d) return;
+  hrOpsState.leaveRequests.unshift({
+    id: 'lv_' + Date.now(),
+    name: profile?.full_name || 'User',
+    date: d,
+    type: $('lvType')?.value || 'Paid Leave',
+    reason: $('lvReason')?.value.trim() || '',
+    status: 'Pending'
+  });
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast('Leave request submitted!');
+}
+
+function decideLeave(id, status){
+  const lv = hrOpsState.leaveRequests.find(x => x.id === id);
+  if (!lv) return;
+  lv.status = status;
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast(`Leave ${status}`);
+}
+
+function addOpsTask(){
+  const title = $('opsTaskTitle')?.value.trim();
+  if (!title) return;
+  hrOpsState.opsTasks.unshift({
+    id: 'tsk_' + Date.now(),
+    title,
+    assignee: $('opsTaskAssignee')?.value.trim() || 'HR / Admin',
+    due: $('opsTaskDue')?.value || currentLocalDate(),
+    linkedModule: 'operations',
+    status: 'Pending'
+  });
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast('Task added!');
+}
+
+function toggleOpsTaskStatus(id, st){
+  const t = hrOpsState.opsTasks.find(x => x.id === id);
+  if (t) { t.status = st; saveHrOpsLocal(); }
+}
+
+function saveDocTemplates(){
+  hrOpsState.templates.offerLetter = $('tplOfferText')?.value || hrOpsState.templates.offerLetter;
+  hrOpsState.templates.joiningLetter = $('tplJoiningText')?.value || hrOpsState.templates.joiningLetter;
+  saveHrOpsLocal();
+  showToast('Document templates saved!');
+}
+
+function postOpsAnnouncement(){
+  const title = $('annTitleInp')?.value.trim();
+  const body = $('annBodyInp')?.value.trim();
+  if (!title) return;
+  hrOpsState.announcements.unshift({ id: 'ann_' + Date.now(), title, date: currentLocalDate(), body });
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast('📢 Announcement posted!');
+}
+
+function addOpsAsset(){
+  const assetTag = $('astTagInp')?.value.trim();
+  const item = $('astItemInp')?.value.trim();
+  if (!assetTag || !item) return;
+  hrOpsState.assets.unshift({ id: 'ast_' + Date.now(), assetTag, item, assignedTo: $('astEmpInp')?.value.trim() || 'Unassigned', status: 'Assigned' });
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast('Asset assigned!');
+}
+
+function addOpsTicket(){
+  const subject = $('supSubInp')?.value.trim();
+  if (!subject) return;
+  hrOpsState.supportTickets.unshift({ id: 'sup_' + Date.now(), subject, category: $('supCatInp')?.value || 'HR & Onboarding', raisedBy: profile?.full_name || 'Team', status: 'Open' });
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast('Support ticket created!');
+}
+</script>
+
 </body></html>
