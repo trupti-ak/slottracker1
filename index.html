@@ -718,7 +718,10 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
     <button type="button" data-hrtab="hr_training" onclick="switchHrOpsTab('hr_training')">Offer &amp; 3-Day Training</button>
     <button type="button" data-hrtab="hr_onboarding" onclick="switchHrOpsTab('hr_onboarding')">Joining &amp; Onboarding Form</button>
     <button type="button" data-hrtab="directory" onclick="switchHrOpsTab('directory')">Employee Directory</button>
-    <button type="button" data-hrtab="attendance" onclick="switchHrOpsTab('attendance')">Attendance, Leave, Shift &amp; Break</button>
+    <button type="button" data-hrtab="attendance" onclick="switchHrOpsTab('attendance')">⏱ Attendance &amp; Login Hours</button>
+    <button type="button" data-hrtab="leave" onclick="switchHrOpsTab('leave')">🌴 Leave Management</button>
+    <button type="button" data-hrtab="shift" onclick="switchHrOpsTab('shift')">🗓 Shift Management</button>
+    <button type="button" data-hrtab="break" onclick="switchHrOpsTab('break')">☕ Break Management</button>
     <button type="button" data-hrtab="operations" onclick="switchHrOpsTab('operations')">Operations &amp; Templates</button>
   </div>
   <div id="hrOpsKpiRow" class="dash-kpi-grid"></div>
@@ -1140,13 +1143,19 @@ const WORKSPACE_MODULES = [
     ]
   },
   {
-    id: 'hr_emp', label: 'HR & EMPLOYEES', icon: '👥',
+    id: 'hr_admin', label: 'HR (ADMIN ONLY)', icon: '🗂', adminOnly: true,
     items: [
-      { key: 'hr_hiring', label: 'Hiring & Candidates', action: 'hr_hiring', defaultAgent: false },
+      { key: 'hr_hiring', label: 'Hiring, Exit & Experience Letter', action: 'hr_hiring', defaultAgent: false },
       { key: 'hr_training', label: 'Offer & 3-Day Training', action: 'hr_training', defaultAgent: false },
       { key: 'hr_onboarding', label: 'Joining & Onboarding Form', action: 'hr_onboarding', defaultAgent: false },
-      { key: 'hr_directory', label: 'Employee Directory', action: 'directory', defaultAgent: true },
-      { key: 'hr_attendance', label: 'Attendance', action: 'attendance', defaultAgent: true },
+      { key: 'hr_directory', label: 'Employee Directory', action: 'directory', defaultAgent: false },
+      { key: 'hr_ops_templates', label: 'HR Operations & Templates', action: 'hr_ops_templates', defaultAgent: false }
+    ]
+  },
+  {
+    id: 'emp_portal', label: 'EMPLOYEES', icon: '👥',
+    items: [
+      { key: 'hr_attendance', label: 'Attendance (Team Login Hours)', action: 'attendance', defaultAgent: true },
       { key: 'hr_leave', label: 'Leave Management', action: 'leave', defaultAgent: true },
       { key: 'hr_shift', label: 'Shift Management', action: 'shift', defaultAgent: true },
       { key: 'hr_break', label: 'Break Management', action: 'break', defaultAgent: true }
@@ -1163,14 +1172,14 @@ const WORKSPACE_MODULES = [
     ]
   },
   {
-    id: 'operations', label: 'OPERATIONS', icon: '⚙',
+    id: 'operations', label: 'OPERATIONS', icon: '⚙', adminOnly: true,
     items: [
-      { key: 'op_tasks', label: 'Task Management', action: 'tasks', defaultAgent: true },
-      { key: 'op_announcements', label: 'Announcements', action: 'announcements', defaultAgent: true },
-      { key: 'op_docs', label: 'Document Center', action: 'docs', defaultAgent: true },
+      { key: 'op_tasks', label: 'Task Management', action: 'tasks', defaultAgent: false },
+      { key: 'op_announcements', label: 'Announcements', action: 'announcements', defaultAgent: false },
+      { key: 'op_docs', label: 'Document Center', action: 'docs', defaultAgent: false },
       { key: 'op_assets', label: 'Asset Management', action: 'assets', defaultAgent: false },
-      { key: 'op_support', label: 'Support & Issues', action: 'support', defaultAgent: true },
-      { key: 'op_sop', label: 'SOP Management', action: 'sop', defaultAgent: true }
+      { key: 'op_support', label: 'Support & Issues', action: 'support', defaultAgent: false },
+      { key: 'op_sop', label: 'SOP Management', action: 'sop', defaultAgent: false }
     ]
   },
   {
@@ -1332,14 +1341,25 @@ function handleWorkspaceAction(action, label){
     return;
   }
   if (action === 'directory') {
-    openDirectoryModule();
+    if (profile?.role !== 'admin') { showToast('HR & Employee Directory is restricted to Admin only.', 'error'); return; }
+    openHrOpsWorkspace('directory');
     return;
   }
   if (action === 'user_mgmt') {
     openUserMgmtModule();
     return;
   }
-  if (['hr_hiring','hr_training','hr_onboarding','attendance','leave','shift','break','tasks','announcements','docs','assets','support','sop'].includes(action)) {
+  if (['hr_hiring','hr_training','hr_onboarding','hr_ops_templates','hr_exit','exit'].includes(action)) {
+    if (profile?.role !== 'admin') { showToast('HR modules are restricted to Admin only.', 'error'); return; }
+    openHrOpsWorkspace(action);
+    return;
+  }
+  if (['attendance','leave','shift','break'].includes(action)) {
+    openHrOpsWorkspace(action);
+    return;
+  }
+  if (['tasks','announcements','docs','assets','support','sop'].includes(action)) {
+    if (profile?.role !== 'admin') { showToast('Operations sections are restricted to Admin only.', 'error'); return; }
     openHrOpsWorkspace(action);
     return;
   }
@@ -1705,14 +1725,28 @@ function openRolesPermModal(preselectAgentId){
 }
 function closeRolesPermModal(){ $('rolesPermModal')?.classList.add('hidden'); }
 
+function togglePermCardAll(btn, checked){
+  const card = btn.closest('.perm-card');
+  if (!card) return;
+  card.querySelectorAll('input[type="checkbox"][data-perm-key]').forEach(cb => {
+    cb.checked = !!checked;
+  });
+}
+
 function renderAgentPermissionForm(agentId){
   const body = $('permMatrixBody');
   if (!body || !agentId) return;
   const target = agents.find(a => String(a.id) === String(agentId));
   const perms = getUserPermissions(agentId, target?.role || 'agent');
-  body.innerHTML = `<div class="perm-grid">${WORKSPACE_MODULES.filter(m => !m.adminOnly).map(mod => `
+  body.innerHTML = `<div class="perm-grid">${WORKSPACE_MODULES.map(mod => `
     <div class="perm-card">
-      <h4>${mod.icon} ${esc(mod.label)}</h4>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+        <h4 style="margin:0">${mod.icon} ${esc(mod.label)}</h4>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="secondary" style="padding:2px 7px;font-size:10px" onclick="togglePermCardAll(this,true)">All</button>
+          <button type="button" class="secondary" style="padding:2px 7px;font-size:10px" onclick="togglePermCardAll(this,false)">None</button>
+        </div>
+      </div>
       ${mod.items.map(it => `
         <label class="perm-check">
           <input type="checkbox" data-perm-key="${esc(it.key)}" ${perms[it.key] ? 'checked' : ''}>
@@ -6501,20 +6535,31 @@ async function loadHrOpsFromSupabase(){
 
 let activeHrOpsSubTab = 'hr_hiring';
 let activeOpsSubModule = 'tasks';
+const HR_ONLY_TABS = new Set(['hr_hiring', 'hr_training', 'hr_onboarding', 'directory', 'operations']);
+
+function syncHrOpsRoleTabs(){
+  const isAdmin = profile?.role === 'admin';
+  document.querySelectorAll('#hrOpsSubTabs button').forEach(b => {
+    const key = b.dataset.hrtab;
+    const hideForAgent = !isAdmin && HR_ONLY_TABS.has(key);
+    b.classList.toggle('hidden', hideForAgent);
+  });
+}
 
 function openHrOpsWorkspace(action){
-  tab('hrOpsSection');
+  const isAdmin = profile?.role === 'admin';
   const mapToTab = {
     hr_hiring: 'hr_hiring',
     hr_training: 'hr_training',
     hr_onboarding: 'hr_onboarding',
+    hr_ops_templates: 'operations',
     hr_exit: 'hr_hiring',
     exit: 'hr_hiring',
     directory: 'directory',
     attendance: 'attendance',
-    leave: 'attendance',
-    shift: 'attendance',
-    break: 'attendance',
+    leave: 'leave',
+    shift: 'shift',
+    break: 'break',
     tasks: 'operations',
     announcements: 'operations',
     docs: 'operations',
@@ -6522,14 +6567,28 @@ function openHrOpsWorkspace(action){
     support: 'operations',
     sop: 'operations'
   };
+  let targetTab = mapToTab[action] || (isAdmin ? 'hr_hiring' : 'attendance');
+  if (!isAdmin && HR_ONLY_TABS.has(targetTab)) {
+    showToast('This section is restricted to Admin only.', 'error');
+    targetTab = 'attendance';
+  }
   if (['tasks','announcements','docs','assets','support','sop'].includes(action)) {
     activeOpsSubModule = action;
+  } else if (action === 'hr_ops_templates') {
+    activeOpsSubModule = 'docs';
   }
-  switchHrOpsTab(mapToTab[action] || 'hr_hiring');
+  tab('hrOpsSection');
+  switchHrOpsTab(targetTab);
 }
 
 function switchHrOpsTab(tabKey){
+  const isAdmin = profile?.role === 'admin';
+  if (!isAdmin && HR_ONLY_TABS.has(tabKey)) {
+    showToast('This section is restricted to Admin only.', 'error');
+    tabKey = 'attendance';
+  }
   activeHrOpsSubTab = tabKey;
+  syncHrOpsRoleTabs();
   document.querySelectorAll('#hrOpsSubTabs button').forEach(b => {
     b.classList.toggle('active', b.dataset.hrtab === tabKey);
   });
@@ -6547,6 +6606,7 @@ function switchHrOpsTab(tabKey){
 function renderHrOpsKpis(){
   const kpi = $('hrOpsKpiRow');
   if (!kpi) return;
+  const isAdmin = profile?.role === 'admin';
   const cands = hrOpsState.candidates || [];
   const inTraining = cands.filter(c => c.stage === 'In 3-Day Training').length;
   const onbPending = cands.filter(c => c.stage === 'Onboarding Pending' || c.stage === 'Training Passed').length;
@@ -6555,6 +6615,15 @@ function renderHrOpsKpis(){
   const today = currentLocalDate();
   const presentToday = (hrOpsState.attendanceLogs || []).filter(a => a.date === today).length;
 
+  if (!isAdmin) {
+    kpi.style.gridTemplateColumns = 'repeat(1, minmax(0, 260px))';
+    kpi.innerHTML = `
+      <div class="stat"><span class="muted small">Checked-In Today</span><b>${presentToday}</b></div>
+    `;
+    return;
+  }
+
+  kpi.style.gridTemplateColumns = '';
   kpi.innerHTML = `
     <div class="stat"><span class="muted small">Pipeline Candidates</span><b>${cands.length}</b></div>
     <div class="stat"><span class="muted small">In 3-Day Training</span><b>${inTraining}</b></div>
@@ -6984,67 +7053,409 @@ function renderHrOpsBody(){
   }
 
   if (activeHrOpsSubTab === 'attendance') {
-    $('hrOpsTitle').textContent = '⏱ Attendance, Leave, Shift & Break Management';
-    $('hrOpsSub').textContent = 'Policy-aligned rules: shift timings, late grace window, daily break cap, weekly offs & monthly paid leave';
+    $('hrOpsTitle').textContent = '⏱ Attendance & Login Hours';
+    $('hrOpsSub').textContent = 'Live shift timer, team check-in/out logs, net active hours, late/missed-checkout flags & export';
     const p = hrOpsState.policy;
     const today = currentLocalDate();
     const myName = profile?.full_name || 'User';
-    body.innerHTML = `
-      <div class="hr-box" style="margin-bottom:14px">
-        <h3>⚙ Policy Rules Configuration ${isAdmin ? '(Admin Editable)' : '(View Only)'}</h3>
-        <div class="row">
-          <div><label>Shift Start (IST)</label><input type="time" id="polShiftStart" value="${esc(p.shiftStart)}" ${!isAdmin?'disabled':''}></div>
-          <div><label>Shift End (IST)</label><input type="time" id="polShiftEnd" value="${esc(p.shiftEnd)}" ${!isAdmin?'disabled':''}></div>
-          <div><label>Late Grace Window (Mins)</label><input type="number" id="polGrace" value="${esc(p.graceMinutes)}" ${!isAdmin?'disabled':''}></div>
-          <div><label>Daily Break Limit (Mins)</label><input type="number" id="polBreak" value="${esc(p.dailyBreakLimitMins)}" ${!isAdmin?'disabled':''}></div>
-          <div><label>Weekly Off</label><select id="polWeekOff" ${!isAdmin?'disabled':''}>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(d=>`<option ${p.weeklyOffDay===d?'selected':''}>${d}</option>`).join('')}</select></div>
-          <div><label>Monthly Paid Leave</label><input type="number" step="0.5" id="polPaidLeave" value="${esc(p.monthlyPaidLeaves)}" ${!isAdmin?'disabled':''}></div>
-          ${isAdmin ? '<div><button type="button" style="width:100%" onclick="saveHrPolicy()">Save Policy</button></div>' : ''}
-        </div>
-      </div>
+    const attFilterDate = window._attFilterDate || today;
+    const attSearch = (window._attSearch || '').toLowerCase();
+    const allLogs = hrOpsState.attendanceLogs || [];
+    const visibleLogs = allLogs.filter(l => {
+      const dateOk = attFilterDate === 'ALL' ? true : l.date === attFilterDate;
+      const qOk = !attSearch || String(l.name || '').toLowerCase().includes(attSearch) || String(l.flag || '').toLowerCase().includes(attSearch);
+      return dateOk && qOk;
+    });
+    const myTodayRec = allLogs.find(x => x.name === myName && x.date === today);
+    const myTodayCalc = myTodayRec ? computeAttendanceMetrics(myTodayRec) : null;
+    const isOnBreak = Boolean(myTodayRec && myTodayRec.activeBreakStart);
+    const myShift = getEffectiveShiftForEmployee(myName);
 
-      <div class="hr-grid-2">
-        <div class="hr-box">
-          <h3>🟢 Quick Attendance &amp; Break Punch (${esc(myName)})</h3>
-          <p class="muted small">Shift: <b>${esc(p.shiftStart)} – ${esc(p.shiftEnd)}</b> • Grace: <b>${esc(p.graceMinutes)} mins</b> • Break Cap: <b>${esc(p.dailyBreakLimitMins)} mins</b></p>
-          <div class="right" style="margin-top:8px">
-            <button type="button" onclick="punchAttendance('in')">▶ Check-In Now</button>
-            <button type="button" class="secondary" onclick="punchAttendance('out')">⏹ Check-Out Now</button>
-            <button type="button" class="secondary" onclick="logBreakEntry()">☕ Log 15m Break</button>
+    // Monthly personal summary
+    const thisMonth = today.slice(0, 7);
+    const myMonthLogs = allLogs.filter(x => x.name === myName && String(x.date || '').startsWith(thisMonth));
+    const myMonthNetMins = myMonthLogs.reduce((s, r) => s + computeAttendanceMetrics(r).netActiveMins, 0);
+    const myMonthLateCnt = myMonthLogs.filter(r => r.flag === 'Late').length;
+    const shiftTargetMins = Math.max(60, ((hhmmToMins(myShift.end) ?? 1110) - (hhmmToMins(myShift.start) ?? 570)) - Number(p.dailyBreakLimitMins || 60));
+    const progressPct = myTodayCalc ? Math.min(100, Math.round((myTodayCalc.netActiveMins / shiftTargetMins) * 100)) : 0;
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Personal Shift Punch & Live Progress -->
+        <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0;font-size:16px">🟢 Daily Attendance Punch (${esc(myName)})</h3>
+                <span class="hr-badge info">Shift: ${esc(myShift.start)} – ${esc(myShift.end)} IST</span>
+                ${myTodayRec ? `<span class="hr-badge ${myTodayRec.flag==='Late'?'warn':'ok'}">${esc(myTodayRec.flag||'Present')}</span>` : `<span class="hr-badge">Not Checked In</span>`}
+              </div>
+              <p class="muted small" style="margin:4px 0 0">
+                Grace Window: <b>${esc(p.graceMinutes)}m</b> • Auto Shift-End Cap: <b>${esc(myShift.end)} IST</b> • This Month (${esc(thisMonth)}): <b>${myMonthLogs.length} day(s)</b>, <b>${esc(formatMinsHrs(myMonthNetMins))}</b> active, <b>${myMonthLateCnt} late</b>
+              </p>
+            </div>
+            <div class="right" style="gap:8px">
+              <button type="button" style="padding:8px 14px;font-size:12px" onclick="punchAttendance('in')">▶ Check-In</button>
+              ${isOnBreak
+                ? `<button type="button" style="padding:8px 14px;font-size:12px;background:linear-gradient(115deg,#d97706,#b45309)" onclick="toggleLiveBreak('end')">⏹ End Break</button>`
+                : ``}
+              <button type="button" class="danger" style="padding:8px 14px;font-size:12px" onclick="punchAttendance('out')">⏹ Check-Out</button>
+            </div>
           </div>
-          <div class="tablewrap" style="margin-top:10px">
-            <table style="min-width:360px">
-              <thead><tr><th>Employee</th><th>Date</th><th>In / Out</th><th>Status</th></tr></thead>
+
+          ${myTodayCalc ? `
+            <div style="margin-top:12px">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px">
+                <span>Shift Completion Progress (${progressPct}%)</span>
+                <span>Net Active: ${esc(formatMinsHrs(myTodayCalc.netActiveMins))} / Target: ${esc(formatMinsHrs(shiftTargetMins))}</span>
+              </div>
+              <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${progressPct}%"></div></div>
+            </div>
+            <div class="hr-grid-3" style="margin-top:12px;gap:12px">
+              <div class="workspace-metric" style="border-radius:12px;padding:12px 14px">
+                <span class="muted small">Total Login Time</span>
+                <b style="font-size:20px;margin-top:2px">${esc(formatMinsHrs(myTodayCalc.totalLoginMins))}</b>
+                <span class="muted small">In ${esc(myTodayRec.checkIn)} • Out ${esc(myTodayRec.checkOut || myTodayCalc.effectiveEndLabel)}</span>
+              </div>
+              <div class="workspace-metric" style="border-radius:12px;padding:12px 14px">
+                <span class="muted small">Total Break Time</span>
+                <b style="font-size:20px;margin-top:2px;color:${myTodayCalc.breakOverLimit?'var(--red)':'var(--accent)'}">${esc(formatMinsHrs(myTodayCalc.breakMins))}</b>
+                <span class="muted small">Limit ${esc(p.dailyBreakLimitMins)}m${isOnBreak ? ' • Break active...' : ''}</span>
+              </div>
+              <div class="workspace-metric" style="border-radius:12px;padding:12px 14px">
+                <span class="muted small">Net Active Login Hours</span>
+                <b style="font-size:20px;margin-top:2px;color:var(--green)">${esc(formatMinsHrs(myTodayCalc.netActiveMins))}</b>
+                <span class="muted small">${esc(myTodayCalc.statusNote)}</span>
+              </div>
+            </div>
+          ` : `
+            <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px dashed var(--line)" class="muted small">
+              Click <b>Check-In</b> when you start your shift. Your login timer, break deductions &amp; shift cap will track automatically.
+            </div>
+          `}
+        </div>
+
+        <!-- Team Attendance & Login Hours Table -->
+        <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+              <h3 style="margin:0;font-size:15.5px">👥 Team Attendance &amp; Login Hours</h3>
+              <p class="muted small" style="margin:2px 0 0">Live team status, check-in/out, total login, break time, net active hours &amp; cap flags</p>
+            </div>
+            <div class="right" style="gap:6px">
+              <input type="search" placeholder="Search employee..." value="${esc(window._attSearch||'')}" style="width:auto;min-width:150px;padding:5px 9px;font-size:12px;border-radius:8px" oninput="window._attSearch=this.value;renderHrOpsBody()">
+              <input type="date" aria-label="Filter date" value="${attFilterDate==='ALL'?'':esc(attFilterDate)}" style="width:auto;padding:5px 9px;font-size:12px;border-radius:8px" onchange="window._attFilterDate=this.value||'ALL';renderHrOpsBody()">
+              <button type="button" class="secondary small" style="padding:5px 10px;font-size:11.5px" onclick="window._attFilterDate='${today}';renderHrOpsBody()">Today</button>
+              <button type="button" class="secondary small" style="padding:5px 10px;font-size:11.5px" onclick="window._attFilterDate='ALL';renderHrOpsBody()">All</button>
+              <button type="button" class="secondary small" style="padding:5px 10px;font-size:11.5px" onclick="exportAttendanceCsv()">⬇ Export CSV</button>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table style="min-width:820px">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Date</th>
+                  <th>Check-In</th>
+                  <th>Check-Out / Cap</th>
+                  <th>Total Login</th>
+                  <th>Total Break</th>
+                  <th>Net Active</th>
+                  <th>Status &amp; Flags</th>
+                  ${isAdmin ? '<th>Admin</th>' : ''}
+                </tr>
+              </thead>
               <tbody>
-                ${(hrOpsState.attendanceLogs||[]).slice(0,10).map(l => `<tr>
-                  <td><b>${esc(l.name)}</b></td>
-                  <td>${esc(l.date)}</td>
-                  <td>${esc(l.checkIn||'—')} / ${esc(l.checkOut||'—')}</td>
-                  <td><span class="hr-badge ${l.flag==='Late'?'warn':'ok'}">${esc(l.flag||'Present')}</span></td>
-                </tr>`).join('') || '<tr><td colspan="4" class="muted">No punches logged today yet.</td></tr>'}
+                ${visibleLogs.map(l => {
+                  const m = computeAttendanceMetrics(l);
+                  const origIdx = allLogs.indexOf(l);
+                  return `<tr>
+                    <td><b>${esc(l.name)}</b></td>
+                    <td>${esc(l.date)}</td>
+                    <td>${esc(l.checkIn || '—')}</td>
+                    <td>${esc(l.checkOut || m.effectiveEndLabel)}</td>
+                    <td><b>${esc(formatMinsHrs(m.totalLoginMins))}</b></td>
+                    <td><span class="hr-badge ${m.breakOverLimit?'bad':'info'}">${esc(formatMinsHrs(m.breakMins))}</span></td>
+                    <td><b style="color:var(--green)">${esc(formatMinsHrs(m.netActiveMins))}</b></td>
+                    <td>
+                      <span class="hr-badge ${l.flag==='Late'?'warn':'ok'}">${esc(l.flag||'Present')}</span>
+                      ${m.capFlag ? `<span class="hr-badge ${m.capBadgeClass}" style="margin-left:4px">${esc(m.capFlag)}</span>` : ''}
+                    </td>
+                    ${isAdmin ? `<td><button type="button" class="secondary small" style="padding:3px 8px;font-size:11px" onclick="adminFixCheckout(${origIdx})">Set Out</button></td>` : ''}
+                  </tr>`;
+                }).join('') || `<tr><td colspan="${isAdmin?9:8}" class="muted">No attendance records found for this filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'leave') {
+    $('hrOpsTitle').textContent = '🌴 Leave Management';
+    $('hrOpsSub').textContent = 'Paid leave balance tracker, full/half-day leave applications, weekly off info & approval workflow';
+    const p = hrOpsState.policy;
+    const today = currentLocalDate();
+    const myName = profile?.full_name || 'User';
+    const allLeaves = hrOpsState.leaveRequests || [];
+    const visibleLeaves = isAdmin
+      ? allLeaves
+      : allLeaves.filter(lv => String(lv.name || '').toLowerCase() === myName.toLowerCase());
+
+    const myApprovedDays = allLeaves
+      .filter(lv => String(lv.name || '').toLowerCase() === myName.toLowerCase() && lv.status === 'Approved' && lv.type === 'Paid Leave')
+      .reduce((s, lv) => s + Number(lv.days || 1), 0);
+    const quota = Number(p.monthlyPaidLeaves || 1.5);
+    const remainingQuota = Math.max(0, quota - myApprovedDays);
+    const pendingCount = visibleLeaves.filter(lv => lv.status === 'Pending').length;
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="hr-grid-3" style="margin-top:0;gap:12px">
+          <div class="workspace-metric" style="border-radius:14px;padding:14px 16px">
+            <span class="muted small">Monthly Paid Leave Quota</span>
+            <b style="font-size:22px;margin-top:3px">${quota} days / mo</b>
+            <span class="muted small">Weekly Off: <b>${esc(p.weeklyOffDay)}</b></span>
+          </div>
+          <div class="workspace-metric" style="border-radius:14px;padding:14px 16px">
+            <span class="muted small">My Remaining Paid Balance</span>
+            <b style="font-size:22px;margin-top:3px;color:var(--green)">${remainingQuota} days</b>
+            <span class="muted small">Used Paid Leave: <b>${myApprovedDays} day(s)</b></span>
+          </div>
+          <div class="workspace-metric" style="border-radius:14px;padding:14px 16px">
+            <span class="muted small">${isAdmin ? 'Team Pending Requests' : 'My Pending Requests'}</span>
+            <b style="font-size:22px;margin-top:3px;color:${pendingCount>0?'var(--yellow)':'var(--accent)'}">${pendingCount}</b>
+            <span class="muted small">Total Logged: <b>${visibleLeaves.length}</b></span>
+          </div>
+        </div>
+
+        <div class="hr-grid-2" style="margin-top:0;gap:14px">
+          <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+            <h3 style="margin:0 0 4px;font-size:15.5px">📝 Apply for Leave</h3>
+            <p class="muted small" style="margin:0 0 12px">Choose Full Day or Half Day leave and submit for manager/admin review</p>
+            <div class="row" style="gap:10px">
+              <div><label style="margin-top:0">Leave Date *</label><input type="date" id="lvDate" value="${today}" style="padding:8px 10px;font-size:12px"></div>
+              <div><label style="margin-top:0">Duration</label><select id="lvDuration" style="padding:8px 10px;font-size:12px"><option value="1">Full Day (1.0)</option><option value="0.5">Half Day (0.5)</option></select></div>
+            </div>
+            <div class="row" style="gap:10px;margin-top:8px">
+              <div><label style="margin-top:0">Leave Type</label><select id="lvType" style="padding:8px 10px;font-size:12px"><option>Paid Leave</option><option>Sick / Medical</option><option>Emergency Leave</option><option>Unpaid Leave</option></select></div>
+              <div><label style="margin-top:0">Backup / Handover Contact</label><input id="lvHandover" placeholder="Optional teammate name..." style="padding:8px 10px;font-size:12px"></div>
+            </div>
+            <label style="margin-top:10px">Reason *</label>
+            <textarea id="lvReason" rows="2" placeholder="Enter reason for leave..." style="padding:8px 10px;font-size:12px"></textarea>
+            <div class="right" style="margin-top:10px">
+              <button type="button" style="padding:8px 15px;font-size:12px" onclick="submitLeaveRequest()">Submit Leave Request</button>
+            </div>
+          </div>
+
+          <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <h3 style="margin:0;font-size:15.5px">📋 ${isAdmin ? 'Team Leave Requests & Approvals' : 'My Leave History'}</h3>
+              <span class="hr-badge">${visibleLeaves.length} record(s)</span>
+            </div>
+            <div class="tablewrap">
+              <table style="min-width:420px">
+                <thead><tr><th>Employee</th><th>Date &amp; Details</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${visibleLeaves.map(lv => {
+                    const isMine = String(lv.name || '').toLowerCase() === myName.toLowerCase();
+                    return `<tr>
+                      <td><b>${esc(lv.name)}</b></td>
+                      <td>
+                        <b>${esc(lv.date)}</b> • ${esc(lv.type)} (${esc(lv.days || 1)}d)
+                        ${lv.reason ? `<div class="muted small">${esc(lv.reason)}</div>` : ''}
+                      </td>
+                      <td><span class="hr-badge ${lv.status==='Approved'?'ok':lv.status==='Rejected'?'bad':'warn'}">${esc(lv.status)}</span></td>
+                      <td>
+                        <div class="right" style="gap:4px">
+                          ${isAdmin ? `<button type="button" class="small" style="padding:3px 8px;font-size:11px" onclick="decideLeave('${lv.id}','Approved')">✓ Approve</button>
+                          <button type="button" class="danger small" style="padding:3px 8px;font-size:11px" onclick="decideLeave('${lv.id}','Rejected')">✕</button>` : ''}
+                          ${isMine && lv.status === 'Pending' ? `<button type="button" class="secondary small" style="padding:3px 8px;font-size:11px" onclick="cancelLeaveRequest('${lv.id}')">Cancel</button>` : (!isAdmin ? '<span class="muted small">—</span>' : '')}
+                        </div>
+                      </td>
+                    </tr>`;
+                  }).join('') || `<tr><td colspan="4" class="muted">No leave requests recorded yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'shift') {
+    $('hrOpsTitle').textContent = '🗓 Shift Management';
+    $('hrOpsSub').textContent = 'Team shift roster, custom shift assignments, live on-duty status & shift policy rules';
+    const p = hrOpsState.policy;
+    const today = currentLocalDate();
+    const myName = profile?.full_name || 'User';
+    const teamList = (agents || []).map(a => a.full_name || a.email || 'Agent');
+    if (myName && !teamList.includes(myName)) teamList.unshift(myName);
+
+    const assignments = hrOpsState.shiftAssignments || {};
+    const todayLogs = (hrOpsState.attendanceLogs || []).filter(l => l.date === today);
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Team Shift Roster & Live Duty Board -->
+        <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0;font-size:15.5px">👥 Team Shift Roster &amp; Live Duty Status</h3>
+              <p class="muted small" style="margin:2px 0 0">Default Shift: <b>${esc(p.shiftStart)} – ${esc(p.shiftEnd)} IST</b> • Weekly Off: <b>${esc(p.weeklyOffDay)}</b></p>
+            </div>
+            <span class="hr-badge info">Auto-Cap at Shift End</span>
+          </div>
+          <div class="tablewrap">
+            <table style="min-width:680px">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Assigned Shift (IST)</th>
+                  <th>Weekly Off</th>
+                  <th>Today's Duty Status</th>
+                  ${isAdmin ? '<th>Custom Shift Override</th>' : ''}
+                </tr>
+              </thead>
+              <tbody>
+                ${teamList.map(empName => {
+                  const sh = getEffectiveShiftForEmployee(empName);
+                  const log = todayLogs.find(x => String(x.name || '').toLowerCase() === empName.toLowerCase());
+                  let dutyBadge = `<span class="hr-badge">Offline / Not In</span>`;
+                  if (log) {
+                    if (log.checkOut) dutyBadge = `<span class="hr-badge ok">Shift Completed (${esc(log.checkOut)})</span>`;
+                    else if (log.activeBreakStart) dutyBadge = `<span class="hr-badge warn">☕ On Break (since ${esc(log.activeBreakStart)})</span>`;
+                    else dutyBadge = `<span class="hr-badge info">🟢 Active On Shift (In ${esc(log.checkIn)})</span>`;
+                  }
+                  const safeKey = esc(empName);
+                  return `<tr>
+                    <td><b>${safeKey}</b>${empName===myName ? ' <span class="hr-badge">You</span>' : ''}</td>
+                    <td><b>${esc(sh.start)} – ${esc(sh.end)} IST</b> ${sh.custom ? '<span class="hr-badge info">Custom</span>' : ''}</td>
+                    <td>${esc(sh.weekOff)}</td>
+                    <td>${dutyBadge}</td>
+                    ${isAdmin ? `<td>
+                      <div style="display:flex;align-items:center;gap:5px">
+                        <input type="time" value="${esc(sh.start)}" style="width:auto;padding:4px 6px;font-size:11.5px" onchange="updateEmployeeShift('${empName.replace(/'/g,"\'")}','start',this.value)">
+                        <span>to</span>
+                        <input type="time" value="${esc(sh.end)}" style="width:auto;padding:4px 6px;font-size:11.5px" onchange="updateEmployeeShift('${empName.replace(/'/g,"\'")}','end',this.value)">
+                        ${sh.custom ? `<button type="button" class="secondary small" style="padding:3px 7px;font-size:11px" onclick="resetEmployeeShift('${empName.replace(/'/g,"\'")}')">Reset</button>` : ''}
+                      </div>
+                    </td>` : ''}
+                  </tr>`;
+                }).join('') || '<tr><td colspan="5" class="muted">No team members loaded.</td></tr>'}
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="hr-box">
-          <h3>🌴 Leave Request (Paid Quota: ${esc(p.monthlyPaidLeaves)} / month)</h3>
-          <div class="row">
-            <div><label>Leave Date</label><input type="date" id="lvDate" value="${today}"></div>
-            <div><label>Type</label><select id="lvType"><option>Paid Leave</option><option>Sick / Emergency</option><option>Unpaid Leave</option></select></div>
+        <!-- Global Shift & Attendance Policy Rules -->
+        <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0;font-size:15.5px">⚙ Default Shift &amp; Attendance Policy</h3>
+              <p class="muted small" style="margin:2px 0 0">${isAdmin ? 'Configure default shift timings, grace period & weekly off for the team' : 'Standard company shift rules (Admin controlled)'}</p>
+            </div>
+            <span class="hr-badge info">Grace: ${esc(p.graceMinutes)}m</span>
           </div>
-          <label>Reason</label><input id="lvReason" placeholder="Brief reason...">
-          <button type="button" style="margin-top:8px" onclick="submitLeaveRequest()">Submit Leave Request</button>
-          <div class="tablewrap" style="margin-top:10px">
-            <table style="min-width:360px">
-              <thead><tr><th>Employee</th><th>Date &amp; Type</th><th>Status</th>${isAdmin?'<th>Action</th>':''}</tr></thead>
+          <div class="row">
+            <div><label style="margin-top:0">Default Shift Start (IST)</label><input type="time" id="polShiftStart" value="${esc(p.shiftStart)}" ${!isAdmin?'disabled':''}></div>
+            <div><label style="margin-top:0">Default Shift End (IST)</label><input type="time" id="polShiftEnd" value="${esc(p.shiftEnd)}" ${!isAdmin?'disabled':''}></div>
+            <div><label style="margin-top:0">Late Grace Window (Mins)</label><input type="number" id="polGrace" value="${esc(p.graceMinutes)}" ${!isAdmin?'disabled':''}></div>
+            <div><label style="margin-top:0">Daily Break Limit (Mins)</label><input type="number" id="polBreak" value="${esc(p.dailyBreakLimitMins)}" ${!isAdmin?'disabled':''}></div>
+            <div><label style="margin-top:0">Weekly Off Day</label><select id="polWeekOff" ${!isAdmin?'disabled':''}>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(d=>`<option ${p.weeklyOffDay===d?'selected':''}>${d}</option>`).join('')}</select></div>
+            <div><label style="margin-top:0">Monthly Paid Leave</label><input type="number" step="0.5" id="polPaidLeave" value="${esc(p.monthlyPaidLeaves)}" ${!isAdmin?'disabled':''}></div>
+            ${isAdmin ? '<div><button type="button" style="width:100%" onclick="saveHrPolicy()">Save Policy</button></div>' : ''}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeHrOpsSubTab === 'break') {
+    $('hrOpsTitle').textContent = '☕ Break Management';
+    $('hrOpsSub').textContent = 'Live break timer, break type logging (Tea/Lunch/Personal), daily cap alerts & team break monitor';
+    const p = hrOpsState.policy;
+    const today = currentLocalDate();
+    const myName = profile?.full_name || 'User';
+    const allLogs = hrOpsState.attendanceLogs || [];
+    const myTodayRec = allLogs.find(x => x.name === myName && x.date === today);
+    const isOnBreak = Boolean(myTodayRec && myTodayRec.activeBreakStart);
+    const limitMins = Number(p.dailyBreakLimitMins || 60);
+
+    const allBreaks = hrOpsState.breakLogs || [];
+    const myTodayBreaks = allBreaks.filter(b => String(b.name || '').toLowerCase() === myName.toLowerCase() && b.date === today);
+    let myUsedBreakMins = myTodayBreaks.reduce((s, b) => s + Number(b.mins || 0), 0);
+    if (isOnBreak && myTodayRec.activeBreakStart) {
+      const bStart = hhmmToMins(myTodayRec.activeBreakStart);
+      const nowM = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+      if (bStart !== null && nowM > bStart) myUsedBreakMins += (nowM - bStart);
+    }
+    const remainingBreakMins = Math.max(0, limitMins - myUsedBreakMins);
+    const breakPct = Math.min(100, Math.round((myUsedBreakMins / Math.max(1, limitMins)) * 100));
+
+    const visibleBreaks = isAdmin
+      ? allBreaks
+      : allBreaks.filter(b => String(b.name || '').toLowerCase() === myName.toLowerCase());
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Live Break Controller & Cap Progress -->
+        <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0;font-size:16px">☕ Break Tracker (${esc(myName)})</h3>
+                ${isOnBreak
+                  ? `<span class="hr-badge warn">⏳ Break Active since ${esc(myTodayRec.activeBreakStart)}</span>`
+                  : `<span class="hr-badge ok">● Working (No active break)</span>`}
+              </div>
+              <p class="muted small" style="margin:4px 0 0">Daily Break Cap: <b>${limitMins} mins</b> • Used Today: <b>${myUsedBreakMins}m</b> • Remaining: <b>${remainingBreakMins}m</b></p>
+            </div>
+            <div class="right" style="gap:8px">
+              <select id="breakCategorySel" style="width:auto;padding:7px 10px;font-size:12px;border-radius:9px">
+                <option value="Tea / Coffee">☕ Tea / Coffee</option>
+                <option value="Lunch / Dinner">🍽 Lunch / Dinner</option>
+                <option value="Personal / Restroom">🚶 Personal</option>
+              </select>
+              ${isOnBreak
+                ? `<button type="button" style="padding:8px 14px;font-size:12px;background:linear-gradient(115deg,#d97706,#b45309)" onclick="toggleLiveBreak('end')">⏹ End Active Break</button>`
+                : `<button type="button" style="padding:8px 14px;font-size:12px" onclick="toggleLiveBreak('start')">▶ Start Live Break</button>`}
+              <button type="button" class="secondary" style="padding:8px 12px;font-size:12px" onclick="logBreakEntry(15)">+15m Quick</button>
+              <button type="button" class="secondary" style="padding:8px 12px;font-size:12px" onclick="logBreakEntry(30)">+30m Lunch</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px">
+              <span>Daily Break Usage (${breakPct}%)</span>
+              <span style="color:${myUsedBreakMins>limitMins?'var(--red)':'var(--muted)'}">${myUsedBreakMins}m / ${limitMins}m ${myUsedBreakMins>limitMins?'(Over Limit!)':''}</span>
+            </div>
+            <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${breakPct}%;${myUsedBreakMins>limitMins?'background:var(--red)':''}"></div></div>
+          </div>
+        </div>
+
+        <!-- Break Logs Table -->
+        <div class="hr-box" style="padding:16px 18px;border-radius:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0;font-size:15.5px">📋 ${isAdmin ? 'Team Break Logs' : 'My Break Logs'}</h3>
+              <p class="muted small" style="margin:2px 0 0">Every break session automatically deducts from Total Login Time to compute Net Active Login Hours</p>
+            </div>
+            <span class="hr-badge info">${visibleBreaks.length} break(s)</span>
+          </div>
+          <div class="tablewrap">
+            <table style="min-width:540px">
+              <thead><tr><th>Employee</th><th>Date</th><th>Break Type</th><th>Start → End</th><th>Duration</th></tr></thead>
               <tbody>
-                ${(hrOpsState.leaveRequests||[]).map(lv => `<tr>
-                  <td><b>${esc(lv.name)}</b></td>
-                  <td>${esc(lv.date)} (${esc(lv.type)})</td>
-                  <td><span class="hr-badge ${lv.status==='Approved'?'ok':lv.status==='Rejected'?'bad':'warn'}">${esc(lv.status)}</span></td>
-                  ${isAdmin ? `<td><button type="button" class="small" onclick="decideLeave('${lv.id}','Approved')">✓</button> <button type="button" class="danger small" onclick="decideLeave('${lv.id}','Rejected')">✕</button></td>` : ''}
-                </tr>`).join('') || `<tr><td colspan="${isAdmin?4:3}" class="muted">No leave requests yet.</td></tr>`}
+                ${visibleBreaks.slice(0, 30).map(bk => `<tr>
+                  <td><b>${esc(bk.name)}</b></td>
+                  <td>${esc(bk.date)}</td>
+                  <td><span class="hr-badge">${esc(bk.category || 'Break')}</span></td>
+                  <td>${esc(bk.time || '—')}${bk.endTime ? ' → ' + esc(bk.endTime) : ''}</td>
+                  <td><span class="hr-badge ${Number(bk.mins)>limitMins?'bad':'info'}">${esc(bk.mins)} mins</span></td>
+                </tr>`).join('') || '<tr><td colspan="5" class="muted">No break sessions recorded yet.</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -7792,52 +8203,272 @@ function saveHrPolicy(){
   showToast('HR Attendance, Shift & Leave policy updated!');
 }
 
+function getEffectiveShiftForEmployee(empName){
+  const p = hrOpsState.policy || { shiftStart: '09:30', shiftEnd: '18:30', weeklyOffDay: 'Sunday' };
+  const custom = (hrOpsState.shiftAssignments || {})[String(empName || '')];
+  if (custom && (custom.start || custom.end)) {
+    return {
+      start: custom.start || p.shiftStart || '09:30',
+      end: custom.end || p.shiftEnd || '18:30',
+      weekOff: custom.weekOff || p.weeklyOffDay || 'Sunday',
+      custom: true
+    };
+  }
+  return {
+    start: p.shiftStart || '09:30',
+    end: p.shiftEnd || '18:30',
+    weekOff: p.weeklyOffDay || 'Sunday',
+    custom: false
+  };
+}
+
+function updateEmployeeShift(empName, field, val){
+  if (profile?.role !== 'admin') return;
+  hrOpsState.shiftAssignments = hrOpsState.shiftAssignments || {};
+  const cur = hrOpsState.shiftAssignments[empName] || {};
+  cur[field] = val;
+  hrOpsState.shiftAssignments[empName] = cur;
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast(`Updated shift ${field} for ${empName}`);
+}
+
+function resetEmployeeShift(empName){
+  if (profile?.role !== 'admin') return;
+  if (hrOpsState.shiftAssignments) delete hrOpsState.shiftAssignments[empName];
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast(`Reset ${empName} to default shift`);
+}
+
+function exportAttendanceCsv(){
+  const rows = (hrOpsState.attendanceLogs || []).map(l => {
+    const m = computeAttendanceMetrics(l);
+    return {
+      Employee: l.name || '',
+      Date: l.date || '',
+      'Check-In': l.checkIn || '',
+      'Check-Out': l.checkOut || m.effectiveEndLabel,
+      'Total Login': formatMinsHrs(m.totalLoginMins),
+      'Total Break': formatMinsHrs(m.breakMins),
+      'Net Active Hours': formatMinsHrs(m.netActiveMins),
+      Status: l.flag || 'Present',
+      CapFlag: m.capFlag || ''
+    };
+  });
+  if (!rows.length) { showToast('No attendance rows to export.', 'error'); return; }
+  const keys = Object.keys(rows[0]);
+  const csv = [keys, ...rows.map(r => keys.map(k => r[k]))].map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `BOATTV_Attendance_${currentLocalDate()}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('⬇ Attendance report exported!');
+}
+
+function cancelLeaveRequest(id){
+  hrOpsState.leaveRequests = (hrOpsState.leaveRequests || []).filter(x => String(x.id) !== String(id));
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast('Leave request cancelled.');
+}
+
+function hhmmToMins(str){
+  const m = String(str || '').trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function formatMinsHrs(totalMins){
+  const mins = Math.max(0, Math.round(Number(totalMins || 0)));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+function computeAttendanceMetrics(rec){
+  const p = hrOpsState.policy || { shiftStart: '09:30', shiftEnd: '18:30', graceMinutes: 15, dailyBreakLimitMins: 60 };
+  const today = currentLocalDate();
+  const nowMins = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+  const shiftEndMins = hhmmToMins(rec.assignedShiftEnd || p.shiftEnd || '18:30') ?? (18 * 60 + 30);
+  const shiftEndStr = rec.assignedShiftEnd || p.shiftEnd || '18:30';
+  const inMins = hhmmToMins(rec.checkIn);
+  const outMins = hhmmToMins(rec.checkOut);
+
+  let effectiveEndMins = outMins;
+  let effectiveEndLabel = rec.checkOut || '';
+  let capFlag = '';
+  let capBadgeClass = 'info';
+  let statusNote = 'Checked out normally';
+
+  if (inMins !== null && outMins === null) {
+    if (rec.date < today) {
+      // Past date with no checkout -> Cap at shiftEnd (18:30) and flag Missed Checkout
+      effectiveEndMins = Math.max(inMins, shiftEndMins);
+      effectiveEndLabel = `${shiftEndStr} (Capped)`;
+      capFlag = 'Missed Checkout (Capped)';
+      capBadgeClass = 'bad';
+      statusNote = `Missed checkout — capped at ${shiftEndStr}`;
+    } else if (rec.date === today) {
+      if (nowMins > shiftEndMins) {
+        // Shift end passed today without checkout -> Cap at shiftEnd (18:30) & flag
+        effectiveEndMins = Math.max(inMins, shiftEndMins);
+        effectiveEndLabel = `${shiftEndStr} (Capped)`;
+        capFlag = 'Shift Ended • Missed Checkout Cap';
+        capBadgeClass = 'warn';
+        statusNote = `Shift end (${shiftEndStr}) passed — hours capped`;
+      } else {
+        effectiveEndMins = Math.max(inMins, nowMins);
+        effectiveEndLabel = 'Active (Live)';
+        capFlag = 'Live Session';
+        capBadgeClass = 'info';
+        statusNote = 'Active shift running';
+      }
+    }
+  } else if (inMins !== null && outMins !== null) {
+    const rawSpan = Math.max(0, outMins - inMins);
+    const shiftSpan = Math.max(0, shiftEndMins - (hhmmToMins(p.shiftStart || '09:30') ?? (9 * 60 + 30)));
+    if (outMins > shiftEndMins + 30 || rawSpan > shiftSpan + 30) {
+      capFlag = 'Overtime Logged';
+      capBadgeClass = 'warn';
+      statusNote = `Checked out after shift end (${shiftEndStr})`;
+    }
+  }
+
+  const totalLoginMins = (inMins !== null && effectiveEndMins !== null) ? Math.max(0, effectiveEndMins - inMins) : 0;
+
+  // Sum break minutes for this employee & date (including any live running break)
+  const matchingBreaks = (hrOpsState.breakLogs || []).filter(b =>
+    String(b.name || '').toLowerCase() === String(rec.name || '').toLowerCase() &&
+    b.date === rec.date
+  );
+  let breakMins = matchingBreaks.reduce((sum, b) => sum + Number(b.mins || 0), 0);
+  if (rec.activeBreakStart && rec.date === today) {
+    const bStart = hhmmToMins(rec.activeBreakStart);
+    if (bStart !== null) {
+      const bEnd = Math.min(nowMins, shiftEndMins);
+      if (bEnd > bStart) breakMins += (bEnd - bStart);
+    }
+  }
+
+  const netActiveMins = Math.max(0, totalLoginMins - breakMins);
+  const breakOverLimit = breakMins > Number(p.dailyBreakLimitMins || 60);
+
+  return {
+    totalLoginMins,
+    breakMins,
+    netActiveMins,
+    effectiveEndLabel,
+    capFlag,
+    capBadgeClass,
+    statusNote,
+    breakOverLimit
+  };
+}
+
 function punchAttendance(dir){
   const today = currentLocalDate();
   const nowStr = new Date().toTimeString().slice(0, 5);
   const name = profile?.full_name || 'User';
+  const sh = getEffectiveShiftForEmployee(name);
   let rec = hrOpsState.attendanceLogs.find(x => x.name === name && x.date === today);
   if (!rec) {
-    rec = { name, date: today, checkIn: '', checkOut: '', flag: 'Present' };
+    rec = { name, date: today, checkIn: '', checkOut: '', flag: 'Present', assignedShiftEnd: sh.end };
     hrOpsState.attendanceLogs.unshift(rec);
   }
   if (dir === 'in') {
+    if (rec.checkIn && !confirm(`You already checked in at ${rec.checkIn}. Update check-in to ${nowStr}?`)) return;
     rec.checkIn = nowStr;
-    const [sh, sm] = hrOpsState.policy.shiftStart.split(':').map(Number);
+    rec.assignedShiftEnd = sh.end;
+    const [shH, shM] = sh.start.split(':').map(Number);
     const [ch, cm] = nowStr.split(':').map(Number);
-    const diff = (ch * 60 + cm) - (sh * 60 + sm);
+    const diff = (ch * 60 + cm) - (shH * 60 + shM);
     rec.flag = diff > hrOpsState.policy.graceMinutes ? 'Late' : 'Present';
-    showToast(`Checked in at ${nowStr} (${rec.flag})`);
+    showToast(`▶ Checked in at ${nowStr} (${rec.flag})`);
   } else {
+    if (rec.activeBreakStart) {
+      toggleLiveBreak('end');
+    }
     rec.checkOut = nowStr;
-    showToast(`Checked out at ${nowStr}`);
+    const m = computeAttendanceMetrics(rec);
+    showToast(`⏹ Checked out at ${nowStr} • Net Active: ${formatMinsHrs(m.netActiveMins)}`);
   }
   saveHrOpsLocal();
   renderHrOpsKpis();
   renderHrOpsBody();
 }
 
-function logBreakEntry(){
+function toggleLiveBreak(action){
+  const today = currentLocalDate();
+  const nowStr = new Date().toTimeString().slice(0, 5);
   const name = profile?.full_name || 'User';
-  hrOpsState.breakLogs.unshift({ name, date: currentLocalDate(), mins: 15, time: new Date().toTimeString().slice(0, 5) });
+  const cat = $('breakCategorySel')?.value || 'Break';
+  let rec = hrOpsState.attendanceLogs.find(x => x.name === name && x.date === today);
+  if (!rec) {
+    showToast('Please Check-In first before starting a break.', 'error');
+    return;
+  }
+  if (action === 'start') {
+    if (rec.activeBreakStart) { showToast('Break is already active.', 'error'); return; }
+    rec.activeBreakStart = nowStr;
+    rec.activeBreakCategory = cat;
+    showToast(`☕ ${cat} started at ${nowStr}`);
+  } else {
+    if (!rec.activeBreakStart) return;
+    const startMins = hhmmToMins(rec.activeBreakStart);
+    const endMins = hhmmToMins(nowStr);
+    const dur = Math.max(1, (endMins !== null && startMins !== null) ? (endMins - startMins) : 15);
+    hrOpsState.breakLogs.unshift({ name, date: today, mins: dur, time: rec.activeBreakStart, endTime: nowStr, category: rec.activeBreakCategory || cat });
+    delete rec.activeBreakStart;
+    delete rec.activeBreakCategory;
+    showToast(`✅ Break ended (${dur} mins logged)`);
+  }
   saveHrOpsLocal();
-  showToast(`☕ Logged 15m break for ${name}`);
+  renderHrOpsBody();
+}
+
+function logBreakEntry(mins = 15){
+  const name = profile?.full_name || 'User';
+  const nowStr = new Date().toTimeString().slice(0, 5);
+  const cat = $('breakCategorySel')?.value || (mins >= 30 ? 'Lunch / Dinner' : 'Tea / Coffee');
+  hrOpsState.breakLogs.unshift({ name, date: currentLocalDate(), mins: Number(mins || 15), time: nowStr, category: cat });
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast(`☕ Logged ${mins}m ${cat} for ${name}`);
+}
+
+function adminFixCheckout(idx){
+  if (profile?.role !== 'admin') return;
+  const rec = hrOpsState.attendanceLogs[idx];
+  if (!rec) return;
+  const val = prompt(`Enter Check-Out time (HH:MM, 24-hr) for ${rec.name} on ${rec.date}:`, rec.checkOut || hrOpsState.policy.shiftEnd || '18:30');
+  if (!val || !/^\d{1,2}:\d{2}$/.test(val.trim())) return;
+  rec.checkOut = val.trim().padStart(5, '0');
+  delete rec.activeBreakStart;
+  saveHrOpsLocal();
+  renderHrOpsBody();
+  showToast(`Updated Check-Out for ${rec.name} to ${rec.checkOut}`);
 }
 
 function submitLeaveRequest(){
   const d = $('lvDate')?.value;
-  if (!d) return;
+  const reason = $('lvReason')?.value.trim() || '';
+  if (!d) { showToast('Please select a leave date.', 'error'); return; }
+  if (!reason) { showToast('Please enter a brief reason for your leave.', 'error'); return; }
   hrOpsState.leaveRequests.unshift({
     id: 'lv_' + Date.now(),
     name: profile?.full_name || 'User',
     date: d,
+    days: Number($('lvDuration')?.value || 1),
     type: $('lvType')?.value || 'Paid Leave',
-    reason: $('lvReason')?.value.trim() || '',
+    handover: $('lvHandover')?.value.trim() || '',
+    reason,
     status: 'Pending'
   });
   saveHrOpsLocal();
   renderHrOpsBody();
-  showToast('Leave request submitted!');
+  showToast('🌴 Leave request submitted!');
 }
 
 function decideLeave(id, status){
