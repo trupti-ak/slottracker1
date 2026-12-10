@@ -412,12 +412,16 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
 </style>
 </head>
 <body><div class="wrap">
-<header class="top"><div class="brand"><svg class="boattv-logo-mark" viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true"><defs><linearGradient id="btvTvScreen" x1="6" y1="6" x2="30" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="100%" stop-color="#fde68a" stop-opacity="0.14"/></linearGradient><linearGradient id="btvTvAccent" x1="8" y1="8" x2="28" y2="23" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f9a8d4"/></linearGradient></defs><rect x="4" y="5.5" width="28" height="18.5" rx="5.2" fill="url(#btvTvScreen)" stroke="url(#btvTvAccent)" stroke-width="2"/><path d="M15.5 11.4L21.8 14.8L15.5 18.2V11.4Z" fill="#ffffff"/><path d="M12.5 28.5H23.5" stroke="url(#btvTvAccent)" stroke-width="2.2" stroke-linecap="round"/><path d="M18 24.5V28.5" stroke="url(#btvTvAccent)" stroke-width="2" stroke-linecap="round"/><circle cx="27.5" cy="9.5" r="1.5" fill="#fde047"/></svg> BOATTV <span>TEAM HUB ♥</span></div><div class="top-tools"><div class="theme-switcher-group" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.45);padding:3px;border-radius:999px;backdrop-filter:blur(10px)">
-  <button id="paletteToggle" type="button" onclick="togglePalette()" aria-label="Switch color theme" title="Switch between BoatTV Crimson and Lavender/Pink themes" style="background:rgba(255,255,255,0.22)!important;border:1px solid rgba(255,255,255,0.45)!important;color:#fff!important;padding:5px 11px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:750!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:5px">
+<header class="top"><div class="brand"><svg class="boattv-logo-mark" viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true"><defs><linearGradient id="btvTvScreen" x1="6" y1="6" x2="30" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="100%" stop-color="#fde68a" stop-opacity="0.14"/></linearGradient><linearGradient id="btvTvAccent" x1="8" y1="8" x2="28" y2="23" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f9a8d4"/></linearGradient></defs><rect x="4" y="5.5" width="28" height="18.5" rx="5.2" fill="url(#btvTvScreen)" stroke="url(#btvTvAccent)" stroke-width="2"/><path d="M15.5 11.4L21.8 14.8L15.5 18.2V11.4Z" fill="#ffffff"/><path d="M12.5 28.5H23.5" stroke="url(#btvTvAccent)" stroke-width="2.2" stroke-linecap="round"/><path d="M18 24.5V28.5" stroke="url(#btvTvAccent)" stroke-width="2" stroke-linecap="round"/><circle cx="27.5" cy="9.5" r="1.5" fill="#fde047"/></svg> BOATTV <span>TEAM HUB ♥</span></div><div class="top-tools"><div class="theme-switcher-group" style="position:relative;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.45);padding:3px;border-radius:999px;backdrop-filter:blur(10px)">
+  <button id="paletteToggle" type="button" onclick="togglePalette()" aria-label="Switch color theme" title="Switch between Crimson, Lavender, and Custom themes" style="background:rgba(255,255,255,0.22)!important;border:1px solid rgba(255,255,255,0.45)!important;color:#fff!important;padding:5px 11px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:750!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:5px">
     <span id="paletteDot" style="width:9px;height:9px;border-radius:50%;background:#ef4444;border:1.5px solid #fff;display:inline-block"></span>
     <span id="paletteLabel">Crimson</span>
   </button>
+  <button id="customThemeBtn" type="button" onmouseenter="openCustomThemePopoverOnHover()" onmouseleave="scheduleCloseCustomThemePopover()" onclick="toggleCustomThemePopover(event)" aria-label="Customize theme colors" title="Hover or click to customize your theme colors" style="background:rgba(255,255,255,0.18)!important;border:1px solid rgba(255,255,255,0.4)!important;color:#fff!important;padding:5px 10px!important;border-radius:999px!important;font-size:11.5px!important;font-weight:750!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:4px">
+    🎨 <span>Custom</span>
+  </button>
   <button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch Light / Dark mode" style="width:32px!important;height:32px!important;font-size:16px!important"><span id="themeIcon" aria-hidden="true">☾</span></button>
+
 </div><button id="notifBellBtn" class="notif-bell-btn hidden" type="button" onclick="openNotificationsModal()" aria-label="CRM Notifications" title="CRM Activity & Notifications"><span aria-hidden="true">🔔</span><span id="notifUnreadBadge" class="notif-badge hidden">0</span></button><div id="userbar" class="right hidden">
   <div class="who-pill" title="Currently logged in user">
     <span id="whoAvatar" class="who-avatar">U</span>
@@ -426,6 +430,39 @@ tr.crm-row-selected>td{background:#dbeafe!important;color:#172554!important}tr.c
   </div>
   <button class="secondary" onclick="logout()">Logout</button>
 </div></div></header>
+<div id="customThemePopover" class="custom-theme-popover hidden" onmouseenter="cancelCloseCustomThemePopover()" onmouseleave="scheduleCloseCustomThemePopover()" onclick="event.stopPropagation()" role="dialog" aria-label="Custom Theme Picker">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <strong style="font-size:13.5px">🎨 Personalize Your Theme</strong>
+    <button type="button" class="workspace-close" style="width:26px;height:26px;font-size:16px" onclick="toggleCustomThemePopover(false)">×</button>
+  </div>
+  <p class="muted small" style="margin:0 0 10px;font-size:11px">Pick a comfortable palette or customize your own colors. Saved per user.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+    <button type="button" class="ct-preset-btn" style="background:#0d9488!important" onclick="applyCustomThemePreset('#0d9488','#0284c7','#134e4a')" title="Ocean Teal">Teal</button>
+    <button type="button" class="ct-preset-btn" style="background:#2563eb!important" onclick="applyCustomThemePreset('#2563eb','#4f46e5','#1e3a8a')" title="Royal Blue">Blue</button>
+    <button type="button" class="ct-preset-btn" style="background:#16a34a!important" onclick="applyCustomThemePreset('#16a34a','#059669','#14532d')" title="Emerald Green">Emerald</button>
+    <button type="button" class="ct-preset-btn" style="background:#ea580c!important" onclick="applyCustomThemePreset('#ea580c','#d97706','#7c2d12')" title="Sunset Orange">Sunset</button>
+    <button type="button" class="ct-preset-btn" style="background:#db2777!important" onclick="applyCustomThemePreset('#db2777','#9333ea','#831843')" title="Berry Rose">Rose</button>
+    <button type="button" class="ct-preset-btn" style="background:#475569!important" onclick="applyCustomThemePreset('#475569','#0f172a','#1e293b')" title="Minimal Slate">Slate</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px">
+    <div>
+      <label style="margin:0 0 4px;font-size:10px">Primary / Button Color</label>
+      <input type="color" id="ctPrimaryInput" value="#0d9488" style="height:36px;padding:2px;cursor:pointer" oninput="onCustomColorInputChange()">
+    </div>
+    <div>
+      <label style="margin:0 0 4px;font-size:10px">Secondary / Gradient</label>
+      <input type="color" id="ctSecondaryInput" value="#0284c7" style="height:36px;padding:2px;cursor:pointer" oninput="onCustomColorInputChange()">
+    </div>
+    <div style="grid-column:1/-1">
+      <label style="margin:0 0 4px;font-size:10px">Header Banner Color</label>
+      <input type="color" id="ctHeaderInput" value="#134e4a" style="height:36px;padding:2px;cursor:pointer" oninput="onCustomColorInputChange()">
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:7px">
+    <button type="button" class="secondary" style="padding:7px 10px;font-size:11.5px;flex:1" onclick="resetCustomThemeDefaults()">Reset</button>
+    <button type="button" style="padding:7px 12px;font-size:11.5px;flex:1" onclick="saveCustomThemePreference(true)">✓ Save Theme</button>
+  </div>
+</div>
 <section id="login" class="card login"><h2>Welcome back</h2><p class="muted">Sign in with your team account.</p><label>Email</label><input id="email" type="email" placeholder="agent@company.com"><label>Password</label><input id="password" type="password" placeholder="Password"><button style="width:100%;margin-top:16px" onclick="login()">Login</button><p id="loginMsg" class="small error"></p></section>
 
 <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Workspace navigation" aria-hidden="true">
@@ -840,23 +877,174 @@ function applyTheme(t){
 }
 function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
 
+const DEFAULT_CUSTOM_THEME = { primary: '#0d9488', secondary: '#0284c7', header: '#134e4a' };
+function getCustomThemeConfig(){
+  try {
+    const raw = JSON.parse(localStorage.getItem('boattv-custom-theme-v1') || 'null');
+    if (raw && raw.primary && raw.secondary) {
+      return {
+        primary: raw.primary,
+        secondary: raw.secondary,
+        header: raw.header || raw.primary
+      };
+    }
+  } catch(e) {}
+  return { ...DEFAULT_CUSTOM_THEME };
+}
+function applyCustomThemeVars(cfg){
+  const root = document.documentElement;
+  const c = cfg || getCustomThemeConfig();
+  root.style.setProperty('--ct-primary', c.primary);
+  root.style.setProperty('--ct-secondary', c.secondary);
+  root.style.setProperty('--ct-header', c.header || c.primary);
+  if ($('ctPrimaryInput')) $('ctPrimaryInput').value = c.primary;
+  if ($('ctSecondaryInput')) $('ctSecondaryInput').value = c.secondary;
+  if ($('ctHeaderInput')) $('ctHeaderInput').value = c.header || c.primary;
+}
 function applyPalette(p){
-  const mode = (p === 'lavender') ? 'lavender' : 'crimson';
+  const mode = (p === 'lavender' || p === 'custom') ? p : 'crimson';
   document.documentElement.dataset.palette = mode;
-  const lbl = $('paletteLabel'), dot = $('paletteDot'), btn = $('paletteToggle');
-  if(lbl) lbl.textContent = mode === 'crimson' ? 'Crimson' : 'Lavender';
-  if(dot) dot.style.background = mode === 'crimson' ? '#ef4444' : '#a855f7';
-  if(btn) btn.title = mode === 'crimson'
-    ? 'Active: BoatTV Crimson Theme (Click for Lavender/Pink Theme)'
-    : 'Active: Lavender & Pink Theme (Click for BoatTV Crimson Theme)';
-  try{localStorage.setItem('boattv-palette', mode)}catch(e){}
+  const lbl = $('paletteLabel'), dot = $('paletteDot'), btn = $('paletteToggle'), cBtn = $('customThemeBtn');
+  if (mode === 'custom') {
+    const cfg = getCustomThemeConfig();
+    applyCustomThemeVars(cfg);
+    if (lbl) lbl.textContent = 'Custom';
+    if (dot) dot.style.background = cfg.primary;
+    if (btn) btn.title = 'Active: Custom Theme (Click to switch to Crimson)';
+    if (cBtn) cBtn.style.outline = '2px solid #fff';
+  } else {
+    if (lbl) lbl.textContent = mode === 'crimson' ? 'Crimson' : 'Lavender';
+    if (dot) dot.style.background = mode === 'crimson' ? '#ef4444' : '#a855f7';
+    if (btn) btn.title = mode === 'crimson'
+      ? 'Active: BoatTV Crimson Theme (Click for Lavender)'
+      : 'Active: Lavender & Pink Theme (Click for Custom)';
+    if (cBtn) cBtn.style.outline = 'none';
+  }
+  try { localStorage.setItem('boattv-palette', mode); } catch(e) {}
 }
 function togglePalette(){
-  const next = document.documentElement.dataset.palette === 'lavender' ? 'crimson' : 'lavender';
+  const cur = document.documentElement.dataset.palette || 'crimson';
+  const next = cur === 'crimson' ? 'lavender' : (cur === 'lavender' ? 'custom' : 'crimson');
   applyPalette(next);
-  if(typeof showToast === 'function'){
-    showToast(next === 'crimson' ? '🎨 Switched to BoatTV Crimson Theme' : '🎨 Switched to Lavender & Pink Theme');
+  saveCustomThemePreference(false);
+  if (typeof showToast === 'function') {
+    const names = { crimson: 'BoatTV Crimson', lavender: 'Lavender & Pink', custom: 'Custom Personal' };
+    showToast('🎨 Switched to ' + names[next] + ' Theme');
   }
+}
+let _customPopCloseTimer = null;
+function positionCustomThemePopover(){
+  const pop = $('customThemePopover');
+  const btn = $('customThemeBtn');
+  if (!pop || !btn) return;
+  const rect = btn.getBoundingClientRect();
+  const popW = Math.min(285, window.innerWidth - 20);
+  pop.style.width = popW + 'px';
+  const left = Math.max(10, Math.min(rect.right - popW, window.innerWidth - popW - 10));
+  const top = Math.min(rect.bottom + 10, window.innerHeight - 310);
+  pop.style.left = left + 'px';
+  pop.style.top = Math.max(10, top) + 'px';
+}
+function openCustomThemePopoverOnHover(){
+  if (_customPopCloseTimer) { clearTimeout(_customPopCloseTimer); _customPopCloseTimer = null; }
+  toggleCustomThemePopover(true);
+}
+function scheduleCloseCustomThemePopover(){
+  if (_customPopCloseTimer) clearTimeout(_customPopCloseTimer);
+  _customPopCloseTimer = setTimeout(() => {
+    const pop = $('customThemePopover');
+    if (pop && !pop.matches(':hover') && document.activeElement?.closest?.('#customThemePopover') == null) {
+      pop.classList.add('hidden');
+    }
+  }, 260);
+}
+function cancelCloseCustomThemePopover(){
+  if (_customPopCloseTimer) { clearTimeout(_customPopCloseTimer); _customPopCloseTimer = null; }
+}
+function toggleCustomThemePopover(forceOrEvent){
+  if (forceOrEvent && typeof forceOrEvent.stopPropagation === 'function') {
+    forceOrEvent.stopPropagation();
+  }
+  const pop = $('customThemePopover');
+  if (!pop) return;
+  const shouldOpen = typeof forceOrEvent === 'boolean' ? forceOrEvent : pop.classList.contains('hidden');
+  if (shouldOpen) {
+    applyCustomThemeVars(getCustomThemeConfig());
+    pop.classList.remove('hidden');
+    positionCustomThemePopover();
+  } else {
+    pop.classList.add('hidden');
+  }
+}
+window.addEventListener('resize', () => {
+  if (!$('customThemePopover')?.classList.contains('hidden')) positionCustomThemePopover();
+});
+document.addEventListener('click', (e) => {
+  const pop = $('customThemePopover');
+  if (pop && !pop.classList.contains('hidden') && !e.target.closest('.theme-switcher-group') && !e.target.closest('#customThemePopover')) {
+    pop.classList.add('hidden');
+  }
+});
+function onCustomColorInputChange(){
+  const cfg = {
+    primary: $('ctPrimaryInput')?.value || DEFAULT_CUSTOM_THEME.primary,
+    secondary: $('ctSecondaryInput')?.value || DEFAULT_CUSTOM_THEME.secondary,
+    header: $('ctHeaderInput')?.value || DEFAULT_CUSTOM_THEME.header
+  };
+  try { localStorage.setItem('boattv-custom-theme-v1', JSON.stringify(cfg)); } catch(e) {}
+  applyPalette('custom');
+}
+function applyCustomThemePreset(primary, secondary, header){
+  const cfg = { primary, secondary, header: header || primary };
+  try { localStorage.setItem('boattv-custom-theme-v1', JSON.stringify(cfg)); } catch(e) {}
+  applyPalette('custom');
+  saveCustomThemePreference(false);
+}
+function resetCustomThemeDefaults(){
+  applyCustomThemePreset(DEFAULT_CUSTOM_THEME.primary, DEFAULT_CUSTOM_THEME.secondary, DEFAULT_CUSTOM_THEME.header);
+  if (typeof showToast === 'function') showToast('Reset custom colors to Ocean Teal');
+}
+async function saveCustomThemePreference(notify = true){
+  const cfg = getCustomThemeConfig();
+  const mode = document.documentElement.dataset.palette || 'crimson';
+  const darkMode = document.documentElement.dataset.theme || 'light';
+  try { localStorage.setItem('boattv-custom-theme-v1', JSON.stringify(cfg)); } catch(e) {}
+  if (notify) {
+    toggleCustomThemePopover(false);
+    if (typeof showToast === 'function') showToast('✨ Custom theme saved!');
+  }
+  try {
+    if (sb && currentUser) {
+      await sb.from('crm_operations_items').upsert({
+        id: 'theme_pref_' + currentUser.id,
+        module_type: 'user_theme',
+        title: (profile?.full_name || 'Agent') + ' Theme',
+        category: mode,
+        assignee_or_owner: String(currentUser.id),
+        status: darkMode,
+        meta_json: { palette: mode, darkMode, custom: cfg },
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+    }
+  } catch(e) {}
+}
+async function loadUserThemePreference(){
+  try {
+    if (!sb || !currentUser) return;
+    const { data, error } = await sb
+      .from('crm_operations_items')
+      .select('meta_json')
+      .eq('id', 'theme_pref_' + currentUser.id)
+      .maybeSingle();
+    if (!error && data?.meta_json) {
+      const m = data.meta_json;
+      if (m.custom && m.custom.primary) {
+        try { localStorage.setItem('boattv-custom-theme-v1', JSON.stringify(m.custom)); } catch(e) {}
+      }
+      if (m.darkMode) applyTheme(m.darkMode);
+      if (m.palette) applyPalette(m.palette);
+    }
+  } catch(e) {}
 }
 (function(){
   let t='light', p='crimson';
@@ -864,6 +1052,7 @@ function togglePalette(){
     t=localStorage.getItem('boattv-theme')||'light';
     p=localStorage.getItem('boattv-palette')||'crimson';
   }catch(e){}
+  applyCustomThemeVars(getCustomThemeConfig());
   applyTheme(t);
   applyPalette(p);
 })();
@@ -1472,15 +1661,29 @@ async function logCrmNotification({ type = 'update', icon = '🔔', title, detai
   saveCrmNotificationsLocal();
   updateNotifBadge();
 
-  // Also persist shared activity feed in Supabase crm_status_settings (id: 3) so Admin sees all team updates across browsers
+  // Persist to dedicated crm_notifications table (with crm_status_settings id:3 backup)
   try {
     if (sb && currentUser) {
-      await sb.from('crm_status_settings').upsert({
-        id: 3,
-        config: { notifications: crmNotifications.slice(0, 150) },
-        updated_by: currentUser.id,
-        updated_at: new Date().toISOString()
+      const { error: nErr } = await sb.from('crm_notifications').upsert({
+        id: entry.id,
+        type: entry.type,
+        icon: entry.icon,
+        title: entry.title,
+        detail: entry.detail,
+        actor_id: currentUser.id,
+        actor_name: entry.actorName,
+        agent_id: entry.agentId || null,
+        broadcast: !!entry.broadcast,
+        created_at: entry.createdAt
       }, { onConflict: 'id' });
+      if (nErr) {
+        await sb.from('crm_status_settings').upsert({
+          id: 3,
+          config: { notifications: crmNotifications.slice(0, 150) },
+          updated_by: currentUser.id,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+      }
     }
   } catch(e) {}
 }
@@ -1488,16 +1691,44 @@ async function logCrmNotification({ type = 'update', icon = '🔔', title, detai
 async function loadSharedNotifications(){
   try {
     if (!sb) return;
-    const { data, error } = await sb.from('crm_status_settings').select('config').eq('id', 3).maybeSingle();
-    if (!error && Array.isArray(data?.config?.notifications)) {
+    const { data: rows, error: rowsErr } = await sb
+      .from('crm_notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (!rowsErr && Array.isArray(rows) && rows.length) {
+      const mapped = rows.map(r => ({
+        id: r.id,
+        type: r.type || 'update',
+        icon: r.icon || '🔔',
+        title: r.title || '',
+        detail: r.detail || '',
+        actorId: r.actor_id || '',
+        actorName: r.actor_name || 'Team Member',
+        agentId: r.agent_id || '',
+        broadcast: !!r.broadcast,
+        createdAt: r.created_at || new Date().toISOString()
+      }));
       const mergedMap = new Map();
-      [...data.config.notifications, ...crmNotifications].forEach(item => {
+      [...mapped, ...crmNotifications].forEach(item => {
         if (item && item.id && !mergedMap.has(item.id)) mergedMap.set(item.id, item);
       });
       crmNotifications = [...mergedMap.values()]
         .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
         .slice(0, 250);
       saveCrmNotificationsLocal();
+    } else {
+      const { data, error } = await sb.from('crm_status_settings').select('config').eq('id', 3).maybeSingle();
+      if (!error && Array.isArray(data?.config?.notifications)) {
+        const mergedMap = new Map();
+        [...data.config.notifications, ...crmNotifications].forEach(item => {
+          if (item && item.id && !mergedMap.has(item.id)) mergedMap.set(item.id, item);
+        });
+        crmNotifications = [...mergedMap.values()]
+          .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+          .slice(0, 250);
+        saveCrmNotificationsLocal();
+      }
     }
   } catch(e) {}
   updateNotifBadge();
@@ -2851,6 +3082,7 @@ async function refreshCRMData(){
 async function loadData(){
   await loadStatusConfig();
   await loadAgentPermissionsConfig();
+  await loadUserThemePreference();
   await loadHrOpsFromSupabase();
   // Admin gets all booking details through an admin-only RPC.
   // Agents get their own customer details, while the shared calendar gets
@@ -4590,16 +4822,32 @@ function getFollowupHistoryItems(b){
 function recordFollowupHistoryEntry(bookingId, { dateStr, timeStr, note, status }){
   const id = String(bookingId);
   const when = formatShortAuLabel(dateStr || currentLocalDate(), timeStr || '');
+  const cleanNote = String(note || '').trim() || 'Follow-up updated';
+  const cleanStatus = String(status || '').trim();
   const entry = {
     when,
-    note: String(note || '').trim() || 'Follow-up updated',
-    status: String(status || '').trim()
+    note: cleanNote,
+    status: cleanStatus
   };
   if (!Array.isArray(localFollowupHistoryMap[id])) localFollowupHistoryMap[id] = [];
   const last = localFollowupHistoryMap[id][localFollowupHistoryMap[id].length - 1];
   if (!last || last.when !== entry.when || last.note !== entry.note || last.status !== entry.status) {
     localFollowupHistoryMap[id].push(entry);
     saveLocalHistoryMap();
+    if (sb && currentUser && !id.startsWith('demo_')) {
+      sb.from('booking_followup_history').insert({
+        booking_id: bookingId,
+        agent_id: currentUser.id,
+        created_by: currentUser.id,
+        attempted_at: new Date().toISOString(),
+        category: (typeof followCategoryFor === 'function' ? followCategoryFor({ status: cleanStatus }) : '') || 'General',
+        status_at_attempt: cleanStatus,
+        outcome: cleanNote,
+        notes: cleanNote,
+        next_follow_up_date: dateStr || null,
+        next_follow_up_time: timeStr || null
+      }).then(() => {}).catch(() => {});
+    }
   }
 }
 
@@ -4976,6 +5224,124 @@ html[data-palette=crimson][data-theme=dark] .tablewrap th {
 }
 html[data-palette=crimson][data-theme=dark] .tablewrap td {
   border-color: #282830 !important;
+}
+
+
+/* Agent-Customizable Theme (Light + Dark) — Scoped to data-palette="custom" */
+.custom-theme-popover{
+  position:fixed;z-index:99999;width:285px;
+  background:var(--panel);color:var(--text);border:1.5px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius:18px;padding:15px 16px;box-shadow:0 22px 52px rgba(15,23,42,.32);
+  text-align:left;animation:wsReveal .16s ease;
+}
+.custom-theme-popover:hover{
+  border-color:var(--accent);
+}
+
+/* Unified Active Pill & Button Pop Across ALL Themes (Lavender, Crimson, Custom) */
+.tabs {
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel2)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)) !important;
+  padding: 7px !important;
+  border-radius: 16px !important;
+  gap: 7px !important;
+}
+.tabs button {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease !important;
+}
+.tabs button:not(.active):hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  transform: translateY(-1px) !important;
+}
+.tabs button.active,
+.quick-filters button.active,
+.notif-filters button.active,
+.dash-period-btn.active,
+.tech-period-btn.active,
+.tech-chip.active,
+#manualModeBtn:not(.secondary),
+#autoModeBtn:not(.secondary) {
+  background: linear-gradient(115deg, var(--accent), var(--sky)) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  font-weight: 800 !important;
+  transform: translateY(-1px) scale(1.015) !important;
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 36%, transparent) !important;
+}
+.tabs button.active *,
+.quick-filters button.active *,
+.notif-filters button.active *,
+.dash-period-btn.active *,
+.tech-period-btn.active *,
+.tech-chip.active * {
+  color: #ffffff !important;
+}
+.ct-preset-btn{
+  padding:4px 9px!important;font-size:10.5px!important;border-radius:999px!important;
+  color:#fff!important;font-weight:750!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.35)!important;
+}
+html[data-palette=custom] {
+  --bg: color-mix(in srgb, var(--ct-primary, #0d9488) 6%, #ffffff);
+  --panel: #ffffff;
+  --panel2: color-mix(in srgb, var(--ct-primary, #0d9488) 8%, #f8fafc);
+  --line: color-mix(in srgb, var(--ct-primary, #0d9488) 20%, #e2e8f0);
+  --text: #18181b;
+  --muted: #64748b;
+  --accent: var(--ct-primary, #0d9488);
+  --sky: var(--ct-secondary, #0284c7);
+  --pink: var(--ct-secondary, #0284c7);
+  --shadow: 0 8px 26px color-mix(in srgb, var(--ct-primary, #0d9488) 12%, transparent);
+}
+html[data-palette=custom] body {
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 88% 6%, color-mix(in srgb, var(--ct-primary, #0d9488) 14%, transparent) 0%, transparent 40%),
+    radial-gradient(circle at 10% 14%, color-mix(in srgb, var(--ct-secondary, #0284c7) 11%, transparent) 0%, transparent 36%) !important;
+}
+html[data-palette=custom] .top {
+  background: linear-gradient(115deg, var(--ct-header, #134e4a) 0%, var(--ct-primary, #0d9488) 56%, var(--ct-secondary, #0284c7) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ct-primary, #0d9488) 24%, transparent) !important;
+}
+html[data-palette=custom] .workspace-toggle {
+  background: linear-gradient(135deg, var(--ct-primary, #0d9488), var(--ct-secondary, #0284c7)) !important;
+}
+html[data-palette=custom] .tabs button.active,
+html[data-palette=custom] .dash-period-btn.active,
+html[data-palette=custom] .tech-period-btn.active,
+html[data-palette=custom] button:not(.secondary):not(.theme-toggle):not(.notif-bell-btn):not(.workspace-close):not(.row-number):not(.row-select-all):not(.fh-compact-btn):not(.sheet-refresh-btn):not(.sheet-ur-btn):not(.dash-period-btn):not(.tech-period-btn):not(.workspace-item):not(.ws-cat-header):not(.ws-sub-btn):not(.sheet-filter-menu):not(.sheet-color-swatch):not(.sheet-color-clear):not(.fh-pop-close):not(#paletteToggle):not(#customThemeBtn):not(.ct-preset-btn) {
+  background: linear-gradient(120deg, var(--ct-primary, #0d9488), var(--ct-secondary, #0284c7)) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ct-primary, #0d9488) 24%, transparent) !important;
+}
+html[data-palette=custom] .dash-role-badge.ceo {
+  background: linear-gradient(115deg, var(--ct-header, #134e4a), var(--ct-primary, #0d9488)) !important;
+}
+html[data-palette=custom][data-theme=dark] {
+  --bg: color-mix(in srgb, var(--ct-primary, #0d9488) 8%, #0f1117);
+  --panel: #171923;
+  --panel2: color-mix(in srgb, var(--ct-primary, #0d9488) 12%, #1e2130);
+  --line: color-mix(in srgb, var(--ct-primary, #0d9488) 26%, #2d3244);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: var(--ct-primary, #14b8a6);
+  --sky: var(--ct-secondary, #38bdf8);
+  --pink: var(--ct-secondary, #38bdf8);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+}
+html[data-palette=custom][data-theme=dark] body {
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 75% 15%, color-mix(in srgb, var(--ct-primary, #0d9488) 18%, transparent) 0%, transparent 50%),
+    linear-gradient(180deg, #11131a 0%, #0c0e14 100%) !important;
+}
+html[data-palette=custom][data-theme=dark] .top {
+  background: linear-gradient(115deg, #111827 0%, var(--ct-header, #134e4a) 55%, var(--ct-primary, #0d9488) 100%) !important;
 }
 
 .sheet-filter-menu {
@@ -6588,6 +6954,145 @@ try {
   }
 } catch(e) {}
 
+async function pushNormalizedHrOpsTables(){
+  if (!sb || !currentUser) return;
+  try {
+    if (Array.isArray(hrOpsState.candidates) && hrOpsState.candidates.length) {
+      const candRows = hrOpsState.candidates.map(c => ({
+        id: String(c.id || ('cand_' + Date.now() + '_' + Math.random().toString(36).slice(2,6))),
+        emp_id: c.empId || null,
+        name: c.name || 'Unknown',
+        phone: c.phone || null,
+        email: c.email || null,
+        source: c.source || null,
+        role: c.role || null,
+        stage: c.stage || 'Applied',
+        offer_status: c.offerStatus || null,
+        offer_sent_date: c.offerSentDate || null,
+        training_start_date: c.trainingStartDate || null,
+        joining_date: c.joiningDate || null,
+        trainer: c.trainer || null,
+        day1: c.day1 || null,
+        day2: c.day2 || null,
+        day3: c.day3 || null,
+        trainer_sign_off: !!c.trainerSignOff,
+        training_notes: c.trainingNotes || null,
+        joining_letter_status: c.joiningLetterStatus || null,
+        onboarding_json: c.onboarding || {},
+        updated_at: new Date().toISOString()
+      }));
+      await sb.from('hr_candidates').upsert(candRows, { onConflict: 'id' });
+    }
+
+    if (Array.isArray(hrOpsState.exitRecords) && hrOpsState.exitRecords.length) {
+      const exitRows = hrOpsState.exitRecords.map((x, idx) => ({
+        id: String(x.id || ('exit_' + (x.empId || idx) + '_' + (x.exitDate || 'na'))),
+        emp_id: x.empId || null,
+        name: x.name || 'Unknown',
+        role: x.role || null,
+        joining_date: x.joiningDate || null,
+        exit_date: x.exitDate || currentLocalDate(),
+        exit_reason: x.exitReason || 'Resignation',
+        clearance_status: x.clearance || x.clearanceStatus || 'Pending'
+      }));
+      await sb.from('hr_exit_records').upsert(exitRows, { onConflict: 'id' });
+    }
+
+    if (Array.isArray(hrOpsState.attendanceLogs) && hrOpsState.attendanceLogs.length) {
+      const attRows = hrOpsState.attendanceLogs.map((a, idx) => ({
+        id: String(a.id || ('att_' + (a.userId || idx) + '_' + (a.date || currentLocalDate()))),
+        user_id: a.userId || null,
+        staff_name: a.name || a.staffName || null,
+        work_date: a.date || currentLocalDate(),
+        check_in_at: a.checkInIso || null,
+        check_out_at: a.checkOutIso || null,
+        status: a.status || 'Present',
+        late_minutes: Number(a.lateMins || 0)
+      }));
+      await sb.from('hr_attendance_logs').upsert(attRows, { onConflict: 'id' });
+    }
+
+    if (Array.isArray(hrOpsState.breakLogs) && hrOpsState.breakLogs.length) {
+      const brkRows = hrOpsState.breakLogs.map((b, idx) => ({
+        id: String(b.id || ('brk_' + idx + '_' + Date.now())),
+        user_id: b.userId || null,
+        staff_name: b.name || b.staffName || null,
+        work_date: b.date || currentLocalDate(),
+        break_type: b.type || 'Break',
+        break_start: b.startIso || new Date().toISOString(),
+        break_end: b.endIso || null,
+        duration_minutes: Number(b.mins || b.durationMinutes || 0)
+      }));
+      await sb.from('hr_break_logs').upsert(brkRows, { onConflict: 'id' });
+    }
+
+    if (Array.isArray(hrOpsState.leaveRequests) && hrOpsState.leaveRequests.length) {
+      const lvRows = hrOpsState.leaveRequests.map((l, idx) => ({
+        id: String(l.id || ('lv_' + idx + '_' + Date.now())),
+        user_id: l.userId || null,
+        staff_name: l.name || l.staffName || null,
+        leave_type: l.leaveType || 'Paid Leave',
+        start_date: l.startDate || l.date || currentLocalDate(),
+        end_date: l.endDate || l.startDate || l.date || currentLocalDate(),
+        reason: l.reason || null,
+        status: l.status || 'Pending'
+      }));
+      await sb.from('hr_leave_requests').upsert(lvRows, { onConflict: 'id' });
+    }
+
+    if (hrOpsState.shiftAssignments && typeof hrOpsState.shiftAssignments === 'object') {
+      const shiftRows = Object.entries(hrOpsState.shiftAssignments).map(([uid, s]) => ({
+        user_id: uid,
+        staff_name: s.staffName || s.name || null,
+        shift_name: s.shiftName || 'Regular Shift',
+        start_time: s.startTime || hrOpsState.policy?.shiftStart || '09:30',
+        end_time: s.endTime || hrOpsState.policy?.shiftEnd || '18:30',
+        weekly_off: s.weeklyOff || hrOpsState.policy?.weeklyOffDay || 'Sunday',
+        updated_at: new Date().toISOString()
+      }));
+      if (shiftRows.length) {
+        await sb.from('hr_shift_assignments').upsert(shiftRows, { onConflict: 'user_id' });
+      }
+    }
+
+    const opsItems = [
+      ...(hrOpsState.opsTasks || []).map(t => ({
+        id: String(t.id), module_type: 'task', title: t.title || 'Task',
+        category: t.linkedModule || 'General', assignee_or_owner: t.assignee || null,
+        due_date: t.due || null, status: t.status || 'Pending', body: null, meta_json: t,
+        updated_at: new Date().toISOString()
+      })),
+      ...(hrOpsState.announcements || []).map(a => ({
+        id: String(a.id), module_type: 'announcement', title: a.title || 'Announcement',
+        category: 'Announcement', assignee_or_owner: 'Admin',
+        due_date: a.date || null, status: 'Published', body: a.body || '', meta_json: a,
+        updated_at: new Date().toISOString()
+      })),
+      ...(hrOpsState.assets || []).map(a => ({
+        id: String(a.id), module_type: 'asset', title: a.item || 'Asset',
+        category: a.assetTag || 'Asset', assignee_or_owner: a.assignedTo || null,
+        due_date: null, status: a.status || 'Assigned', body: null, meta_json: a,
+        updated_at: new Date().toISOString()
+      })),
+      ...(hrOpsState.supportTickets || []).map(s => ({
+        id: String(s.id), module_type: 'support', title: s.subject || 'Ticket',
+        category: s.category || 'General', assignee_or_owner: s.raisedBy || null,
+        due_date: null, status: s.status || 'Open', body: null, meta_json: s,
+        updated_at: new Date().toISOString()
+      })),
+      ...(hrOpsState.sops || []).map(s => ({
+        id: String(s.id), module_type: 'sop', title: s.title || 'SOP',
+        category: s.category || 'SOP', assignee_or_owner: 'Admin',
+        due_date: null, status: 'Active', body: s.content || '', meta_json: s,
+        updated_at: new Date().toISOString()
+      }))
+    ];
+    if (opsItems.length) {
+      await sb.from('crm_operations_items').upsert(opsItems, { onConflict: 'id' });
+    }
+  } catch(e) {}
+}
+
 let _hrAutoSyncTimer = null;
 function saveHrOpsLocal(immediate = false){
   try { localStorage.setItem('boattv-hr-ops-v1', JSON.stringify(hrOpsState)); } catch(e) {}
@@ -6600,6 +7105,7 @@ function saveHrOpsLocal(immediate = false){
         updated_by: currentUser.id,
         updated_at: new Date().toISOString()
       }, { onConflict: 'id' });
+      await pushNormalizedHrOpsTables();
     } catch(e) {}
   };
   if (immediate) {
@@ -6621,11 +7127,12 @@ async function syncHrOpsToSupabase(){
         updated_by: currentUser.id,
         updated_at: new Date().toISOString()
       }, { onConflict: 'id' });
+      await pushNormalizedHrOpsTables();
       if (error) {
         showToast('Saved locally on this browser (Supabase sync note: ' + error.message + ')', 'error');
         return;
       }
-      showToast('☁ HR & Operations data synced for the whole team!');
+      showToast('☁ HR & Operations data synced to all Supabase tables!');
     }
   } catch(e) {
     showToast('Saved locally.', 'success');
@@ -6654,8 +7161,105 @@ async function loadHrOpsFromSupabase(){
         policy: { ...DEFAULT_HR_OPS_STATE.policy, ...(data.config.hrOpsState.policy || {}) },
         templates: { ...DEFAULT_HR_OPS_STATE.templates, ...(data.config.hrOpsState.templates || {}) }
       };
-      saveHrOpsLocal();
     }
+
+    const [candRes, exitRes, attRes, brkRes, lvRes, shfRes] = await Promise.all([
+      sb.from('hr_candidates').select('*'),
+      sb.from('hr_exit_records').select('*'),
+      sb.from('hr_attendance_logs').select('*').order('work_date', { ascending: false }).limit(500),
+      sb.from('hr_break_logs').select('*').order('work_date', { ascending: false }).limit(500),
+      sb.from('hr_leave_requests').select('*').order('created_at', { ascending: false }).limit(300),
+      sb.from('hr_shift_assignments').select('*')
+    ]);
+
+    if (!candRes.error && Array.isArray(candRes.data) && candRes.data.length) {
+      hrOpsState.candidates = candRes.data.map(r => ({
+        id: r.id,
+        empId: r.emp_id || '',
+        name: r.name,
+        phone: r.phone || '',
+        email: r.email || '',
+        source: r.source || '',
+        role: r.role || '',
+        stage: r.stage || 'Applied',
+        offerStatus: r.offer_status || 'Pending',
+        offerSentDate: r.offer_sent_date || '',
+        trainingStartDate: r.training_start_date || '',
+        joiningDate: r.joining_date || '',
+        trainer: r.trainer || '',
+        day1: r.day1 || 'Pending',
+        day2: r.day2 || 'Pending',
+        day3: r.day3 || 'Pending',
+        trainerSignOff: !!r.trainer_sign_off,
+        trainingNotes: r.training_notes || '',
+        joiningLetterStatus: r.joining_letter_status || 'Pending',
+        onboarding: r.onboarding_json || {}
+      }));
+    }
+    if (!exitRes.error && Array.isArray(exitRes.data) && exitRes.data.length) {
+      hrOpsState.exitRecords = exitRes.data.map(r => ({
+        id: r.id,
+        empId: r.emp_id || '',
+        name: r.name,
+        role: r.role || '',
+        joiningDate: r.joining_date || '',
+        exitDate: r.exit_date || '',
+        exitReason: r.exit_reason || 'Resignation',
+        clearance: r.clearance_status || 'Pending'
+      }));
+    }
+    if (!attRes.error && Array.isArray(attRes.data) && attRes.data.length) {
+      hrOpsState.attendanceLogs = attRes.data.map(r => ({
+        id: r.id,
+        userId: r.user_id || '',
+        name: r.staff_name || '',
+        date: r.work_date || '',
+        checkInIso: r.check_in_at || '',
+        checkOutIso: r.check_out_at || '',
+        status: r.status || 'Present',
+        lateMins: r.late_minutes || 0
+      }));
+    }
+    if (!brkRes.error && Array.isArray(brkRes.data) && brkRes.data.length) {
+      hrOpsState.breakLogs = brkRes.data.map(r => ({
+        id: r.id,
+        userId: r.user_id || '',
+        name: r.staff_name || '',
+        date: r.work_date || '',
+        type: r.break_type || 'Break',
+        startIso: r.break_start || '',
+        endIso: r.break_end || '',
+        mins: r.duration_minutes || 0
+      }));
+    }
+    if (!lvRes.error && Array.isArray(lvRes.data) && lvRes.data.length) {
+      hrOpsState.leaveRequests = lvRes.data.map(r => ({
+        id: r.id,
+        userId: r.user_id || '',
+        name: r.staff_name || '',
+        leaveType: r.leave_type || 'Paid Leave',
+        startDate: r.start_date || '',
+        endDate: r.end_date || '',
+        reason: r.reason || '',
+        status: r.status || 'Pending'
+      }));
+    }
+    if (!shfRes.error && Array.isArray(shfRes.data) && shfRes.data.length) {
+      const shfMap = {};
+      shfRes.data.forEach(r => {
+        if (r.user_id) {
+          shfMap[String(r.user_id)] = {
+            staffName: r.staff_name || '',
+            shiftName: r.shift_name || 'Regular Shift',
+            startTime: String(r.start_time || '09:30').slice(0,5),
+            endTime: String(r.end_time || '18:30').slice(0,5),
+            weeklyOff: r.weekly_off || 'Sunday'
+          };
+        }
+      });
+      hrOpsState.shiftAssignments = { ...(hrOpsState.shiftAssignments || {}), ...shfMap };
+    }
+    saveHrOpsLocal();
   } catch(e) {}
 }
 
